@@ -1,0 +1,11 @@
+# runtime caches created by the PHP proxies at run time (web-denied via .htaccess)
+api/data/*.json
+api/data/*.lock
+chart/api/data/*.json
+chart/api/data/*.lock
+screener/api/data/*.json
+screener/api/data/*.lock
+
+*.log
+.DS_Store
+Thumbs.db

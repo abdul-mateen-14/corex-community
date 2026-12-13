@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transparency &amp; Open Source — audit the CoreX code yourself</title>
+<meta name="description" content="CoreX is now open source and part of the Aegis Ecosystem. Audit the code yourself: the official repositories, what is public, how to verify API keys and user data stay on your device, and how to report a finding.">
+<meta property="og:title" content="Transparency &amp; Open Source — CoreX">
+<meta property="og:description" content="Don't trust the words. Read the code — CoreX is open source under the Aegis Ecosystem, and every privacy claim on this site is checkable against the source.">
+<meta property="og:image" content="https://corex.site.je/assets/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://corex.site.je/assets/img/og.jpg">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/img/favicon-48.png">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/css/site.css?v=20261021c">
+<script>
+(function(){try{var t=localStorage.getItem('cx-site-theme');if(!t)t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();
+</script>
+<style>
+/* ---------- page-scoped styles (open-source transparency) ---------- */
+.claims { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.claim { background: var(--panel); border: 1px solid var(--border); border-radius: 15px; padding: 20px; }
+.claim .ico { width: 38px; height: 38px; border-radius: 11px; background: var(--chip); display: flex; align-items: center; justify-content: center; margin-bottom: 13px; }
+.claim .ico svg { width: 19px; height: 19px; stroke: var(--text); fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.claim h4 { margin: 0 0 6px; font-size: 15px; }
+.claim p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+.claim p b { color: var(--text); }
+.steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.step { background: var(--panel); border: 1px solid var(--border); border-radius: 15px; padding: 20px; }
+.step-n { width: 30px; height: 30px; border-radius: 9px; background: var(--chip); color: var(--text); font-weight: 800; font-size: 14px; display: flex; align-items: center; justify-content: center; margin-bottom: 12px; }
+.step h4 { margin: 0 0 6px; font-size: 15px; }
+.step p { margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.6; }
+.step p b { color: var(--text); }
+.check-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.check { display: flex; gap: 12px; align-items: flex-start; background: var(--panel); border: 1px solid var(--border); border-radius: 13px; padding: 15px 17px; }
+.check svg { flex: 0 0 auto; width: 17px; height: 17px; stroke: var(--up); fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; margin-top: 2px; }
+.check .t { font-size: 14px; font-weight: 700; }
+.check .w { color: var(--muted); font-size: 12.5px; line-height: 1.55; margin-top: 2px; }
+.out-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.out { border-radius: 16px; padding: 22px 24px; }
+.out-clean { background: var(--accent-soft); border: 1px solid var(--accent); border-color: color-mix(in srgb, var(--accent) 35%, transparent); }
+.out-proof { background: rgba(16, 185, 129, 0.07); border: 1px solid rgba(16, 185, 129, 0.35); }
+.out .o-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.out .o-head svg { flex: 0 0 auto; width: 20px; height: 20px; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.out-clean .o-head svg { stroke: var(--accent); }
+.out-proof .o-head svg { stroke: var(--up); }
+.out h4 { margin: 0; font-size: 16px; }
+.out p { margin: 0 0 8px; color: var(--muted); font-size: 13.5px; line-height: 1.65; }
+.out p:last-child { margin-bottom: 0; }
+.out p b { color: var(--text); }
+.out-clean h4 { color: var(--gold); }
+.out-proof h4 { color: var(--up); }
+.mou-box { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 24px 26px; margin-top: 26px; }
+.mou-box h4 { margin: 0 0 14px; font-size: 16px; }
+.mou-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.mou-list li { position: relative; padding-left: 27px; color: var(--muted); font-size: 13.5px; line-height: 1.6; }
+.mou-list li svg { position: absolute; left: 0; top: 3px; width: 15px; height: 15px; stroke: var(--text); fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.mou-list li b { color: var(--text); }
+.mou-box > p { margin: 0 0 14px; color: var(--muted); font-size: 13.5px; line-height: 1.65; }
+.mou-box > p b { color: var(--text); }
+.src-note { background: var(--panel); border: 1px solid var(--border); border-left: 3px solid var(--gold); border-radius: 16px; padding: 22px 24px; margin-top: 14px; }
+.src-note h4 { margin: 0 0 10px; font-size: 16px; color: var(--gold); }
+.src-note p { margin: 0 0 10px; color: var(--muted); font-size: 13.5px; line-height: 1.65; }
+.src-note p:last-child { margin-bottom: 0; }
+.src-note p b { color: var(--text); }
+@media (max-width: 900px) {
+  .claims { grid-template-columns: 1fr; }
+  .steps { grid-template-columns: repeat(2, 1fr); }
+  .check-grid, .out-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .steps { grid-template-columns: 1fr; }
+}
+/* section rhythm: the shared stylesheet gives every <section> 96px paddings
+   (landing-page scale) — collapse them here and use a tight, uniform beat */
+body > section:not(.page-hero) { padding-top: 0; padding-bottom: 0; }
+body > section + section { margin-top: 40px; }
+body > section:last-of-type { margin-bottom: 34px; }
+@media (max-width: 860px) {
+  body > section + section { margin-top: 30px; }
+  body > section:last-of-type { margin-bottom: 28px; }
+}
+</style>
+  <script>if('serviceWorker' in navigator){try{addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}catch(e){}}</script>
+</head>
+<body>
+
+<!-- ================= NAV ================= -->
+<header class="nav" id="siteNav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="/">
+      <img src="/assets/img/logo-96.png" alt="CoreX logo" width="30" height="30" decoding="async">
+      <span>CoreX&nbsp;<small>Terminal</small></span>
+    </a>
+    <nav class="nav-links" id="navLinks">
+      <a href="/#features">Features</a>
+      <a href="/#editions">Editions</a>
+      <a href="/#open-source">Open source</a>
+      <a href="/#faq">FAQ</a>
+      <a href="/blog/">Blog</a>
+      <a href="/app">App</a>
+      <a href="/transparency.html">Transparency</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="icon-btn" id="themeBtn" aria-label="Switch theme">
+        <svg class="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M19.1 4.9l-1.7 1.7M6.6 17.4l-1.7 1.7"/></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" style="display:none"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a7 7 0 1 0 10.7 10.7z"/></svg>
+      </button>
+      <a class="btn btn-primary btn-sm" href="/chart/">Launch</a>
+      <button class="icon-btn burger" id="navBurger" aria-label="Menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ================= PAGE HERO ================= -->
+<section class="page-hero">
+  <div class="wrap">
+    <h1>Don't trust the words. Read the code.</h1>
+    <p class="lead">CoreX is <b>open source</b> — part of the <b>Aegis Ecosystem</b>, a zero-trust, zero-knowledge suite of privacy apps. The source is public, the claims below are checkable against it, and anyone can audit what actually runs in their browser and what the server is allowed to touch. <b>Suspicion is welcome — and now it costs nothing.</b></p>
+    <div class="hero-ctas" style="margin-top:18px">
+      <a class="btn btn-primary" href="https://github.com/abdul-mateen-14" target="_blank" rel="noopener">Official GitHub — abdul-mateen-14</a>
+      <a class="btn btn-ghost" href="https://aegis-eco.pages.dev" target="_blank" rel="noopener">Aegis Ecosystem</a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= THE CLAIM ================= -->
+<section id="claim">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <h2>Three things you can verify — against the public code.</h2>
+      <p class="lead">This is the whole security story of CoreX in three lines. Every one of them is falsifiable in the source: pull the repo, read the request paths, and try to prove each claim wrong.</p>
+    </div>
+    <div class="claims reveal">
+      <div class="claim">
+        <div class="ico"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4.5"/><path d="M11.2 11.8L20 3"/><path d="M17 6l2.5 2.5"/><path d="M14.5 8.5L17 11"/></svg></div>
+        <h4>API keys stay on your device</h4>
+        <p>Keys are entered once and <b>signed in your browser's storage, on your machine</b>. No request the website receives ever carries them — the server has nothing to hold.</p>
+      </div>
+      <div class="claim">
+        <div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/><path d="M3.5 3.5l17 17"/></svg></div>
+        <h4>The server has no access to your data</h4>
+        <p>Charts, alerts, trade panels and backups run <b>in your browser</b>. The website never opens, reads or stores your workspace — there is simply no path for it to do so.</p>
+      </div>
+      <div class="claim">
+        <div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20c1.4-3.2 4.2-5 7.5-5s6.1 1.8 7.5 5"/><path d="M3.5 3.5l17 17"/></svg></div>
+        <h4>The owner holds no user details</h4>
+        <p><b>No required accounts, no sign-up wall, no analytics.</b> The presence system knows exactly two things per active visitor: a random seat id and a ping timestamp. The only account is the optional Cloud sync account — a username and an encrypted blob. Nothing links to a person.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= WHERE THE CODE LIVES ================= -->
+<section id="source">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <h2>Where the code lives.</h2>
+      <p class="lead">CoreX is built lean on purpose: plain <b>HTML, CSS, JavaScript and PHP</b> — no frameworks, no bundler, no build step. The one vendored third-party file is disclosed below, license header intact. What you read is what runs, both in the browser and on the server.</p>
+    </div>
+    <div class="steps reveal" style="grid-template-columns:repeat(3,1fr)">
+      <div class="step">
+        <div class="step-n">1</div>
+        <h4>Official GitHub</h4>
+        <p>The official repositories live at <a href="https://github.com/abdul-mateen-14" target="_blank" rel="noopener"><b>github.com/abdul-mateen-14</b></a> — the same account already trusted with the CoreX Android app and CoreX Beta releases. CoreX ships <b>unminified</b>: every chart, indicator, trade panel and PHP proxy is readable as-is.</p>
+      </div>
+      <div class="step">
+        <div class="step-n">2</div>
+        <h4>The Aegis Ecosystem</h4>
+        <p>CoreX is the trading terminal of <a href="https://aegis-eco.pages.dev" target="_blank" rel="noopener"><b>Aegis</b></a> — an open-source ecosystem built on zero-trust and zero-knowledge principles: <b>OS Private Messenger</b>, <b>Aegis OS</b>, <b>Aegis Browser</b>, <b>Aegis Share</b> and <b>Aegis SOC</b>. One developer, one principle: the user holds the keys.</p>
+      </div>
+      <div class="step">
+        <div class="step-n">3</div>
+        <h4>Nothing hidden twice</h4>
+        <p>The front end you see in DevTools <b>is</b> the front end in the repo, and the PHP proxies that never reach your browser are in the source tree too — the server side is no longer invisible by definition. Audit both halves.</p>
+      </div>
+    </div>
+    <div class="src-note reveal">
+      <h4>What open source means here — and what it doesn't</h4>
+      <p><b>It means:</b> you can read every line that handles your keys, your workspace and your requests; you can fork and self-host the terminal on your own hosting; you can verify each privacy claim instead of trusting a promise; and findings can be published freely — there is no gate and no penalty.</p>
+      <p><b>It doesn't mean:</b> impersonation is allowed. The CoreX name, brand and the hosted deployments on corex.site.je remain the author's — a fork must say it is a fork. Anything else claiming to be CoreX is covered by the <a href="/index.html#official">official channels</a> warning.</p>
+    </div>
+    <div class="src-note reveal" id="licenses">
+      <h4>Built on open source — the chart engine</h4>
+      <p>The charting engine CoreX renders with is <b>TradingView Lightweight Charts™ v5.2.1</b>, Copyright (c) 2026 TradingView, Inc., published by TradingView, Inc. under the <a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener">Apache License 2.0</a> (<a href="https://github.com/tradingview/lightweight-charts" target="_blank" rel="noopener">github.com/tradingview/lightweight-charts</a>). CoreX ships a <b>modified version</b> of it — the upstream license header is kept intact in the shipped file, the modifications (theming, multi-pane layouts, the drawing toolkit and the terminal code that drives the library) are part of the same public source, and the formal notice lives in the <a href="/terms.html">Terms of Service §9</a>.</p>
+      <p>That is the whole stack: one vendored open-source library, disclosed and auditable like everything else. It is served from the site itself and makes no third-party requests; TradingView does not sponsor or endorse CoreX; and everything layered on top of the engine — indicators, order flow, drawings, the trade panel, the server side — is written for CoreX and published unminified.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SELF-AUDIT (DO IT YOURSELF) ================= -->
+<section id="inspect">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <h2>Five minutes with DevTools — no clone required.</h2>
+      <p class="lead">You can audit most of the story straight from your browser, today: the front end ships in readable form, and every request it makes crosses your network log.</p>
+    </div>
+    <div class="claims reveal">
+      <div class="claim">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M8 7l-4 5 4 5"/><path d="M16 7l4 5-4 5"/><path d="M13.5 5l-3 14"/></svg></div>
+        <h4>Read the source — it isn't hidden</h4>
+        <p>View Source or DevTools → <b>Sources</b> on corex.site.je. The whole front end — charts, indicators, paper engine, storage — is <b>plain, readable code</b>, shipped unminified. Cross-check it against the repo if you want certainty.</p>
+      </div>
+      <div class="claim">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M3 12h4l2.5-6 4 12 2.5-6h5"/></svg></div>
+        <h4>Watch the network log</h4>
+        <p>DevTools → <b>Network</b> while you trade. Every request is on the record: public quote, candle and news endpoints plus CoreX's own PHP proxies. <b>No broker call, no analytics, no third-party beacon</b> — if keys or workspace data ever left the device, this is where it would show. One documented opt-in exception: open Pip's <b>Messages</b> mode and it talks to your own OS account (<a href="https://os-cloudflare.pages.dev" rel="noopener">os-cloudflare.pages.dev</a>, end-to-end encrypted) — a request stream that appears <b>only</b> after you connect it, and vanishes when you sign out.</p>
+      </div>
+      <div class="claim">
+        <div class="ico"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7.5" ry="3"/><path d="M4.5 6v12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6"/><path d="M4.5 12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3"/></svg></div>
+        <h4>Open the storage tab</h4>
+        <p>DevTools → <b>Application</b>: keys, workspace and settings sit in <b>your browser's local storage, on your machine</b> — the exact place you can watch them never move from.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= WHAT TO VERIFY ================= -->
+<section id="review">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <h2>Exactly what to look at.</h2>
+      <p class="lead">Whether you read the repo or probe the live site, this is the full data path — from the moment a key is typed to every byte that leaves the device.</p>
+    </div>
+    <div class="check-grid reveal">
+      <div class="check">
+        <svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg>
+        <div><div class="t">API keys</div><div class="w">Entered once, kept in your browser's local storage <b>on your device</b>. No request the website receives ever carries them.</div></div>
+      </div>
+      <div class="check">
+        <svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg>
+        <div><div class="t">Requests leaving your device</div><div class="w">Market data only — public quote, candle and news endpoints. Watch every request live in the Network tab.</div></div>
+      </div>
+      <div class="check">
+        <svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg>
+        <div><div class="t">Accounts &amp; user database</div><div class="w">None by default. No sign-up, no profile, no tracking store. The optional Cloud account holds a username, a salt and a hash of a password-derived key — the workspace itself is stored end-to-end encrypted, so there is nothing readable to leak.</div></div>
+      </div>
+      <div class="check">
+        <svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg>
+        <div><div class="t">Server-side presence store</div><div class="w">Two fields per active visitor: a <b>random seat id</b> and a ping timestamp. Documented in the privacy policy — verify the code matches.</div></div>
+      </div>
+      <div class="check">
+        <svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg>
+        <div><div class="t">Live shared charts — the share backend + viewer</div><div class="w">Sharing a chart as a live link runs on a minimal worker hosted on <b>Cloudflare Pages</b> (corex-share.pages.dev) with a <b>D1 database</b> — and since v56 the <b>viewer is hosted there too</b> — since v57 it is the <b>real terminal</b> (same CSS/JS shipped as Pages assets, with the PHP data endpoints emulated at the edge) serving the owner&#8217;s look alongside its candle feed proxy: OANDA and Yahoo are fetched server-side with the same public feeds the terminal uses, and only the handle, timeframe and whitelisted drawing payload are stored — <b>no cookies, no IP logs</b>. The share secret is stored only as a SHA-256 hash.</div></div>
+      </div>
+      <div class="check">
+        <svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg>
+        <div><div class="t">Third-party requests</div><div class="w">Zero by default. No analytics, no trackers, no ad networks, no CDN widgets — check every connection yourself. The single opt-in exception is Pip's Messages mode, which speaks only to your own OS account and only after you connect it (privacy policy §6).</div></div>
+      </div>
+      <div class="check">
+        <svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg>
+        <div><div class="t">Backups &amp; exports</div><div class="w">Workspace backups are built in your browser and saved by your device. The server never sees them.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= OUTCOMES ================= -->
+<section id="outcome">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <h2>Two ways an audit can end. Both are yours.</h2>
+      <p class="lead">Open source cuts both ways: it lets you verify every claim, and it guarantees that whatever you find belongs to you — not to a marketing team.</p>
+    </div>
+    <div class="out-grid reveal">
+      <div class="out out-proof">
+        <div class="o-head"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z"/><path d="M9.5 12l2 2 3.5-4"/></svg><h4>Proof found — against CoreX</h4></div>
+        <p>A request carrying your keys. A server endpoint reading workspace data. A stored identity, a tracker, anything the three claims say cannot exist. <b>The evidence is yours:</b> publish it wherever you want, name CoreX, warn users — no gate, no fee, no permission needed.</p>
+        <p>Reporting it through the <a href="/index.html#official">official channels</a> gets you a fast, honest fix — responsible disclosure is welcomed and credited. The one thing publishing never carries is a legal threat: honest, evidenced findings will not be silenced.</p>
+      </div>
+      <div class="out out-clean">
+        <div class="o-head"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6.5v11"/><path d="M14.6 8.9c-.4-.9-1.4-1.5-2.6-1.5-1.6 0-2.8.9-2.8 2.1 0 2.8 5.6 1.5 5.6 4.3 0 1.2-1.2 2.1-2.8 2.1-1.3 0-2.4-.6-2.8-1.6"/></svg><h4>Nothing found — the clean audit</h4></div>
+        <p>Your suspicion didn't survive contact with the code — publish a short statement wherever your audience is, or simply keep it. Your call entirely: a clean result is <b>yours to say, not ours to demand</b>. CoreX may link independent clean audits from its official channels if you choose to share them.</p>
+        <p>Either way, the cost of verifying CoreX is now <b>zero</b> — that is the whole point of open source.</p>
+      </div>
+    </div>
+    <div class="src-note reveal">
+      <h4>The gated review program is retired</h4>
+      <p>CoreX previously ran a <b>gated transparency program</b>: identity verification, a signed MOU and a $100 clean-review fee, because the server-side code was closed and the gate was the only way to see it. <b>With the source public, the gate is gone.</b> The MOU program is no longer active and no review fees exist — if any account still offers you "gated access" or asks for identity documents in CoreX's name, it is a look-alike.</p>
+      <p>Everything the gate used to protect you from — cloners, impersonators, attackers — is now handled the open way: public code, public audit, public disclosure.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FAQ ================= -->
+<section id="gt-faq">
+  <div class="wrap">
+    <div class="sec-head center reveal">
+      <h2>The questions you're about to ask.</h2>
+    </div>
+    <div class="faq reveal">
+      <details>
+        <summary>Is all of CoreX open source now?</summary>
+        <div class="faq-a">Yes — the terminal you run and the server side that powers it are published for audit under the Aegis Ecosystem, with the official repositories on <a href="https://github.com/abdul-mateen-14" target="_blank" rel="noopener">github.com/abdul-mateen-14</a>. The code ships the same way the site does: plain, readable, unminified. What stays protected is the <b>brand</b>: the CoreX name, logo and the hosted corex.site.je deployments remain the author's.</div>
+      </details>
+      <details>
+        <summary>Why did CoreX change from gated transparency to open source?</summary>
+        <div class="faq-a">The gated program (identity + MOU + $100 clean-review fee) existed for one reason: the server-side code was closed, so a reviewer needed privileged access. Open source removes that asymmetry — anyone can verify anything, any time, without asking permission. Trust me becomes <b>check it yourself</b>, which is what the whole page was always pointing at.</div>
+      </details>
+      <details>
+        <summary>What is that os-cloudflare.pages.dev request I see in the log?</summary>
+        <div class="faq-a">That is <b>Pip's Messages mode</b> — the site's one opt-in door to the founder's separate end-to-end encrypted messenger, <b>OS</b>. It does not exist until you open Messages and paste your own OS API key; from then on, Pip talks <b>only</b> to os-cloudflare.pages.dev with your key: 1:1 messages are sealed in your browser (ECDH P-256 → AES-256-GCM) and the relay holds ciphertext it cannot read. Sign out inside the panel and the requests stop. The full wire format is public at <a href="https://os-cloudflare.pages.dev/docs/" rel="noopener">OS's developer docs</a>, and the data flows are itemised in <a href="/privacy.html">privacy policy §6</a>.</div>
+      </details>
+      <details>
+        <summary>Can I fork CoreX and run my own copy?</summary>
+        <div class="faq-a">Yes — that is part of the deal. The stack is deliberately boring to host: plain HTML/CSS/JS with a handful of PHP endpoints, no build step. Keep the fork honest: it must be presented as a fork, not as corex.site.je or "the" CoreX, and it must not reuse the brand to impersonate the original. The <a href="/index.html#official">official channels</a> list is the identity check for anything claiming to be CoreX.</div>
+      </details>
+      <details>
+        <summary>Is the chart engine CoreX's own code?</summary>
+        <div class="faq-a">The engine is TradingView's open-source <b>Lightweight Charts</b> library (Apache License 2.0) — CoreX ships a modified version of it and discloses that openly: the upstream license header is kept intact, the notice lives in the <a href="/terms.html">Terms of Service §9</a>, and the modifications are part of the same public source. Everything layered on top — indicators, order flow, drawings, the trade panel, the server side — is CoreX's own published code.</div>
+      </details>
+      <details>
+        <summary>How do I report a security finding?</summary>
+        <div class="faq-a">Message the founder on the <b>official channels</b> — <a href="https://x.com/Abdul_MateenXAU" target="_blank" rel="noopener">X — @Abdul_MateenXAU</a> or <a href="https://www.binance.com/en/square/profile/abdul_mateen" target="_blank" rel="noopener">Binance Square — Abdul_Mateen</a> — with the evidence. You are always free to publish first; disclosure through the official channel simply gets you a fast fix and public credit for the find.</div>
+      </details>
+      <details>
+        <summary>Where do I check if an account or site is really CoreX?</summary>
+        <div class="faq-a">The <b>Official channels</b> section on the <a href="/index.html#official">main page</a>: the only official site is <b>corex.site.je</b>, announcements are verified only on <b>Binance Square (Abdul_Mateen)</b>, <b>X (@Abdul_MateenXAU)</b> and <b>Instagram (Abdul_Mateen.XAU)</b>, and the code lives only on <b>github.com/abdul-mateen-14</b>. Anything else, however similar it looks, is not CoreX.</div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CTA ================= -->
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="cta-band reveal">
+      <h2>Start auditing.</h2>
+      <p class="lead">The code is public, the claims are falsifiable, and the price of verification is five minutes of your time.</p>
+      <div class="hero-ctas">
+        <a class="btn btn-primary" href="https://github.com/abdul-mateen-14" target="_blank" rel="noopener">Official GitHub — abdul-mateen-14</a>
+        <a class="btn btn-ghost" href="https://aegis-eco.pages.dev" target="_blank" rel="noopener">Aegis Ecosystem — the vision</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <img src="/assets/img/logo.png" alt="CoreX logo" width="38" height="38" decoding="async" loading="lazy">
+        <p><b>CoreX</b> — an open-source, privacy-first trading terminal by Abdul Mateen, part of the Aegis Ecosystem. Your keys, your data, your rules.</p>
+      </div>
+      <div class="foot-col">
+        <h5>Terminal</h5>
+        <a href="/chart/">Trading Terminal</a>
+        <a href="/screener/">Market Screener</a>
+        <a href="/app">Android app</a>
+        <a href="/index.html#features">Features</a>
+        <a href="/index.html#why">Why CoreX</a>
+      </div>
+      <div class="foot-col">
+        <h5>Resources</h5>
+        <a href="/docs/trading-guide.html">Trading guide</a>
+        <a href="/blog/">Blog</a>
+        <a href="/docs/security.html">Security explained</a>
+        <a href="/index.html#faq">FAQ</a>
+        <a href="/widgets/">Widgets</a>
+        <a href="/donate.html">Donate</a>
+      </div>
+      <div class="foot-col">
+        <h5>Legal</h5>
+        <a href="/transparency.html">Transparency &amp; open source</a>
+        <a href="/privacy.html">Privacy policy</a>
+        <a href="/terms.html">Terms of service</a>
+        <a href="/index.html#official">Official channels</a>
+        <a href="https://aegis-eco.pages.dev" target="_blank" rel="noopener">Aegis Ecosystem</a>
+        <a href="https://github.com/abdul-mateen-14" target="_blank" rel="noopener">Official GitHub</a>
+      </div>
+    </div>
+    <div class="foot-base">
+      <span>© <span id="yearNow">2026</span> CoreX by Abdul Mateen. All rights reserved.</span>
+      <span class="lock"><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>No trackers on this site — zero third-party requests by default.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="/assets/js/site.js?v=20261205a" defer></script>
+<script src="/assets/js/ai.js?v=20261109a" defer></script>
+<script src="/assets/js/fork-banner.js" defer></script>
+</body>
+</html>

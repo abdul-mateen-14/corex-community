@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <base href="../" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <!-- v58 pre-paint theme boot - resolves the theme BEFORE any CSS or paint
+       so dark users never flash the light chrome. ?theme= wins (legacy
+       /light|dark links + the share viewer), then the saved preference.
+       js/theme.js owns the runtime from here on. -->
+  <script>
+  (function () {
+    var t = 'light';
+    try {
+      var q = new URLSearchParams(location.search).get('theme');
+      if (q === 'light' || q === 'dark') t = q;
+      else t = localStorage.getItem('corex_theme') || 'light';
+    } catch (e) { /* ancient engine */ }
+    if (t !== 'dark') t = 'light';
+    document.documentElement.dataset.theme = t;
+    window.__CX_BOOT_THEME = t;
+  })();
+  </script>
+  <title>CoreX — Market Heatmap</title>
+  <meta name="description" content="CoreX market heatmap — live 24h performance of crypto, forex, commodities and stocks in one treemap. Free, no account." />
+  <meta property="og:title" content="CoreX — Market Heatmap" />
+  <meta property="og:description" content="Live 24h market heatmap: crypto, forex, commodities and stocks at a glance." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/x-icon" href="assets/favicon.ico?v=20261211a" data-cx-fav="ico" data-light="assets/favicon.ico?v=20261211a" data-dark="assets/favicon-dark.ico?v=20261211a" />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=20261211a" data-cx-fav="32" data-light="assets/favicon-32.png?v=20261211a" data-dark="assets/favicon-32-dark.png?v=20261211a" />
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png?v=20261211a" data-cx-fav="16" data-light="assets/favicon-16.png?v=20261211a" data-dark="assets/favicon-16-dark.png?v=20261211a" />
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=20261211a" data-cx-fav="touch" data-light="assets/apple-touch-icon.png?v=20261211a" data-dark="assets/apple-touch-icon-dark.png?v=20261211a" />
+  <meta property="og:image" content="https://corex.site.je/assets/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://corex.site.je/assets/img/og.jpg">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=20261211a" />
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png?v=20261211a" />
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=20261211a" data-cx-fav="touch" data-light="assets/apple-touch-icon.png?v=20261211a" data-dark="assets/apple-touch-icon-dark.png?v=20261211a" />
+  <meta name="theme-color" content="#ffffff" />
+  <!-- v58 parse-time favicon pick - swaps to the dark set before first paint;
+       js/theme.js keeps the hrefs in sync on every later theme change. -->
+  <script>
+  (function () {
+    if (window.__CX_BOOT_THEME !== 'dark') return;
+    try {
+      var favs = document.querySelectorAll('link[data-cx-fav]');
+      for (var i = 0; i < favs.length; i++) {
+        var d = favs[i].getAttribute('data-dark');
+        if (d) favs[i].setAttribute('href', d);
+      }
+    } catch (e) { /* keep light default */ }
+  })();
+  </script>
+  <link rel="stylesheet" href="css/style.css?v=20261213a" />
+
+  <!-- Heatmap page styles — everything is edition-agnostic: colors come
+       from the shared CSS variables so the same file serves Light+Dark. -->
+  <style>
+    #hm-wrap {
+      flex: 1; min-height: 0;
+      display: flex; flex-direction: column;
+      gap: 10px;
+      padding: 14px clamp(10px, 2.5vw, 26px) 12px;
+    }
+    #hm-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    #hm-head h1 { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -0.01em; }
+    #hm-sub { margin: 3px 0 0; font-size: 12px; color: var(--text-2); }
+    #hm-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .hm-tabs { display: flex; gap: 3px; flex-wrap: wrap; }
+    .hm-tab {
+      border: 1px solid var(--border); background: var(--panel); color: var(--text-2);
+      font-family: var(--font); font-size: 11.5px; font-weight: 700;
+      padding: 6px 11px; border-radius: 8px; cursor: pointer;
+    }
+    .hm-tab:hover { color: var(--text); background: var(--chip); }
+    .hm-tab.active { background: var(--accent-soft); border-color: transparent; color: var(--accent); }
+    .hm-seg { display: flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+    .hm-seg-btn {
+      border: 0; background: var(--panel); color: var(--text-2);
+      font-family: var(--font); font-size: 11.5px; font-weight: 700;
+      padding: 6px 11px; cursor: pointer;
+    }
+    .hm-seg-btn + .hm-seg-btn { border-left: 1px solid var(--border); }
+    .hm-seg-btn.active { background: var(--accent-soft); color: var(--accent); }
+    #hm-map {
+      position: relative; flex: 1; min-height: 200px;
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 14px; overflow: hidden;
+    }
+    .hm-msg {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      color: var(--text-2); font-size: 12.5px; text-align: center; padding: 20px;
+    }
+    .hm-tile {
+      position: absolute; overflow: hidden; cursor: pointer; user-select: none;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 1px; border-radius: 4px; padding: 0 2px; box-sizing: border-box;
+    }
+    .hm-tile:hover { box-shadow: inset 0 0 0 2px var(--text); z-index: 2; }
+    .hm-t-id { font-weight: 800; font-size: 12px; line-height: 1.15; white-space: nowrap; }
+    .hm-t-chg { font-weight: 700; font-size: 10.5px; line-height: 1.15; white-space: nowrap; opacity: 0.92; }
+    .hm-t-up3 { background: rgba(8,153,129,0.82); background: color-mix(in srgb, var(--up) 82%, var(--panel)); color: #fff; }
+    .hm-t-up2 { background: rgba(8,153,129,0.55); background: color-mix(in srgb, var(--up) 55%, var(--panel)); color: #fff; }
+    .hm-t-up1 { background: rgba(8,153,129,0.26); background: color-mix(in srgb, var(--up) 26%, var(--panel)); }
+    .hm-t-flat { background: rgba(127,127,127,0.14); background: color-mix(in srgb, var(--text) 9%, var(--panel)); }
+    .hm-t-dn1 { background: rgba(242,54,69,0.26); background: color-mix(in srgb, var(--down) 26%, var(--panel)); }
+    .hm-t-dn2 { background: rgba(242,54,69,0.55); background: color-mix(in srgb, var(--down) 55%, var(--panel)); color: #fff; }
+    .hm-t-dn3 { background: rgba(242,54,69,0.82); background: color-mix(in srgb, var(--down) 82%, var(--panel)); color: #fff; }
+    .hm-t-perp .hm-t-id::after {
+      content: 'P'; display: inline-block; margin-left: 3px; padding: 0 3px;
+      border-radius: 4px; font-size: 8.5px; font-weight: 800; vertical-align: 1px;
+      background: rgba(255,255,255,0.25);
+    }
+    #hm-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    #hm-note { font-size: 11px; color: var(--text-2); }
+    #hm-legend { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; color: var(--text-2); }
+    #hm-legend i { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+    #hm-tip {
+      position: fixed; z-index: 400; pointer-events: none;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+      box-shadow: var(--shadow); padding: 9px 11px; font-size: 11.5px; max-width: 240px;
+    }
+    #hm-tip .tip-id { font-weight: 800; font-size: 12.5px; }
+    #hm-tip .tip-name { color: var(--text-2); margin: 1px 0 5px; }
+    #hm-tip .tip-row { display: flex; justify-content: space-between; gap: 14px; }
+    #hm-tip .tip-row b { font-variant-numeric: tabular-nums; }
+    #hm-tip .up { color: var(--up); } #hm-tip .down { color: var(--down); }
+    @media (max-width: 640px) {
+      #hm-head h1 { font-size: 16px; }
+      .hm-t-id { font-size: 10.5px; } .hm-t-chg { font-size: 9.5px; }
+      #hm-legend { display: none; }
+    }
+  </style>
+
+  <!-- Scripts: the shared app core (event bus, catalog helpers) + the
+       catalog builder (this page gets the COMBINED market catalog) +
+       the heatmap itself. No chart library, no data.js — the heatmap
+       pulls its own quotes so the terminal page stays untouched. -->
+  <script src="js/theme.js?v=20261213a" defer></script>
+  <script src="js/app.js?v=20261207a" defer></script>
+  <script src="js/catalog.js?v=20261108c" defer></script>
+  <script src="js/heatmap.js?v=20261016h" defer></script>
+</head>
+<body data-page="heatmap">
+  <!-- ============================ TOP BAR ============================ -->
+  <header id="topbar">
+    <a class="brand" href="" title="Back to the trading terminal">
+      <img src="assets/logo.png?v=20261211a" alt="CoreX logo" class="brand-logo" data-cx-logo="1" data-light="assets/logo.png?v=20261211a" data-dark="assets/logo-dark.png?v=20261211a" width="30" height="30" decoding="async" />
+      <span class="brand-name">CoreX</span>
+    </a>
+
+    <nav class="cat-tabs" id="hm-tabs" aria-label="Market categories"></nav>
+
+  </header>
+
+  <!-- ============================ HEATMAP ============================ -->
+  <main id="hm-wrap">
+    <div id="hm-head">
+      <div>
+        <h1>Market heatmap</h1>
+        <p id="hm-sub">Connecting to the feeds…</p>
+      </div>
+      <div id="hm-controls">
+        <div class="hm-tabs" id="hm-market-tabs" role="tablist" aria-label="Market"></div>
+        <div class="hm-seg" id="hm-perp-seg" hidden>
+          <button type="button" class="hm-seg-btn" data-perp="0">Spot</button>
+          <button type="button" class="hm-seg-btn" data-perp="1">Perps</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="hm-map" aria-label="Market heatmap treemap">
+      <div class="hm-msg">Loading live market data…</div>
+    </div>
+
+    <div id="hm-foot">
+      <span id="hm-note"></span>
+      <span id="hm-legend" aria-hidden="true"></span>
+    </div>
+  </main>
+
+  <div id="hm-tip" hidden></div>
+
+  <noscript>
+    <div style="padding:24px;font-family:sans-serif;color:#1a1f2e">The CoreX heatmap needs JavaScript to load live prices.</div>
+  </noscript>
+<script src="/assets/js/fork-banner.js" defer></script>
+</body>
+</html>

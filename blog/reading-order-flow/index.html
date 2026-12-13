@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reading Order Flow: A Practical Guide to Footprint Charts — CoreX Blog</title>
+<meta name="description" content="What the colored cells inside a footprint candle actually mean, how delta and imbalance are computed, and a repeatable routine for spotting absorption and exhaustion.">
+<link rel="canonical" href="https://corex.site.je/blog/reading-order-flow/">
+<meta property="og:title" content="Reading Order Flow: A Practical Guide to Footprint Charts">
+<meta property="og:description" content="How to read footprint cells, delta and imbalance — and a repeatable five-step routine for spotting absorption and exhaustion.">
+<meta property="og:type" content="article">
+<meta property="article:published_time" content="2026-10-18">
+<meta property="og:url" content="https://corex.site.je/blog/reading-order-flow/">
+<meta name="author" content="Abdul Mateen">
+<meta property="og:image" content="https://corex.site.je/assets/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://corex.site.je/assets/img/og.jpg">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/img/favicon-48.png">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/css/site.css?v=20261021c">
+<link rel="stylesheet" href="/blog/blog.css?v=20261205a">
+<script>
+(function(){try{var t=localStorage.getItem('cx-site-theme');if(!t)t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"Reading Order Flow: A Practical Guide to Footprint Charts","description":"What the colored cells inside a footprint candle actually mean, how delta and imbalance are computed, and a repeatable routine for spotting absorption and exhaustion.","datePublished":"2026-10-18","author":{"@type":"Person","name":"Abdul Mateen","url":"https://am.infy.uk"},"publisher":{"@type":"Organization","name":"CoreX","logo":{"@type":"ImageObject","url":"https://corex.site.je/assets/img/logo-96.png"}},"mainEntityOfPage":"https://corex.site.je/blog/reading-order-flow/"}
+</script>
+  <script>if('serviceWorker' in navigator){try{addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}catch(e){}}</script>
+</head>
+<body>
+
+<header class="nav" id="siteNav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="/">
+      <img src="/assets/img/logo-96.png" alt="CoreX logo" width="30" height="30" decoding="async">
+      <span>CoreX&nbsp;<small>Terminal</small></span>
+    </a>
+    <nav class="nav-links" id="navLinks">
+      <a href="/#markets">Markets</a>
+      <a href="/screener/">Screener</a>
+      <a href="/heatmap/">Heatmap</a>
+      <a href="/blog/" aria-current="page">Blog</a>
+      <a href="/app/">App</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="icon-btn" id="themeBtn" aria-label="Switch theme">
+        <svg class="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M19.1 4.9l-1.7 1.7M6.6 17.4l-1.7 1.7"/></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" style="display:none"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a7 7 0 1 0 10.7 10.7z"/></svg>
+      </button>
+      <a class="btn btn-primary btn-sm" href="/chart/">Launch</a>
+      <button class="icon-btn burger" id="navBurger" aria-label="Menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<article data-slug="reading-order-flow">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/blog/">Blog</a><span>/</span><b>Reading order flow</b></nav>
+    <header class="post-head">
+      <div class="bc-meta"><span class="bc-tag">Order Flow</span><span class="dot-sep"></span><time datetime="2026-10-18">Oct 18, 2026</time><span class="dot-sep"></span><span>9 min read</span></div>
+      <h1>Reading Order Flow: A Practical Guide to Footprint Charts</h1>
+      <p class="lead">A normal candle tells you where price went. A footprint tells you <b>who paid for the trip</b>. This guide walks through the cells, the colors, delta and imbalance — then folds them into a five-step routine you can run on any liquid market.</p>
+      <div class="post-byline"><span class="avatar" aria-hidden="true">AM</span><span>By <b>Abdul Mateen</b></span><span class="dot-sep"></span><span>Founder, CoreX</span></div>
+    </header>
+  </div>
+
+  <div class="wrap">
+    <div class="post-hero cov-accent" aria-hidden="true">
+      <svg viewBox="0 0 200 120" fill="none" xmlns="http://www.w3.org/2000/svg"><g stroke="currentColor" stroke-width="2.5"><rect x="50" y="16" width="42" height="17" rx="4" fill="currentColor" fill-opacity="0.14"/><rect x="96" y="16" width="42" height="17" rx="4" fill="currentColor" fill-opacity="0.42"/><rect x="104" y="37" width="42" height="17" rx="4" fill="currentColor" fill-opacity="0.12"/><rect x="58" y="37" width="42" height="17" rx="4" fill="currentColor" fill-opacity="0.62"/><rect x="50" y="58" width="42" height="17" rx="4" fill="currentColor" fill-opacity="0.88"/><rect x="96" y="58" width="42" height="17" rx="4" fill="currentColor" fill-opacity="0.22"/><rect x="73" y="79" width="42" height="17" rx="4" stroke-dasharray="5 5" fill="currentColor" fill-opacity="0.10"/></g></svg>
+    </div>
+  </div>
+
+  <main class="wrap prose post-body">
+    <p>Open any chart and you see the <b>result</b>: price went from A to B in a certain amount of time. What you don't see is the auction underneath — how much was bought aggressively, how much was sold aggressively, and where the two sides fought hardest. That is exactly what the footprint (order flow) view adds: it cracks every candle open and shows the traded volume <b>inside</b> it, price row by price row.</p>
+
+    <h2>What a footprint cell actually shows</h2>
+    <p>Zoom into one candle on a footprint chart and you'll find a stack of cells — one per price level. A typical cell looks like this:</p>
+    <blockquote><b>143 × 61</b> at 1.08423</blockquote>
+    <p>Read it as two auctions happening at the same price: <b>143 contracts hit the bid</b> (aggressive sellers selling into resting buyers) and <b>61 contracts lifted the ask</b> (aggressive buyers paying the offer). The convention in CoreX is <code>bid × ask</code> — the first number is sell aggression, the second is buy aggression. Some platforms flip the order, so always check the legend once before reading charts somewhere new.</p>
+    <p>Three observations fall straight out of this:</p>
+    <ul>
+      <li><b>Dominant side.</b> Whichever number is bigger tells you which side was more aggressive at that price.</li>
+      <li><b>Delta.</b> Ask volume minus bid volume — <code>+82</code> in the example above — is the net aggression at that row. Sum the rows and you get the candle's delta.</li>
+      <li><b>Effort.</b> The total of both numbers is the volume traded there. Big number, big fight.</li>
+    </ul>
+
+    <h2>The colors are a threshold, not a mood ring</h2>
+    <p>Cell colors exist so you don't have to read every number. In CoreX you can pick the <b>cell colors</b> scheme and set the sensitivity yourself: a cell gets shaded when one side's volume crosses a ratio versus the other (for example 3-to-1). Strong shading = lopsided aggression at that price.</p>
+    <p>The two settings that shape what you see live in the footprint settings:</p>
+    <ul>
+      <li><b>Rows per candle</b> — how many price rows each candle is divided into. More rows = finer detail but noisier cells; fewer rows = cleaner but coarser. On liquid fx pairs, something in the middle reads best; on crypto, where volume is concentrated in fewer levels, more rows survive.</li>
+      <li><b>Cell colors / imbalance sensitivity</b> — the ratio at which a cell counts as "imbalanced". Lower it and you'll see more highlights (more signals, more noise); raise it and only heavy aggression shows.</li>
+    </ul>
+    <div class="card-note"><b>Start here:</b> default cell colors, mid-range rows per candle, imbalance at 3:1. Change one setting at a time and only after you can explain what the previous setting was hiding from you.</div>
+
+    <h2>Three patterns worth the price of admission</h2>
+    <h3>1. Absorption</h3>
+    <p>Price pushes into a level, aggressive volume pours in — and the candle barely travels. That's <b>absorption</b>: resting limit orders eating the aggression. A classic tell is a strongly green candle at a resistance level whose <b>delta is negative</b> — buyers lifted offers hard, yet the close didn't follow. Someone big was selling into them. Absorption at extremes is one of the most repeatable reversal hints order flow offers.</p>
+    <h3>2. Effort vs. result</h3>
+    <p>Compare aggression (effort) with the range achieved (result). Huge delta with a tiny range = someone absorbed it (see above). A huge range on <b>thin</b> volume is the mirror image — a vacuum move, often a stop-run through an empty book that fades once real liquidity returns. Both are "the numbers disagree with the candles" moments, and both are tradeable.</p>
+    <h3>3. Exhaustion</h3>
+    <p>Trends don't usually die with a bang; they die when the aggressor keeps paying up but progress stalls. Watch for delta staying extreme while the distance covered per candle shrinks, and for stacked buy-imbalances piling up right under a high that refuses to break. That's the fuel gauge dropping while the engine revs — covered in depth in the <a href="/blog/imbalance-candles-exhaustion/">imbalance candles guide</a>.</p>
+
+    <h2>A five-step routine you can actually repeat</h2>
+    <ul>
+      <li><b>1 — Direction from above.</b> Open the <a href="/blog/multi-timeframe-trend-finder/">Trend Finder</a> and let the higher timeframes state the bias. Order flow is a timing tool, not a crystal ball; it works best <em>with</em> the bigger picture.</li>
+      <li><b>2 — Mark the level.</b> Prior day's high/low, a range edge, a round number. You need a place where the fight <em>should</em> happen, or there's nothing to read.</li>
+      <li><b>3 — Watch the arrival.</b> When price reaches the level, read the cells: is aggression being absorbed, or swept aside?</li>
+      <li><b>4 — Demand confirmation.</b> Delta flip, stacked imbalance against the move, or a failed sweep. No confirmation, no trade — footprint is context, not a trigger.</li>
+      <li><b>5 — Execute with a pre-written stop.</b> Size the position before you click; the <a href="/blog/position-sizing-risk/">sizing formula</a> is non-negotiable.</li>
+    </ul>
+
+    <h2>Mistakes that cost real money</h2>
+    <ul>
+      <li><b>Reading noise.</b> On a 1-second chart every cell looks like a signal. The lower the timeframe, the more the footprint describes microstructure, not direction.</li>
+      <li><b>Thin markets.</b> On illiquid symbols a single mid-sized order can paint any pattern you like. Footprint earns its keep on liquid instruments with deep books.</li>
+      <li><b>Fighting the tape.</b> Absorption against a strong multi-timeframe trend is a scalp at best. Let the Trend Finder tell you when the odds favor standing in front of the bus.</li>
+      <li><b>Trusting one candle.</b> One absorbed push is an anecdote; two or three at the same level is a story.</li>
+    </ul>
+
+    <h2>Try it in the terminal</h2>
+    <p>Both CoreX editions ship the footprint panel with all the settings discussed here — cell colors, rows per candle, imbalance threshold — plus a per-symbol feed that works across crypto and fx. Open a liquid pair (BTC or a major fx pair), pull up the footprint, and just <b>watch the arrival</b> at obvious levels for a few sessions. Reading before trading is the cheapest tuition there is.</p>
+    <div class="card-note"><b>Not financial advice.</b> Order flow tools describe what already happened; they cannot see the next order. Every example here is educational. Size positions so that being wrong is boring — see the <a href="/terms.html">risk disclosure</a> before trading real funds.</div>
+  </main>
+
+  <div class="wrap">
+    <div class="pager" id="cxPager" aria-label="Post navigation"></div>
+    <section class="related"><h2>Keep reading</h2><div class="bc-grid" id="cxRelated"></div></section>
+    <div class="post-cta">
+      <p><b>See the footprint live.</b> CoreX renders cells, imbalance and delta on the live chart — free, no account required to look around.</p>
+      <div class="cta-btns"><a class="btn btn-primary" href="/chart/">Open the live terminal</a></div>
+    </div>
+  </div>
+</article>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <img src="/assets/img/logo.png" alt="CoreX logo" width="38" height="38" decoding="async" loading="lazy">
+        <p><b>CoreX</b> — an open-source, privacy-first trading terminal by Abdul Mateen, part of the Aegis Ecosystem. Your keys, your data, your rules.</p>
+      </div>
+      <div class="foot-col">
+        <h5>Terminal</h5>
+        <a href="/chart/">Trading Terminal</a>
+        <a href="/screener/">Market Screener</a>
+        <a href="/app">Android app</a>
+        <a href="/index.html#features">Features</a>
+        <a href="/index.html#why">Why CoreX</a>
+      </div>
+      <div class="foot-col">
+        <h5>Resources</h5>
+        <a href="/docs/trading-guide.html">Trading guide</a>
+        <a href="/blog/">Blog</a>
+        <a href="/docs/security.html">Security explained</a>
+        <a href="/index.html#faq">FAQ</a>
+        <a href="/widgets/">Widgets</a>
+        <a href="/donate.html">Donate</a>
+      </div>
+      <div class="foot-col">
+        <h5>Legal</h5>
+        <a href="/transparency.html">Transparency &amp; open source</a>
+        <a href="/privacy.html">Privacy policy</a>
+        <a href="/terms.html">Terms of service</a>
+        <a href="/index.html#official">Official channels</a>
+        <a href="https://aegis-eco.pages.dev" target="_blank" rel="noopener">Aegis Ecosystem</a>
+        <a href="https://github.com/abdul-mateen-14" target="_blank" rel="noopener">Official GitHub</a>
+      </div>
+    </div>
+    <div class="foot-base">
+      <span>© <span id="yearNow">2026</span> CoreX by Abdul Mateen. All rights reserved.</span>
+      <span class="lock"><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>No trackers on this site — zero third-party requests by default.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="/blog/posts.js?v=20261205a" defer></script>
+<script src="/assets/js/site.js?v=20261205a" defer></script>
+<script src="/assets/js/ai.js?v=20261109a" defer></script>
+<script src="/assets/js/fork-banner.js" defer></script>
+</body>
+</html>

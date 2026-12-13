@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CoreX economic calendar</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="CoreX economic calendar widget — the weekly Forex Factory calendar, embedded key-free and tracking-free.">
+<script>
+/* CoreX widget theme bootstrap — params: theme=dark|light|auto (default dark) */
+(function () {
+  'use strict';
+  var q = {};
+  try {
+    location.search.replace(/^\?/, '').split('&').forEach(function (kv) {
+      if (!kv) return;
+      var i = kv.indexOf('=');
+      var k = decodeURIComponent(i < 0 ? kv : kv.slice(0, i)).replace(/\+/g, ' ').toLowerCase();
+      var v = i < 0 ? '' : decodeURIComponent(kv.slice(i + 1)).replace(/\+/g, ' ');
+      q[k] = v;
+    });
+  } catch (e) {}
+  var t = String(q.theme || '').toLowerCase();
+  if (t !== 'dark' && t !== 'light' && t !== 'auto') t = 'dark';
+  window.__cxTheme = t;
+  function resolve() {
+    if (t !== 'auto') return t;
+    try { return window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; }
+    catch (e) { return 'dark'; }
+  }
+  function apply() { document.documentElement.setAttribute('data-theme', resolve()); }
+  window.__cxApplyTheme = apply;
+  try {
+    var mq = matchMedia('(prefers-color-scheme: dark)');
+    var onChange = function () { if (t === 'auto') apply(); };
+    if (mq.addEventListener) mq.addEventListener('change', onChange);
+    else if (mq.addListener) mq.addListener(onChange);
+  } catch (e) {}
+  apply();
+})();
+</script>
+<style>
+/* CoreX economic calendar — fully self-contained: no site.css, no external
+   fonts, no third-party requests. Designed for a 360x420 iframe. */
+html, body { height: 100%; }
+html[data-theme="dark"] {
+  --w-panel: #12151c;
+  --w-brd: rgba(255,255,255,.10);
+  --w-text: #f4f6f7;
+  --w-muted: #9ba1a8;
+  --w-faint: #686e76;
+  --w-up: #0db387;
+  --w-down: #f23645;
+  --w-chip: rgba(255,255,255,.055);
+  --w-gold: #e0a63f;
+  color-scheme: dark;
+}
+html[data-theme="light"] {
+  --w-panel: #ffffff;
+  --w-brd: rgba(12,14,18,.10);
+  --w-text: #0d0f12;
+  --w-muted: #5b6169;
+  --w-faint: #8a9098;
+  --w-up: #089981;
+  --w-down: #f23645;
+  --w-chip: rgba(12,14,18,.045);
+  --w-gold: #b7791f;
+  color-scheme: light;
+}
+body {
+  margin: 0; overflow: hidden; background: transparent;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.w {
+  position: fixed; inset: 0;
+  display: flex; flex-direction: column;
+  background: var(--w-panel);
+  border: 1px solid var(--w-brd);
+  border-radius: 13px;
+  color: var(--w-text);
+  overflow: hidden;
+}
+.head {
+  display: flex; align-items: center; gap: 8px;
+  padding: 11px 14px 9px;
+  border-bottom: 1px solid var(--w-brd);
+  flex: 0 0 auto;
+}
+.head .t { font-size: 12px; font-weight: 700; letter-spacing: .02em; }
+.state {
+  margin-left: auto; display: flex; align-items: center; gap: 5px;
+  font-size: 9px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+  color: var(--w-faint);
+}
+.state .sdot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--w-up);
+}
+.state.delayed .sdot { background: var(--w-gold); }
+.state.delayed { color: var(--w-gold); }
+.list {
+  flex: 1 1 auto; min-height: 0;
+  overflow-y: auto; overscroll-behavior: contain;
+  padding: 6px 8px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--w-faint) transparent;
+}
+.list::-webkit-scrollbar { width: 6px; }
+.list::-webkit-scrollbar-track { background: transparent; }
+.list::-webkit-scrollbar-thumb { background: var(--w-faint); border-radius: 999px; opacity: .5; }
+.row { padding: 7px 7px 8px; border-radius: 10px; }
+.row:hover { background: var(--w-chip); }
+.row + .row { border-top: 1px solid var(--w-brd); border-radius: 0; }
+.row + .row:hover { border-radius: 10px; border-top-color: transparent; }
+.r1 { display: flex; align-items: center; gap: 7px; }
+.time {
+  font-size: 10.5px; font-weight: 700; font-variant-numeric: tabular-nums;
+  color: var(--w-muted); flex: 0 0 auto; width: 38px;
+}
+.ccy {
+  font-size: 8.5px; font-weight: 800; letter-spacing: .05em;
+  color: var(--w-muted); background: var(--w-chip);
+  border: 1px solid var(--w-brd); border-radius: 5px;
+  padding: 1.5px 4.5px; flex: 0 0 auto; min-width: 30px; text-align: center;
+}
+.title {
+  font-size: 11.5px; font-weight: 600; line-height: 1.35;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
+}
+.dots { margin-left: auto; display: inline-flex; gap: 2.5px; flex: 0 0 auto; }
+.dots i { width: 5px; height: 5px; border-radius: 2px; display: block; }
+.dots .hi { background: var(--w-down); }
+.dots .md { background: var(--w-gold); }
+.dots .lo { background: var(--w-faint); opacity: .75; }
+.r2 {
+  display: flex; gap: 6px; align-items: baseline;
+  margin: 3px 0 0 45px; font-size: 10px; line-height: 1.4;
+  color: var(--w-faint); font-variant-numeric: tabular-nums;
+  white-space: nowrap; overflow: hidden;
+}
+.r2 b { font-weight: 700; color: var(--w-muted); }
+.r2 .beat { color: var(--w-up); }
+.r2 .miss { color: var(--w-down); }
+.empty {
+  padding: 22px 14px; text-align: center;
+  font-size: 11.5px; color: var(--w-faint); line-height: 1.6;
+}
+.foot {
+  flex: 0 0 auto;
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 14px;
+  border-top: 1px solid var(--w-brd);
+}
+.via { font-size: 9px; font-weight: 550; color: var(--w-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.badge {
+  margin-left: auto; flex: 0 0 auto;
+  font-size: 9.5px; font-weight: 700; letter-spacing: .04em; text-decoration: none;
+  color: var(--w-muted); background: var(--w-chip);
+  border: 1px solid var(--w-brd); border-radius: 999px; padding: 2px 8px;
+  transition: color .15s, border-color .15s;
+}
+.badge:hover { color: var(--w-text); border-color: var(--w-text); text-decoration: none; }
+</style>
+  <script>if('serviceWorker' in navigator){try{addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}catch(e){}}</script>
+</head>
+<body>
+<div class="w" role="feed" aria-label="CoreX economic calendar">
+  <header class="head">
+    <span class="t">Economic calendar</span>
+    <span class="state" id="state"><span class="sdot"></span><span id="stateTxt">live</span></span>
+  </header>
+  <div class="list" id="list" aria-live="off"></div>
+  <footer class="foot">
+    <span class="via">Live via CoreX &middot; data: Forex Factory</span>
+    <a class="badge" href="https://corex.site.je" target="_blank" rel="noopener" title="Powered by CoreX">CoreX</a>
+  </footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- params ---------- */
+  var q = {};
+  try {
+    location.search.replace(/^\?/, '').split('&').forEach(function (kv) {
+      if (!kv) return;
+      var i = kv.indexOf('=');
+      var k = decodeURIComponent(i < 0 ? kv : kv.slice(0, i)).replace(/\+/g, ' ').toLowerCase();
+      var v = i < 0 ? '' : decodeURIComponent(kv.slice(i + 1)).replace(/\+/g, ' ');
+      q[k] = v;
+    });
+  } catch (e) {}
+
+  var KNOWN_IMPACT = ['high', 'medium', 'low', 'holiday'];
+  var impact = String(q.impact || 'High,Medium').split(',')
+    .map(function (s) { return s.trim().toLowerCase(); })
+    .filter(function (s) { return KNOWN_IMPACT.indexOf(s) !== -1; });
+  if (!impact.length) impact = ['high', 'medium'];
+
+  var max = parseInt(q.max || '6', 10);
+  if (!isFinite(max) || max < 1) max = 1;
+  if (max > 20) max = 20;
+
+  var day = String(q.day || 'upcoming').toLowerCase() === 'today' ? 'today' : 'upcoming';
+
+  var refresh = parseInt(q.refresh || '300', 10);
+  if (!isFinite(refresh) || refresh < 60) refresh = 60;
+  if (refresh > 3600) refresh = 3600;
+  var REFRESH_MS = refresh * 1000;
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  /* robust date parse: ISO-ish with offsets, fallbacks for sloppy formats */
+  function parseDate(s) {
+    if (!s) return null;
+    var t = new Date(s).getTime();
+    if (isFinite(t)) return t;
+    try {
+      var m = String(s).trim().replace(' ', 'T');
+      t = new Date(m).getTime();
+      if (isFinite(t)) return t;
+      /* last resort: strip the timezone and treat as local */
+      m = m.replace(/([+-]\d{2}:?\d{2}|Z)$/i, '');
+      t = new Date(m).getTime();
+      if (isFinite(t)) return t;
+    } catch (e) {}
+    return null;
+  }
+
+  function num(v) {
+    if (v == null || v === '') return null;
+    var m = String(v).replace(/,/g, '').match(/-?\d+(\.\d+)?/);
+    return m ? parseFloat(m[0]) : null;
+  }
+
+  function dotsHtml(imp) {
+    var key = String(imp || '').toLowerCase();
+    var n = key === 'high' ? 3 : key === 'medium' ? 2 : 1;
+    var cls = key === 'high' ? 'hi' : key === 'medium' ? 'md' : 'lo';
+    var out = '<span class="dots" title="' + esc(imp || 'Low') + ' impact">';
+    for (var i = 0; i < n; i++) out += '<i class="' + cls + '"></i>';
+    return out + '</span>';
+  }
+
+  function actualHtml(ev) {
+    var a = ev.actual, f = ev.forecast;
+    if (a == null || a === '') return '';
+    var an = num(a), fn = f != null && f !== '' ? num(f) : null;
+    var aTxt = esc(a);
+    if (an != null && fn != null && an !== fn) {
+      var cls = an > fn ? 'beat' : 'miss';
+      return '<div class="r2">Actual <b class="' + cls + '">' + aTxt + '</b>' +
+             (f != null && f !== '' ? ' &middot; forecast ' + esc(f) : '') + '</div>';
+    }
+    return '<div class="r2">Actual <b>' + aTxt + '</b>' +
+           (f != null && f !== '' ? ' &middot; forecast ' + esc(f) : '') + '</div>';
+  }
+
+  function timeHM(t) {
+    var d = new Date(t);
+    var h = d.getHours(), m = d.getMinutes();
+    return (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m;
+  }
+
+  function sameLocalDay(t, now) {
+    var a = new Date(t), b = new Date(now);
+    return a.getFullYear() === b.getFullYear() &&
+           a.getMonth() === b.getMonth() &&
+           a.getDate() === b.getDate();
+  }
+
+  /* ---------- render ---------- */
+  var list = document.getElementById('list');
+  var state = document.getElementById('state');
+  var stateTxt = document.getElementById('stateTxt');
+  var lastGood = null;
+
+  function render(j, delayed) {
+    if (j && j.ok && j.events) lastGood = j;
+    var payload = j && j.ok && j.events ? j : lastGood;
+    var now = Date.now();
+    var rows = [];
+    if (payload) {
+      var events = payload.events || [];
+      for (var i = 0; i < events.length; i++) {
+        var ev = events[i] || {};
+        var imp = String(ev.impact || '').toLowerCase();
+        if (impact.indexOf(imp) === -1) continue;
+        var t = parseDate(ev.date);
+        if (t == null) continue;
+        if (day === 'today' && !sameLocalDay(t, now)) continue;
+        if (day === 'upcoming' && t < now - 60000) continue;
+        rows.push({ t: t, ev: ev });
+      }
+      rows.sort(function (a, b) { return a.t - b.t; });
+      rows = rows.slice(0, max);
+    }
+    if (!rows.length) {
+      list.innerHTML = '<div class="empty">' +
+        (day === 'today'
+          ? 'No ' + esc(impact.join(' / ')) + ' events left on today&rsquo;s calendar.'
+          : 'No upcoming ' + esc(impact.join(' / ')) + ' events in the current calendar window.') +
+        '</div>';
+    } else {
+      var html = '';
+      for (var r = 0; r < rows.length; r++) {
+        var e = rows[r].ev;
+        html += '<div class="row">' +
+          '<div class="r1">' +
+            '<span class="time">' + timeHM(rows[r].t) + '</span>' +
+            '<span class="ccy">' + esc(e.country || '?') + '</span>' +
+            '<span class="title" title="' + esc(e.title || '') + '">' + esc(e.title || 'Untitled event') + '</span>' +
+            dotsHtml(e.impact) +
+          '</div>' +
+          actualHtml(e) +
+        '</div>';
+      }
+      list.innerHTML = html;
+    }
+    state.classList.toggle('delayed', !!delayed);
+    stateTxt.textContent = delayed ? 'delayed' : 'live';
+  }
+
+  /* ---------- poll (paused while hidden) ---------- */
+  var timer = null;
+
+  function tick() {
+    if (document.hidden) return;
+    fetch('/chart/api/news.php', { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (j) { render(j, false); })
+      .catch(function () { render(null, true); });
+  }
+
+  function start() {
+    if (timer) clearInterval(timer);
+    timer = setInterval(tick, REFRESH_MS);
+  }
+
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) { tick(); start(); }
+    else if (timer) { clearInterval(timer); timer = null; }
+  });
+
+  tick();
+  start();
+})();
+</script>
+</body>
+</html>

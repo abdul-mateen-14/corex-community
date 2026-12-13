@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security &amp; Your Data — how CoreX works | CoreX</title>
+<meta name="description" content="Plain-language overview of how CoreX is built, where your API keys, passwords and trading data live, and the steps that keep your accounts safe.">
+<meta property="og:image" content="https://corex.site.je/assets/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://corex.site.je/assets/img/og.jpg">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/img/favicon-48.png">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/css/site.css?v=20261021c">
+<style>
+  /* docs-specific layout on top of the site system */
+  .doc-sec {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 18px;
+    padding: 22px 24px; margin: 0 0 16px;
+    -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  }
+  .doc-sec h2 { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; }
+  .doc-sec h2 .n {
+    flex: none; width: 27px; height: 27px; border-radius: 9px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--chip); border: 1px solid var(--border-2);
+    color: var(--muted); font-size: 13px; font-weight: 800;
+  }
+  .prose .card-note.warn { border-left-color: var(--gold); }
+  .muted { color: var(--muted); }
+  .yes { color: var(--up); font-weight: 700; }
+  .no  { color: var(--down); font-weight: 700; }
+  .kbd {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12.5px; background: var(--chip); border: 1px solid var(--border-2);
+    border-radius: 7px; padding: 1.5px 7px; white-space: nowrap;
+  }
+  .tag {
+    display: inline-block; font-size: 10.5px; font-weight: 800; letter-spacing: 0.07em;
+    border-radius: 999px; padding: 2px 9px; vertical-align: 1px;
+  }
+  .tag.up   { color: var(--up);   background: rgba(13, 179, 135, 0.12); }
+  .tag.down { color: var(--down); background: rgba(242, 54, 69, 0.12); }
+  .tag.acc  { color: var(--accent); background: var(--accent-soft); }
+  .flow {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    margin: 14px 0; font-size: 13px; font-weight: 600;
+  }
+  .flow span {
+    background: var(--chip); border: 1px solid var(--border-2); border-radius: 999px;
+    padding: 7px 14px;
+  }
+  .flow i { color: var(--faint); font-style: normal; }
+  .doc-pager { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; margin: 30px 0 8px; }
+  .doc-pager a {
+    flex: 1 1 260px; background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+    padding: 14px 18px; color: var(--text); text-decoration: none;
+    transition: border-color 0.18s ease, transform 0.18s ease;
+  }
+  .doc-pager a:hover { border-color: var(--border-2); transform: translateY(-2px); text-decoration: none; }
+  .doc-pager a span { display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); margin-bottom: 3px; }
+  .doc-pager a b { font-size: 14px; font-weight: 650; }
+
+  @media (max-width: 720px) {
+    .doc-sec table { display: block; width: max-content; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .kbd { white-space: normal; }
+  }
+</style>
+<script>
+(function(){try{var t=localStorage.getItem('cx-site-theme');if(!t)t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();
+</script>
+  <script>if('serviceWorker' in navigator){try{addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}catch(e){}}</script>
+</head>
+<body>
+
+<header class="nav" id="siteNav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="/index.html">
+      <img src="/assets/img/logo-96.png" alt="CoreX logo" width="30" height="30" decoding="async">
+      <span>CoreX&nbsp;<small>Terminal</small></span>
+    </a>
+    <nav class="nav-links" id="navLinks">
+      <a href="/index.html#features">Features</a>
+      <a href="/index.html#editions">Editions</a>
+      <a href="/index.html#vision">Vision</a>
+      <a href="/index.html#faq">FAQ</a>
+      <a href="/blog/">Blog</a>
+      <a href="/app">App</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="icon-btn" id="themeBtn" aria-label="Switch theme">
+        <svg class="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M19.1 4.9l-1.7 1.7M6.6 17.4l-1.7 1.7"/></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" style="display:none"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a7 7 0 1 0 10.7 10.7z"/></svg>
+      </button>
+      <a class="btn btn-primary btn-sm" href="/chart/">Launch</a>
+      <button class="icon-btn burger" id="navBurger" aria-label="Menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<section class="page-hero">
+  <div class="wrap">
+    <h1>Security &amp; how CoreX works</h1>
+    <p class="lead">A plain-language tour of the architecture and — more importantly — of <b>where every piece of your data lives</b>: keys, passwords, settings and history. This page describes the system at a user level on purpose: the internals it deliberately leaves out are exactly the details nobody else needs.</p>
+  </div>
+</section>
+
+<main class="wrap prose">
+
+  <section class="doc-sec">
+    <h2><span class="n">1</span>The big picture — three zones</h2>
+    <p>CoreX is built from three separated parts, and keeping them apart is what makes it safe
+    to connect real trading accounts:</p>
+    <div class="flow">
+      <span>Your device — chart, keys, signing</span><i>&#8594;</i>
+      <span>This website — public data &amp; private mailbox</span><i>&#8594;</i>
+      <span>Your brokers &amp; exchanges — your money</span>
+    </div>
+    <ul>
+      <li><b>Your device</b> runs the whole terminal: charts, indicators, watchlists and the
+      Trade panel. This is also where your API keys are stored and where every exchange order
+      is authorized. If your device is off, nothing can trade.</li>
+      <li><b>This website</b> does two small jobs: it relays <i>public</i> market data so charts
+      load fast, and it operates a private, key-protected mailbox that lets MetaTrader 5
+      terminals (which cannot receive browser traffic) pick up the orders <i>you</i> created.
+      It holds no money, no login form, and no user database. The one account that
+      exists anywhere in CoreX is the optional Cloud account — a username and one encrypted blob
+      on a separate relay (section&nbsp;5).</li>
+      <li><b>Your brokers and exchanges</b> hold the actual funds. Every order — wherever you
+      click it — is finally executed and authorized there, under their own login, API and
+      fraud controls.</li>
+    </ul>
+    <div class="card-note">The one-sentence summary: <b>keys and decisions live with you, the website
+    only passes messages, and money only ever moves inside your own broker accounts.</b></div>
+  </section>
+
+  <section class="doc-sec">
+    <h2><span class="n">2</span>What lives in your browser</h2>
+    <p>By default, everything personal is kept in your browser's local storage — a private area
+    of the browser profile on the device you are using. It is not a cookie, it is not sent with
+    page requests, and other websites cannot read it. The two exceptions are <b>optional</b>:
+    the <b>Cloud sync</b> (one end-to-end-encrypted copy of your workspace on the relay — section&nbsp;5)
+    and Pip's <b>Messages</b> mode (your own OS account, end-to-end encrypted — section&nbsp;6).</p>
+    <table>
+      <tr><th>Data</th><th>Where it lives</th><th>Leaves your device?</th></tr>
+      <tr><td>Exchange API keys &amp; secrets (Binance, Bybit, OKX, Bitget, MEXC)</td><td>Your browser</td><td class="no">Never</td></tr>
+      <tr><td>OKX / Bitget passphrase</td><td>Your browser</td><td class="no">Never</td></tr>
+      <tr><td>MT5 connection list (name, broker, access key)</td><td>Your browser</td><td class="no">Never</td></tr>
+      <tr><td>Watchlist, chart settings</td><td>Your browser</td><td class="no">Never</td></tr>
+      <tr><td>Drawings, alerts, indicator layouts</td><td>Your browser — plus one encrypted Cloud copy if you turn sync on</td><td class="no">Only when Cloud sync is on, always end-to-end encrypted</td></tr>
+      <tr><td>Trade log &amp; performance stats</td><td>Your browser</td><td class="no">Never</td></tr>
+      <tr><td>Backup file you download</td><td>Wherever you save it</td><td class="no">Your choice</td></tr>
+      <tr><td>OS API key + Pip's message mirror (Messages mode only)</td><td>Your browser</td><td class="no">Messages go to your OS account as end-to-end-encrypted ciphertext; the key itself never does</td></tr>
+    </table>
+    <p class="muted">Practical consequences: your accounts appear only on the device where you
+    added them (a second device starts empty — use <b>Backup / Restore</b> in the Trade panel
+    to move them); clearing the site's browser data removes them, so keep a backup first.</p>
+    <div class="card-note warn">The <b>Backup file contains your API keys in plain text</b> so it can
+    restore them. Treat it like cash: keep it offline or in an encrypted folder, and never send
+    it through chat or email.</div>
+  </section>
+
+  <section class="doc-sec">
+    <h2><span class="n">3</span>How exchange orders are authorized</h2>
+    <p>When you press <b>Buy</b> or <b>Sell</b> on an exchange account, the order is authorized
+    <i>inside your browser</i> using your key and the browser's built-in cryptographic
+    functions, and the signed request goes from your device straight to the exchange over an
+    encrypted connection. This website is not in that path at all — it never sees your keys
+    and never sees the signed requests.</p>
+    <p>This is the strongest possible arrangement for a browser-based terminal: even if someone
+    fully inspected everything this website sends or stores, there would be nothing about your
+    exchange accounts to find.</p>
+    <p class="muted">You should still create keys responsibly — see the checklist in
+    section&nbsp;8 (trade-only, withdrawals disabled).</p>
+  </section>
+
+  <section class="doc-sec">
+    <h2><span class="n">4</span>MetaTrader 5 — trading without giving away your password</h2>
+    <p>MetaTrader terminals can't be reached from a web page, so CoreX uses a small bridge:</p>
+    <ol>
+      <li>You run your MT5 terminal on your own computer or VPS, logged in with your broker
+      account <b>as usual — your MT5 login and password are typed only there, never here</b>.</li>
+      <li>Inside that terminal you install a tiny add-on (the <b>Bridge EA</b>) and give it two
+      things from the Trade panel: the connection's <b>Account&nbsp;ID</b> and its
+      <b>Access&nbsp;Key</b>. The tutorial shows every step.</li>
+      <li>The add-on keeps this website updated with what your terminal already knows
+      (balance, open positions, execution results) and picks up the orders you create from the
+      chart — for <b>its own mailbox only</b>. It cannot see, reach or act on any other
+      connection.</li>
+    </ol>
+    <p>The mailbox is the only place where MT5-related data rests on the server, and it exists
+    purely as a hand-off point between your browser and your terminal:</p>
+    <table>
+      <tr><th>The mailbox holds</th><th>It never holds</th></tr>
+      <tr><td>Your terminal's latest account snapshot (balance, equity, open positions)</td>
+          <td>Your MT5 login or password</td></tr>
+      <tr><td>Orders you created from the chart, until your terminal collects them</td>
+          <td>Exchange API keys or passphrases</td></tr>
+      <tr><td>Recent execution results your terminal reported back</td>
+          <td>Anything for connections other than yours</td></tr>
+    </table>
+    <p>Access to a mailbox requires both its Account&nbsp;ID and its Access&nbsp;Key — the same
+    combination only you hold. Old snapshots and completed orders are cleaned up automatically;
+    removing an account in the Trade panel stops the flow immediately. If an Access&nbsp;Key
+    ever leaves your hands, delete the account and add it again — the panel generates a fresh
+    key for you to paste into the EA.</p>
+  </section>
+
+  <section class="doc-sec">
+    <h2><span class="n">5</span>What this website's server keeps</h2>
+    <p>By design the server is boring. It keeps:</p>
+    <ul>
+      <li><b>Short-lived caches of public market data</b> — the same prices and candles any
+      visitor can get from public sources. Nothing about you is attached to them.</li>
+      <li><b>The MT5 mailboxes</b> described in section 4 — account snapshot in, orders out,
+      results back, automatically cleaned up.</li>
+    </ul>
+    <p>And it deliberately does <span class="no">not</span> keep: a database of visitors, exchange
+    API keys, MT5 passwords, payment details, personal information, or browsing histories. There
+    is no <i>required</i> sign-up anywhere in CoreX — the terminal works the moment you open it,
+    and everything personal stays on your side of the wire. The single optional extra is
+    <b>CoreX Cloud</b>: if you create a cloud account, a small first-party relay (separate from
+    this server) stores a username, a salt, a hash of a password-derived key and <b>one
+    end-to-end-encrypted blob</b> of your drawings, alerts and indicator layouts — no email, no
+    profile, nothing readable. The full inventory is documented in the
+    <a href="/privacy.html">privacy policy</a>, section&nbsp;3.</p>
+  </section>
+
+  <section class="doc-sec">
+    <h2><span class="n">6</span>OS Messages — the cryptography, plainly</h2>
+    <p>Pip's optional Messages mode connects your <b>OS</b> account (the founder's separate
+    messenger at <a href="https://os-cloudflare.pages.dev" rel="noopener">os-cloudflare.pages.dev</a>)
+    to CoreX. It reuses the exact wire protocol the OS app speaks, and it is honest about its
+    edges:</p>
+    <table>
+      <tr><th>Piece</th><th>How it works</th></tr>
+      <tr><td>Authentication</td><td>Your <code>osk_…</code> API key, created in OS → Settings → API access,
+          sent as a bearer token. OS stores only its <b>SHA-256 hash</b>; you can revoke it there at any
+          time. A bearer key can never list or mint other keys.</td></tr>
+      <tr><td>1:1 sealing</td><td>ECDH on <b>P-256</b> in your browser (WebCrypto) → <b>HKDF-SHA-256</b>
+          with the chat's salt → a 256-bit <b>AES-256-GCM</b> key. Every ciphertext binds the chat id as
+          the GCM additional data — a message cannot be replayed into another chat. The private key
+          never leaves your device.</td></tr>
+      <tr><td>What the relay sees</td><td>Public keys, salt, and ciphertext with a handle and timestamp.
+          For 1:1 chats each row is <b>deleted on delivery</b> and undelivered rows expire after one hour;
+          the relay keeps no history. Because of that, Pip mirrors decoded messages in your browser
+          (capped, erasable from the panel).</td></tr>
+      <tr><td>Groups</td><td>Keys are <b>issued by the OS server</b> to members and rotate on a fixed
+          24-hour clock; group ciphertext binds group id + epoch. That server custody is the price of
+          the guarantee that a member offline for 20 hours still receives every message — if you need
+          zero-custody, use 1:1, whose keys are device-only. Pip holds group keys in memory only.</td></tr>
+      <tr><td>Known limits</td><td><b>One client at a time</b> per chat (Pip and the OS app share the
+          account's single published key slot — same as two OS tabs). Both sides are told inside the
+          panel. No media preview in Pip v1 — attachments show as “open in OS to view”.</td></tr>
+    </table>
+    <p class="muted">The full wire format, endpoints and rate limits are published in OS's developer
+    docs (<a href="https://os-cloudflare.pages.dev/docs/" rel="noopener">/docs/</a>) — the same protocol
+    the OS app itself speaks, verified live between the app and an API client before shipping here.</p>
+  </section>
+
+  <section class="doc-sec">
+    <h2><span class="n">7</span>Quick answers</h2>
+    <table>
+      <tr><th>Question</th><th>Answer</th></tr>
+      <tr><td>Can this website see my exchange API keys?</td>
+          <td><span class="no">No.</span> They are stored in your browser and used there. The
+          website is not part of that request path.</td></tr>
+      <tr><td>Does anyone here know my MT5 password?</td>
+          <td><span class="no">No.</span> It is entered only in your own MT5 terminal. The
+          website only holds the generated Access&nbsp;Key — which your EA must present to
+          collect its orders.</td></tr>
+      <tr><td>Can CoreX withdraw or move my money?</td>
+          <td><span class="no">No.</span> Nothing in the chain requests withdrawal
+          capability, and you should never grant it (section 8). Money only moves through your
+          own broker logins under their controls.</td></tr>
+      <tr><td>Who can read my MT5 mailbox?</td>
+          <td>Only someone holding both that connection's Account&nbsp;ID and its
+          Access&nbsp;Key — i.e. you and the terminal you configured.</td></tr>
+      <tr><td>Is my watchlist / history / drawing private?</td>
+          <td><span class="yes">Yes.</span> Keys and history never leave it. Drawings, alerts and
+          indicator layouts stay local too — unless you switch on the optional Cloud sync, which
+          carries them only as end-to-end-encrypted ciphertext.</td></tr>
+      <tr><td>Why does MT5 need the website in the middle at all?</td>
+          <td>A web page cannot reach into a desktop terminal, and a terminal should not trust
+          strangers on the internet. The mailbox lets <i>your</i> terminal pull <i>your</i>
+          orders over an encrypted connection — nothing more.</td></tr>
+      <tr><td>What talks to os-cloudflare.pages.dev, and when?</td>
+          <td>Only Pip's optional <b>Messages</b> mode (section 6) — and only after you connect it
+          with your own OS API key. It sends ciphertext and your public keys; your <code>osk_</code>
+          key and your messages never touch CoreX's own servers. Nothing is sent until you open
+          Messages, and signing out inside the panel stops it entirely.</td></tr>
+    </table>
+  </section>
+
+  <section class="doc-sec">
+    <h2><span class="n">8</span>Your part — the safety checklist</h2>
+    <p>The architecture keeps your keys off the server, but the strongest lock is how you
+    create and handle the keys themselves:</p>
+    <ol>
+      <li><b>Create trade-only API keys.</b> Enable reading and (futures) trading —
+      <b>never withdrawals</b>. The panel never needs that permission.</li>
+      <li><b>Restrict the key where the exchange allows it</b> (IP allow-lists, futures-only
+      permissions).</li>
+      <li><b>Start with demo / testnet</b> — every exchange account in the panel supports a
+      practice mode where offered.</li>
+      <li><b>Treat the MT5 Access&nbsp;Key like a password.</b> Don't paste it anywhere except
+      the EA in your own terminal; regenerate it by re-adding the account if it ever leaks.</li>
+      <li><b>Guard the Backup file</b> — it restores real keys. Store it offline or encrypted;
+      never share it through messengers or mail.</li>
+      <li><b>Revoke the moment something changes</b> — you stop using a device, an employee
+      leaves, or anything looks odd: delete the key at the exchange first, then re-add here.</li>
+      <li><b>Keep the EA computer clean.</b> That machine can place real orders on your broker
+      account; patch it, lock it, and don't share it.</li>
+    </ol>
+  </section>
+
+  <section class="doc-sec">
+    <h2><span class="n">9</span>If something goes wrong</h2>
+    <table>
+      <tr><th>Situation</th><th>What to do</th></tr>
+      <tr><td>I lost the device where I added my accounts</td>
+          <td>The keys lived in that browser. Revoke them at each exchange, then add fresh keys
+          on your new device.</td></tr>
+      <tr><td>I think an API key leaked</td>
+          <td>Delete the key at the exchange immediately, create a new one, update it in the
+          panel. If it was an MT5 Access&nbsp;Key, remove and re-add the account.</td></tr>
+      <tr><td>I shared my backup file by mistake</td>
+          <td>Treat every key inside it as leaked — revoke all of them at the exchanges and
+          re-issue.</td></tr>
+      <tr><td>I want everything erased</td>
+          <td>Remove each account in the Trade panel, delete the optional Cloud account from the
+          ☁ menu if you use one, then clear this site's data in your browser settings.
+          Server-side, mailboxes clean themselves up automatically once unused, and deleting the
+          Cloud account erases the relay's handle, blob and push registrations.</td></tr>
+      <tr><td>My MT5 terminal stopped picking up orders</td>
+          <td>Check the EA is running and its ID/key match the panel, then see the
+          troubleshooting section of the <a href="trading-guide.html">Trading Tutorial</a>.</td></tr>
+    </table>
+  </section>
+
+  <div class="doc-pager">
+    <a href="/chart/"><span>Ready to trade</span><b>Launch the terminal &#8594;</b></a>
+    <a href="trading-guide.html"><span>Next guide</span><b>How to add &amp; manage trading accounts</b></a>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <img src="/assets/img/logo.png" alt="CoreX logo" width="38" height="38" decoding="async" loading="lazy">
+        <p><b>CoreX</b> — an open-source, privacy-first trading terminal by Abdul Mateen, part of the Aegis Ecosystem. Your keys, your data, your rules.</p>
+      </div>
+      <div class="foot-col">
+        <h5>Terminal</h5>
+        <a href="/chart/">Trading Terminal</a>
+        <a href="/screener/">Market Screener</a>
+        <a href="/app">Android app</a>
+        <a href="/index.html#features">Features</a>
+        <a href="/index.html#why">Why CoreX</a>
+      </div>
+      <div class="foot-col">
+        <h5>Resources</h5>
+        <a href="/docs/trading-guide.html">Trading guide</a>
+        <a href="/blog/">Blog</a>
+        <a href="/docs/security.html">Security explained</a>
+        <a href="/index.html#faq">FAQ</a>
+        <a href="/widgets/">Widgets</a>
+        <a href="/donate.html">Donate</a>
+      </div>
+      <div class="foot-col">
+        <h5>Legal</h5>
+        <a href="/transparency.html">Transparency &amp; open source</a>
+        <a href="/privacy.html">Privacy policy</a>
+        <a href="/terms.html">Terms of service</a>
+        <a href="/index.html#official">Official channels</a>
+        <a href="https://aegis-eco.pages.dev" target="_blank" rel="noopener">Aegis Ecosystem</a>
+        <a href="https://github.com/abdul-mateen-14" target="_blank" rel="noopener">Official GitHub</a>
+      </div>
+    </div>
+    <div class="foot-base">
+      <span>© <span id="yearNow">2026</span> CoreX by Abdul Mateen. All rights reserved.</span>
+      <span class="lock"><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>No trackers on this site — zero third-party requests by default.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="/assets/js/site.js?v=20261205a" defer></script>
+<script src="/assets/js/ai.js?v=20261109a" defer></script>
+<script src="/assets/js/fork-banner.js" defer></script>
+</body>
+</html>

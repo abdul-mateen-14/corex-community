@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CoreX Heatmap — Crypto, Forex, Commodities &amp; Stocks on One Map</title>
+<meta name="description" content="Live market heatmap: a 24h treemap of crypto, forex, commodities and stocks — sized by volume, colored by change. Click any tile to chart it. Free, no account.">
+<meta name="author" content="Abdul Mateen">
+<meta name="robots" content="index, follow">
+<meta property="og:image" content="https://corex.site.je/assets/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://corex.site.je/assets/img/og.jpg">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="../assets/img/favicon-48.png">
+<link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+<meta name="theme-color" content="#07090e" id="metaTheme">
+<link rel="stylesheet" href="../assets/css/site.css?v=20261021c">
+<style>
+  /* ---- heatmap page — site tokens only, no gradients ---- */
+  .hm-panel {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 18px;
+    padding: 16px 16px 12px;
+    -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  }
+  #hm-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 0 2px 12px; }
+  #hm-sub { margin: 0; font-size: 12.5px; color: var(--muted); font-weight: 600; }
+  #hm-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .hm-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .hm-tab {
+    border: 1px solid var(--border-2); background: transparent; color: var(--muted);
+    font-family: inherit; font-size: 11.5px; font-weight: 700;
+    padding: 6px 13px; border-radius: 999px; cursor: pointer;
+    transition: color 0.15s ease, background 0.15s ease;
+  }
+  .hm-tab:hover { color: var(--text); background: var(--chip); }
+  .hm-tab.active { background: var(--text); border-color: var(--text); color: var(--bg); }
+  .hm-seg { display: flex; border: 1px solid var(--border-2); border-radius: 999px; overflow: hidden; }
+  .hm-seg-btn {
+    border: 0; background: transparent; color: var(--muted);
+    font-family: inherit; font-size: 11.5px; font-weight: 700;
+    padding: 6px 12px; cursor: pointer;
+  }
+  .hm-seg-btn + .hm-seg-btn { border-left: 1px solid var(--border-2); }
+  .hm-seg-btn.active { background: var(--chip); color: var(--text); }
+  #hm-map {
+    position: relative; height: clamp(420px, 58vh, 640px);
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 14px; overflow: hidden;
+  }
+  .hm-msg {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    color: var(--muted); font-size: 13px; text-align: center; padding: 20px;
+  }
+  .hm-tile {
+    position: absolute; overflow: hidden; cursor: pointer; user-select: none;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 1px; border-radius: 4px; padding: 0 2px; box-sizing: border-box;
+  }
+  .hm-tile:hover { box-shadow: inset 0 0 0 2px var(--text); z-index: 2; }
+  .hm-t-id { font-weight: 800; font-size: 12px; line-height: 1.15; white-space: nowrap; }
+  .hm-t-chg { font-weight: 700; font-size: 10.5px; line-height: 1.15; white-space: nowrap; opacity: 0.92; }
+  .hm-t-up3 { background: color-mix(in srgb, var(--up) 82%, var(--panel)); color: #fff; }
+  .hm-t-up2 { background: color-mix(in srgb, var(--up) 55%, var(--panel)); color: #fff; }
+  .hm-t-up1 { background: color-mix(in srgb, var(--up) 26%, var(--panel)); }
+  .hm-t-flat { background: color-mix(in srgb, var(--text) 9%, var(--panel)); }
+  .hm-t-dn1 { background: color-mix(in srgb, var(--down) 26%, var(--panel)); }
+  .hm-t-dn2 { background: color-mix(in srgb, var(--down) 55%, var(--panel)); color: #fff; }
+  .hm-t-dn3 { background: color-mix(in srgb, var(--down) 82%, var(--panel)); color: #fff; }
+  .hm-t-perp .hm-t-id::after {
+    content: 'P'; display: inline-block; margin-left: 3px; padding: 0 3px;
+    border-radius: 4px; font-size: 8.5px; font-weight: 800; vertical-align: 1px;
+    background: rgba(255,255,255,0.25);
+  }
+  #hm-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+  #hm-note { font-size: 11.5px; color: var(--muted); }
+  #hm-legend { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; color: var(--muted); }
+  #hm-legend i { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+  #hm-tip {
+    position: fixed; z-index: 400; pointer-events: none;
+    background: var(--popover); border: 1px solid var(--border-2); border-radius: 10px;
+    box-shadow: var(--shadow); padding: 9px 11px; font-size: 11.5px; max-width: 240px;
+  }
+  #hm-tip .tip-id { font-weight: 800; font-size: 12.5px; color: var(--text); }
+  #hm-tip .tip-name { color: var(--muted); margin: 1px 0 5px; }
+  #hm-tip .tip-row { display: flex; justify-content: space-between; gap: 14px; color: var(--muted); }
+  #hm-tip .tip-row b { color: var(--text); font-variant-numeric: tabular-nums; }
+  #hm-tip .up { color: var(--up); } #hm-tip .down { color: var(--down); }
+  .hm-after { margin-top: 14px; font-size: 12.5px; color: var(--muted); }
+  .hm-after a { color: var(--text); font-weight: 600; }
+  @media (max-width: 640px) {
+    #hm-legend { display: none; }
+    .hm-t-id { font-size: 10.5px; } .hm-t-chg { font-size: 9.5px; }
+  }
+</style>
+<script>
+/* pre-paint theme to avoid flash — same key the whole site uses */
+(function(){try{var t=localStorage.getItem('cx-site-theme');if(!t)t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();
+/* keep the browser chrome tinted with the active theme */
+(function(){try{var m=document.getElementById('metaTheme');if(!m)return;var f=function(){m.content=document.documentElement.getAttribute('data-theme')==='light'?'#f3f5f9':'#07090e';};f();new MutationObserver(f).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});}catch(e){}})();
+</script>
+  <script>if('serviceWorker' in navigator){try{addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}catch(e){}}</script>
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="CoreX">
+</head>
+<body>
+
+<!-- ================= NAV (site template) ================= -->
+<header class="nav" id="siteNav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="../index.html">
+      <img src="../assets/img/logo-96.png" alt="CoreX logo" width="30" height="30" decoding="async">
+      <span>CoreX&nbsp;<small>Heatmap</small></span>
+    </a>
+    <nav class="nav-links" id="navLinks">
+      <a href="../index.html">Home</a>
+      <a href="../index.html#markets">Markets</a>
+      <a href="../screener/">Screener</a>
+      <a href="../blog/">Blog</a>
+      <a href="../app/">App</a>
+      <a href="../privacy.html">Privacy</a>
+      <a href="../terms.html">Terms</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="icon-btn" id="themeBtn" aria-label="Switch theme">
+        <svg class="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M19.1 4.9l-1.7 1.7M6.6 17.4l-1.7 1.7"/></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" style="display:none"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a7 7 0 1 0 10.7 10.7z"/></svg>
+      </button>
+      <a class="btn btn-primary btn-sm" href="/chart/">Launch</a>
+      <button class="icon-btn burger" id="navBurger" aria-label="Menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ================= PAGE HEAD ================= -->
+<section class="page-hero">
+  <div class="wrap">
+    <h1>Market heatmap</h1>
+    <p class="lead">The whole market on one screen — a live <b>24h treemap of crypto, forex, commodities and stocks</b>,
+    sized by real volume, colored by change. <b>Click any tile to chart it.</b></p>
+  </div>
+</section>
+
+<!-- ================= HEATMAP ================= -->
+<main class="wrap" style="padding-bottom:26px">
+  <div class="hm-panel">
+    <div id="hm-head">
+      <p id="hm-sub">Connecting to the feeds…</p>
+      <div id="hm-controls">
+        <div class="hm-tabs" id="hm-market-tabs" role="tablist" aria-label="Market"></div>
+        <div class="hm-seg" id="hm-perp-seg" hidden>
+          <button type="button" class="hm-seg-btn" data-perp="0">Spot</button>
+          <button type="button" class="hm-seg-btn" data-perp="1">Perps</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="hm-map" aria-label="Market heatmap treemap">
+      <div class="hm-msg">Loading live market data…</div>
+    </div>
+
+    <div id="hm-foot">
+      <span id="hm-note"></span>
+      <span id="hm-legend" aria-hidden="true"></span>
+    </div>
+  </div>
+  <p class="hm-after">Tile click opens that market in the <a href="/chart/">terminal</a> with the symbol pre-selected — the same market catalog the terminal trades.</p>
+</main>
+
+<div id="hm-tip" hidden></div>
+
+<noscript>
+  <div style="max-width:720px;margin:24px auto;padding:0 20px;font-family:inherit;color:var(--muted)">The CoreX heatmap needs JavaScript to load live prices.</div>
+</noscript>
+
+<!-- ================= FOOTER (site template) ================= -->
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <img src="/assets/img/logo.png" alt="CoreX logo" width="38" height="38" decoding="async" loading="lazy">
+        <p><b>CoreX</b> — an open-source, privacy-first trading terminal by Abdul Mateen, part of the Aegis Ecosystem. Your keys, your data, your rules.</p>
+      </div>
+      <div class="foot-col">
+        <h5>Terminal</h5>
+        <a href="/chart/">Trading Terminal</a>
+        <a href="/screener/">Market Screener</a>
+        <a href="/app">Android app</a>
+        <a href="/index.html#features">Features</a>
+        <a href="/index.html#why">Why CoreX</a>
+      </div>
+      <div class="foot-col">
+        <h5>Resources</h5>
+        <a href="/docs/trading-guide.html">Trading guide</a>
+        <a href="/blog/">Blog</a>
+        <a href="/docs/security.html">Security explained</a>
+        <a href="/index.html#faq">FAQ</a>
+        <a href="/widgets/">Widgets</a>
+        <a href="/donate.html">Donate</a>
+      </div>
+      <div class="foot-col">
+        <h5>Legal</h5>
+        <a href="/transparency.html">Transparency &amp; open source</a>
+        <a href="/privacy.html">Privacy policy</a>
+        <a href="/terms.html">Terms of service</a>
+        <a href="/index.html#official">Official channels</a>
+        <a href="https://aegis-eco.pages.dev" target="_blank" rel="noopener">Aegis Ecosystem</a>
+        <a href="https://github.com/abdul-mateen-14" target="_blank" rel="noopener">Official GitHub</a>
+      </div>
+    </div>
+    <div class="foot-base">
+      <span>© <span id="yearNow">2026</span> CoreX by Abdul Mateen. All rights reserved.</span>
+      <span class="lock"><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>No trackers on this site — zero third-party requests by default.</span>
+    </div>
+  </div>
+</footer>
+
+<!-- Engine: the chart app core (namespace, catalog, fetch helper) + the
+     heatmap module. apiBase is derived from the app.js script URL, so the
+     PHP proxies resolve to /chart/api/ automatically. -->
+<script src="/chart/js/app.js?v=20261207a" defer></script>
+<script src="/chart/js/catalog.js?v=20261108c" defer></script>
+<script src="js/heatmap.js?v=20261018a" defer></script>
+<script src="../assets/js/site.js?v=20261205a" defer></script>
+<script src="/assets/js/ai.js?v=20261109a" defer></script>
+<script src="/assets/js/fork-banner.js" defer></script>
+</body>
+</html>

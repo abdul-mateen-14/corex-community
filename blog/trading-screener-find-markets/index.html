@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Is a Trading Screener? Finding Markets Worth Your Time | CoreX Blog</title>
+<meta name="description" content="A screener does not find trades — it finds candidates. How filtering works, what the signal columns actually mean, and how to turn a scan into a short, honest watchlist.">
+<link rel="canonical" href="https://corex.site.je/blog/trading-screener-find-markets/">
+<meta property="og:title" content="What Is a Trading Screener? Finding Markets Worth Your Time">
+<meta property="og:description" content="A screener does not find trades — it finds candidates. How filtering works, what the signal columns actually mean, and how to turn a scan into a short, honest watchlist.">
+<meta property="og:type" content="article">
+<meta property="article:published_time" content="2026-10-13">
+<meta property="og:url" content="https://corex.site.je/blog/trading-screener-find-markets/">
+<meta name="author" content="Abdul Mateen">
+<meta property="og:image" content="https://corex.site.je/assets/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://corex.site.je/assets/img/og.jpg">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/img/favicon-48.png">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/css/site.css?v=20261021c">
+<link rel="stylesheet" href="/blog/blog.css?v=20261205a">
+<script>
+(function(){try{var t=localStorage.getItem('cx-site-theme');if(!t)t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"What Is a Trading Screener? Finding Markets Worth Your Time","description":"A screener does not find trades — it finds candidates. How filtering works, what the signal columns actually mean, and how to turn a scan into a short, honest watchlist.","datePublished":"2026-10-13","author":{"@type":"Person","name":"Abdul Mateen","url":"https://am.infy.uk"},"publisher":{"@type":"Organization","name":"CoreX","logo":{"@type":"ImageObject","url":"https://corex.site.je/assets/img/logo-96.png"}},"mainEntityOfPage":"https://corex.site.je/blog/trading-screener-find-markets/"}
+</script>
+  <script>if('serviceWorker' in navigator){try{addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}catch(e){}}</script>
+</head>
+<body>
+
+
+<header class="nav" id="siteNav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="/">
+      <img src="/assets/img/logo-96.png" alt="CoreX logo" width="30" height="30" decoding="async">
+      <span>CoreX&nbsp;<small>Terminal</small></span>
+    </a>
+    <nav class="nav-links" id="navLinks">
+      <a href="/#markets">Markets</a>
+      <a href="/screener/">Screener</a>
+      <a href="/heatmap/">Heatmap</a>
+      <a href="/blog/" aria-current="page">Blog</a>
+      <a href="/app/">App</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="icon-btn" id="themeBtn" aria-label="Switch theme">
+        <svg class="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M19.1 4.9l-1.7 1.7M6.6 17.4l-1.7 1.7"/></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" style="display:none"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a7 7 0 1 0 10.7 10.7z"/></svg>
+      </button>
+      <a class="btn btn-primary btn-sm" href="/chart/">Launch</a>
+      <button class="icon-btn burger" id="navBurger" aria-label="Menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<article data-slug="trading-screener-find-markets">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/blog/">Blog</a><span>/</span><b>Screener</b></nav>
+    <header class="post-head">
+      <div class="bc-meta"><span class="bc-tag">Screener</span><span class="dot-sep"></span><time datetime="2026-10-13">Oct 13, 2026</time><span class="dot-sep"></span><span>7 min read</span></div>
+      <h1>What Is a Trading Screener? Finding Markets Worth Your Time</h1>
+      <p class="lead">There are more markets on your screen than you could analyze in a year. A screener is the first filter: it applies the same questions to every market at once, so your limited attention lands where it might matter.</p>
+      <div class="post-byline"><span class="avatar" aria-hidden="true">AM</span><span>By <b>Abdul Mateen</b></span><span class="dot-sep"></span><span>Founder, CoreX</span></div>
+    </header>
+  </div>
+
+  <div class="wrap">
+    <div class="post-hero cov-accent" aria-hidden="true"><svg viewBox="0 0 200 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g stroke="currentColor" stroke-width="3" stroke-linejoin="round" fill="none"><path d="M42 22 H158 L116 68 V98 L84 82 V68 Z" fill="currentColor" fill-opacity="0.12"/></g><g stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none"><line x1="58" y1="36" x2="94" y2="36" stroke-opacity="0.55"/><line x1="58" y1="48" x2="84" y2="48" stroke-opacity="0.35"/></g><g fill="currentColor" stroke="none"><circle cx="97" cy="108" r="3.5" class="c-up"/><circle cx="112" cy="113" r="3"/></g></svg></div>
+  </div>
+
+  <main class="wrap prose post-body">
+
+    <p>No one can analyze thousands of markets. Everyone can scan them. That is the entire promise of a screener: replace "what should I even look at?" with a short list of candidates that already passed a few of your conditions — so the deep work of chart analysis happens where it has a chance of paying.</p>
+
+    <h2>What a screener actually does</h2>
+    <p>A screener runs the same checklist over every market and shows who passes. Not trades — candidates. The distinction matters: passing a filter means "worth a look," never "buy." The screener's job is to shrink the universe; your job is to do the actual analysis on what survives.</p>
+    <p>CoreX's <a href="/screener/">screener page</a> covers every market the terminal trades — crypto and perpetuals, forex, commodities, indices and shares — with live prices, 24-hour change, funding rates on perpetuals, and a bullish/bearish reading per timeframe computed from three classic tools: EMA 20/50, RSI(14) and MACD, each on the 1H, 4H and 1D clocks.</p>
+
+    <h2>The signals behind the labels</h2>
+    <p>Those columns are descriptions of recent price behavior, not predictions:</p>
+    <ul>
+      <li><b>EMA 20/50</b> — where the recent averages sit relative to each other. A fast average above the slow one says recent prices have been higher than older ones — direction, with lag.</li>
+      <li><b>RSI(14)</b> — how stretched momentum has been over the last couple of weeks of bars. Extreme readings are facts about the past move, not a reversal alarm.</li>
+      <li><b>MACD</b> — whether momentum is shifting between the faster and slower averages. It turns after the turn, by construction.</li>
+    </ul>
+    <p>Read the timeframe columns <em>together</em>: a 1H bullish reading inside a 1D bearish one is not a contradiction — it is a pullback on the bigger clock. That context is exactly what the three-column layout is for.</p>
+
+    <h2>From scan to watchlist in five steps</h2>
+    <ol>
+      <li><b>Start broad, then narrow by regime.</b> On crypto, funding rates and 24-hour change give a quick read on where positioning and movement are crowded.</li>
+      <li><b>Keep the shortlist short.</b> Five to eight candidates. A watchlist of forty is an unwatched list.</li>
+      <li><b>Move to charts.</b> Open the candidates side by side and give each pane a job — the <a href="/blog/analyze-multiple-charts/">multi-chart routine</a> slots straight in here.</li>
+      <li><b>Write the why.</b> One line per candidate: what condition would make this worth trading, and what would kill it.</li>
+      <li><b>Retire it daily.</b> Yesterday's scan is stale information. The screener is cheap; re-run it.</li>
+    </ol>
+
+    <h2>Common screener mistakes</h2>
+    <ul>
+      <li><b>Over-filtering.</b> stacking ten conditions until two markets survive. An empty result is not precision — it is a question asked too narrowly.</li>
+      <li><b>Treating output as signals.</b> The screener says "bullish on 4H." That is a fact about EMAs, not an instruction to buy.</li>
+      <li><b>Ignoring the timeframe columns.</b> One clock tells you almost nothing; the pattern across clocks is the actual information.</li>
+      <li><b>Dashboard staring.</b> Re-scanning every ten minutes changes nothing except your pulse. Scan, shortlist, close.</li>
+    </ul>
+    <div class="card-note"><b>Worked example:</b> a crypto session might start with funding stretched positive while the 4H readings flip bearish — a crowded, cracking board. The screener just earned its keep if it surfaced three candidates worth charting: those three get the deep analysis, the other two thousand get ignored without guilt.</div>
+    <p>The screener is the narrow end of the funnel: it buys your attention back. Everything it surfaces still has to earn a trade on the chart.</p>
+
+    <div class="card-note"><b>Not financial advice.</b> Everything here is education, not a recommendation to buy or sell. Markets can move against any setup; size every position so that being wrong is boring. See the <a href="/terms.html">risk disclosure</a> before trading real funds.</div>
+  </main>
+
+  <div class="wrap">
+    <div class="pager" id="cxPager" aria-label="Post navigation"></div>
+    <section class="related"><h2>Keep reading</h2><div class="bc-grid" id="cxRelated"></div></section>
+    <div class="post-cta">
+      <p><b>Every tool mentioned here ships free in CoreX.</b> One terminal, no subscription, no trackers &mdash; your keys never leave your device.</p>
+      <div class="cta-btns"><a class="btn btn-primary" href="/chart/">Open the live terminal</a></div>
+    </div>
+  </div>
+</article>
+
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <img src="/assets/img/logo.png" alt="CoreX logo" width="38" height="38" decoding="async" loading="lazy">
+        <p><b>CoreX</b> — an open-source, privacy-first trading terminal by Abdul Mateen, part of the Aegis Ecosystem. Your keys, your data, your rules.</p>
+      </div>
+      <div class="foot-col">
+        <h5>Terminal</h5>
+        <a href="/chart/">Trading Terminal</a>
+        <a href="/screener/">Market Screener</a>
+        <a href="/app">Android app</a>
+        <a href="/index.html#features">Features</a>
+        <a href="/index.html#why">Why CoreX</a>
+      </div>
+      <div class="foot-col">
+        <h5>Resources</h5>
+        <a href="/docs/trading-guide.html">Trading guide</a>
+        <a href="/blog/">Blog</a>
+        <a href="/docs/security.html">Security explained</a>
+        <a href="/index.html#faq">FAQ</a>
+        <a href="/widgets/">Widgets</a>
+        <a href="/donate.html">Donate</a>
+      </div>
+      <div class="foot-col">
+        <h5>Legal</h5>
+        <a href="/transparency.html">Transparency &amp; open source</a>
+        <a href="/privacy.html">Privacy policy</a>
+        <a href="/terms.html">Terms of service</a>
+        <a href="/index.html#official">Official channels</a>
+        <a href="https://aegis-eco.pages.dev" target="_blank" rel="noopener">Aegis Ecosystem</a>
+        <a href="https://github.com/abdul-mateen-14" target="_blank" rel="noopener">Official GitHub</a>
+      </div>
+    </div>
+    <div class="foot-base">
+      <span>© <span id="yearNow">2026</span> CoreX by Abdul Mateen. All rights reserved.</span>
+      <span class="lock"><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>No trackers on this site — zero third-party requests by default.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="/blog/posts.js?v=20261205a" defer></script>
+<script src="/assets/js/site.js?v=20261205a" defer></script>
+<script src="/assets/js/ai.js?v=20261109a" defer></script>
+<script src="/assets/js/fork-banner.js" defer></script>
+</body>
+</html>

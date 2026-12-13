@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CoreX Screener — Every CoreX market, one scan</title>
+<meta name="description" content="Live screener for every CoreX market: crypto, perpetuals, forex, commodities, indices and shares — real-time prices, 24h change, funding rates and per-timeframe bullish / bearish signals (EMA20/50, RSI(14), MACD) on 1H, 4H and 1D.">
+<meta name="author" content="Abdul Mateen">
+<meta name="robots" content="index, follow">
+<meta property="og:image" content="https://corex.site.je/assets/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://corex.site.je/assets/img/og.jpg">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="../assets/img/favicon-48.png">
+<link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+<meta name="theme-color" content="#07090e" id="metaTheme">
+<link rel="stylesheet" href="../assets/css/site.css?v=20261021c">
+<link rel="stylesheet" href="screener.css?v=6">
+<script>
+/* pre-paint theme to avoid flash — same key the whole site uses */
+(function(){try{var t=localStorage.getItem('cx-site-theme');if(!t)t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();
+/* keep the browser chrome tinted with the active theme */
+(function(){try{var m=document.getElementById('metaTheme');if(!m)return;var f=function(){m.content=document.documentElement.getAttribute('data-theme')==='light'?'#f3f5f9':'#07090e';};f();new MutationObserver(f).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});}catch(e){}})();
+</script>
+  <script>if('serviceWorker' in navigator){try{addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}catch(e){}}</script>
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="CoreX">
+</head>
+<body>
+
+<!-- ================= NAV (site template) ================= -->
+<header class="nav" id="siteNav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="../index.html">
+      <img src="../assets/img/logo-96.png" alt="CoreX logo" width="30" height="30" decoding="async">
+      <span>CoreX&nbsp;<small>Screener</small></span>
+    </a>
+    <nav class="nav-links" id="navLinks">
+      <a href="../index.html">Home</a>
+      <a href="../index.html#markets">Markets</a>
+      <a href="../index.html#features">Features</a>
+      <a href="/blog/">Blog</a>
+      <a href="../app/">App</a>
+      <a href="../privacy.html">Privacy</a>
+      <a href="../terms.html">Terms</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="icon-btn" id="themeBtn" aria-label="Switch theme">
+        <svg class="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M19.1 4.9l-1.7 1.7M6.6 17.4l-1.7 1.7"/></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" style="display:none"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a7 7 0 1 0 10.7 10.7z"/></svg>
+      </button>
+      <a class="btn btn-primary btn-sm" href="/chart/">Launch</a>
+      <button class="icon-btn burger" id="navBurger" aria-label="Menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ================= PAGE HEAD ================= -->
+<section class="scr-hero">
+  <div class="wrap">
+    <div class="scr-hero-cols">
+      <div class="scr-hero-copy">
+        <h1>Every market. <span class="grad">One scan.</span></h1>
+        <p class="lead">Real-time prices for <b>crypto, perpetuals, forex, commodities, indices and shares</b>,
+        scored by the terminal's Smart Trend Finder on <b>1H / 4H / 1D</b> — bullish or bearish, at a glance.</p>
+      </div>
+      <div class="scr-side">
+        <div id="scr-summary" class="scr-summary" hidden>
+          <span class="sum up"><b id="sum-bull">0</b><i>bullish</i></span>
+          <span class="sum n"><b id="sum-neut">0</b><i>neutral</i></span>
+          <span class="sum down"><b id="sum-bear">0</b><i>bearish</i></span>
+        </div>
+        <span id="scr-status" class="scr-status"><i class="dot"></i><span id="scr-status-text">Connecting…</span></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CONTROLS (sticky) ================= -->
+<div class="scr-controls">
+  <div class="wrap scr-controls-inner">
+    <div class="scr-tabs" id="scr-tabs">
+      <button class="tab active" data-group="all">All</button>
+      <button class="tab" data-group="crypto">Crypto</button>
+      <button class="tab" data-group="perps">Perps</button>
+      <button class="tab" data-group="forex">Forex</button>
+      <button class="tab" data-group="commodities">Commodities</button>
+      <button class="tab" data-group="indices">Indices</button>
+      <button class="tab" data-group="shares">Shares</button>
+    </div>
+    <input id="scr-search" class="scr-search" type="search" placeholder="Search asset — btc, gold, EUR_USD…" autocomplete="off" spellcheck="false">
+  </div>
+</div>
+
+<!-- ================= TABLE ================= -->
+<main class="scr-main">
+  <div class="wrap">
+    <div class="scr-panel">
+      <table class="scr-table" id="scr-table">
+        <thead>
+          <tr>
+            <th class="c-asset">Asset</th>
+            <th class="c-price sortable" data-sort="price">Price</th>
+            <th class="c-chg sortable" data-sort="chg">24h %</th>
+            <th class="c-fund">Funding</th>
+            <th class="c-tf" title="Trend signal on the 1-hour timeframe">1H</th>
+            <th class="c-tf" title="Trend signal on the 4-hour timeframe">4H</th>
+            <th class="c-tf" title="Trend signal on the daily timeframe">1D</th>
+            <th class="c-sig sortable" data-sort="score" title="Composite of EMA20/50 · RSI(14) · MACD across 1H / 4H / 1D">Signal</th>
+            <th class="c-rsi sortable" data-sort="rsi" title="RSI(14) on the 1-hour timeframe">RSI</th>
+            <th class="c-spark" title="Last 48 one-hour closes">Trend</th>
+          </tr>
+        </thead>
+        <tbody id="scr-body"></tbody>
+      </table>
+      <div id="scr-empty" class="scr-empty" hidden>No asset matches your search.</div>
+    </div>
+    <p class="scr-note">
+      Signals: close vs EMA20 / EMA50, EMA20 slope, RSI(14) and MACD(12,26,9) per timeframe — the same
+      rating engine as the terminal's Smart Trend Finder, on 1H / 4H / 1D. Crypto &amp; perpetual prices are
+      real-time (Binance streams); forex, commodities and indices are broker-fed (OANDA); shares are quoted
+      via Yahoo Finance; failing symbols fall back to their Binance proxy pairs. Funding rates: Binance
+      USD&#9311;-M, per interval. Not financial advice.
+    </p>
+  </div>
+</main>
+
+<!-- ================= FOOTER (site template) ================= -->
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <img src="/assets/img/logo.png" alt="CoreX logo" width="38" height="38" decoding="async" loading="lazy">
+        <p><b>CoreX</b> — an open-source, privacy-first trading terminal by Abdul Mateen, part of the Aegis Ecosystem. Your keys, your data, your rules.</p>
+      </div>
+      <div class="foot-col">
+        <h5>Terminal</h5>
+        <a href="/chart/">Trading Terminal</a>
+        <a href="/screener/">Market Screener</a>
+        <a href="/app">Android app</a>
+        <a href="/index.html#features">Features</a>
+        <a href="/index.html#why">Why CoreX</a>
+      </div>
+      <div class="foot-col">
+        <h5>Resources</h5>
+        <a href="/docs/trading-guide.html">Trading guide</a>
+        <a href="/blog/">Blog</a>
+        <a href="/docs/security.html">Security explained</a>
+        <a href="/index.html#faq">FAQ</a>
+        <a href="/widgets/">Widgets</a>
+        <a href="/donate.html">Donate</a>
+      </div>
+      <div class="foot-col">
+        <h5>Legal</h5>
+        <a href="/transparency.html">Transparency &amp; open source</a>
+        <a href="/privacy.html">Privacy policy</a>
+        <a href="/terms.html">Terms of service</a>
+        <a href="/index.html#official">Official channels</a>
+        <a href="https://aegis-eco.pages.dev" target="_blank" rel="noopener">Aegis Ecosystem</a>
+        <a href="https://github.com/abdul-mateen-14" target="_blank" rel="noopener">Official GitHub</a>
+      </div>
+    </div>
+    <div class="foot-base">
+      <span>© <span id="yearNow">2026</span> CoreX by Abdul Mateen. All rights reserved.</span>
+      <span class="lock"><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>No trackers on this site — zero third-party requests by default.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/js/site.js?v=20261205a" defer></script>
+<script src="screener.js?v=4"></script>
+<script src="/assets/js/ai.js?v=20261109a" defer></script>
+<script src="/assets/js/fork-banner.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,798 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CoreX for Android — install the app · by Abdul Mateen</title>
+<meta name="description" content="Install the CoreX Android app: the same hosted terminal as a full-screen app — edition picker at launch (now with a Screener shortcut), home-screen widgets, background alerts, biometric App Lock, native dialogs and backup exports to your Downloads folder. ~2.5 MB, no account, no ads, free.">
+<meta property="og:title" content="CoreX for Android">
+<meta property="og:description" content="The same CoreX terminal, as an app. Download the APK, pick your edition, trade.">
+<meta property="og:image" content="https://corex.site.je/assets/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://corex.site.je/assets/img/og.jpg">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/img/favicon-48.png">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/css/site.css?v=20261021c">
+<script>
+(function(){try{var t=localStorage.getItem('cx-site-theme');if(!t)t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();
+</script>
+<style>
+/* ---------- page-scoped styles (app install page) ---------- */
+/* compact rhythm: the app page is a short install flow with a tight hero →
+   download moment (26px), so section gaps run tighter than the landing
+   page's 96px stage changes */
+section { padding: 64px 0; }
+@media (max-width: 860px) { section { padding: 56px 0; } }
+.dl-card { display: flex; flex-wrap: wrap; align-items: center; gap: 26px; background: var(--panel); border: 1px solid var(--border-2); border-radius: 20px; padding: 30px 32px; box-shadow: var(--shadow); position: relative; overflow: hidden; }
+.dl-card::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; background: var(--border-2); }
+.dl-ico { flex: 0 0 auto; width: 64px; height: 64px; border-radius: 17px; background: var(--text); display: flex; align-items: center; justify-content: center; box-shadow: 0 14px 30px -10px rgba(0, 0, 0, 0.5); }
+.dl-ico svg { width: 34px; height: 34px; fill: none; stroke: var(--bg); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.dl-meta { flex: 1 1 260px; min-width: 0; }
+.dl-meta h2 { margin: 0 0 6px; font-size: 21px; }
+.dl-meta p { margin: 0; color: var(--muted); font-size: 14px; }
+.dl-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.dl-chip { font-size: 12px; font-weight: 600; color: var(--muted); background: var(--chip); border: 1px solid var(--border); border-radius: 999px; padding: 4px 11px; }
+.dl-chip b { color: var(--text); }
+.dl-side { display: flex; flex-direction: column; gap: 10px; align-items: stretch; }
+.dl-side .btn { justify-content: center; }
+.gh-row { display: flex; flex-wrap: wrap; gap: 4px 9px; align-items: center; justify-content: center; font-size: 12.5px; color: var(--muted); }
+.gh-row a { color: var(--text); text-decoration: none; border-bottom: 1px dashed var(--border-2); padding-bottom: 1px; }
+.gh-row a:hover { filter: brightness(1.18); }
+.gh-sep { opacity: 0.55; }
+.sha { margin-top: 26px; }
+.sha-label { font-size: 11.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--faint); margin-bottom: 7px; }
+.sha-box { display: flex; align-items: center; gap: 10px; background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+.sha-box code { flex: 1 1 auto; font-size: 12px; color: var(--muted); word-break: break-all; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.copy-btn { flex: 0 0 auto; border: 1px solid var(--border-2); background: var(--chip); color: var(--text); font-size: 12px; font-weight: 600; border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+.copy-btn:hover { border-color: var(--border-2); color: var(--text); }
+.sha-cert { margin-top: 10px; font-size: 12.5px; color: var(--muted); }
+.sha-cert code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; color: var(--text); background: var(--chip); border: 1px solid var(--border); border-radius: 6px; padding: 1.5px 7px; }
+.feat-strip { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px 20px; margin-top: 18px; color: var(--muted); font-size: 13px; font-weight: 600; }
+.feat-strip b { color: var(--text); }
+.perm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 26px; }
+.perm { display: flex; gap: 12px; align-items: flex-start; background: var(--panel); border: 1px solid var(--border); border-radius: 13px; padding: 15px 17px; }
+.perm svg { flex: 0 0 auto; width: 17px; height: 17px; stroke: var(--up); fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; margin-top: 2px; }
+.perm .t { font-size: 14px; font-weight: 700; }
+.perm .w { color: var(--muted); font-size: 12.5px; line-height: 1.55; margin-top: 2px; }
+.trust-note { display: flex; gap: 14px; align-items: flex-start; background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.35); border-radius: 14px; padding: 17px 20px; margin-top: 20px; }
+.trust-note svg { flex: 0 0 auto; width: 20px; height: 20px; stroke: var(--up); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; margin-top: 1px; }
+.trust-note p { margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.65; }
+.trust-note b { color: var(--text); }
+@media (max-width: 900px) { .perm-grid { grid-template-columns: 1fr; } }
+.steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 26px; }
+.step { background: var(--panel); border: 1px solid var(--border); border-radius: 15px; padding: 20px; position: relative; }
+.step-n { width: 30px; height: 30px; border-radius: 9px; background: var(--chip); color: var(--text); font-weight: 800; font-size: 14px; display: flex; align-items: center; justify-content: center; margin-bottom: 12px; }
+.step h4 { margin: 0 0 6px; font-size: 15px; }
+.step p { margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.6; }
+.step p b { color: var(--text); }
+.app-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 26px; }
+.qr-row { display: grid; grid-template-columns: auto 1fr; gap: 28px; align-items: center; background: var(--panel); border: 1px solid var(--border); border-radius: 18px; padding: 26px 30px; }
+.qr-card { background: #fff; border-radius: 14px; padding: 12px; width: 148px; height: 148px; display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 26px -12px rgba(0, 0, 0, 0.45); }
+.qr-card img { width: 100%; height: 100%; }
+.warn-note { display: flex; gap: 14px; background: rgba(224, 166, 63, 0.08); border: 1px solid rgba(224, 166, 63, 0.35); border-radius: 14px; padding: 17px 20px; margin-top: 24px; }
+.warn-note svg { flex: 0 0 auto; width: 20px; height: 20px; stroke: var(--gold); fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; margin-top: 2px; }
+.warn-note p { margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.65; }
+.warn-note b { color: var(--text); }
+/* ---------- CoreX Beta spotlight ---------- */
+.beta-band { display: flex; flex-wrap: wrap; align-items: center; gap: 24px; background: var(--panel); border: 1px solid rgba(13, 179, 135, 0.35); border-radius: 20px; padding: 26px 30px; margin-top: 26px; position: relative; overflow: hidden; }
+.beta-band::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; background: var(--border-2); }
+.beta-ico { flex: 0 0 auto; width: 56px; height: 56px; border-radius: 15px; background: linear-gradient(135deg, var(--up) 0%, #089981 100%); display: flex; align-items: center; justify-content: center; box-shadow: 0 14px 30px -10px rgba(13, 179, 135, 0.55); }
+.beta-ico svg { width: 28px; height: 28px; fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.beta-meta { flex: 1 1 300px; min-width: 0; }
+.beta-meta h3 { margin: 0 0 5px; font-size: 17px; }
+.beta-meta .bchip { font-size: 10.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--up); background: rgba(13, 179, 135, 0.12); border: 1px solid rgba(13, 179, 135, 0.35); border-radius: 999px; padding: 2.5px 9px; margin-left: 8px; vertical-align: 2px; }
+.beta-meta p { margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.6; }
+.beta-meta p b { color: var(--text); }
+.beta-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 11px; }
+.beta-chips span { font-size: 11.5px; font-weight: 600; color: var(--muted); background: var(--chip); border: 1px solid var(--border); border-radius: 999px; padding: 3.5px 10px; }
+.beta-band .btn { margin-left: auto; white-space: nowrap; }
+@media (max-width: 900px) { .beta-band .btn { margin-left: 0; width: 100%; justify-content: center; } }
+/* ---------- desktop PWA install ---------- */
+.pwa-ed-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.pwa-ed { display: flex; align-items: center; gap: 15px; flex-wrap: wrap; background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 19px 22px; }
+.pe-ico { flex: 0 0 auto; width: 46px; height: 46px; border-radius: 13px; display: flex; align-items: center; justify-content: center; }
+.pe-ico svg { width: 22px; height: 22px; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.pe-ico.pe-light { background: var(--accent-soft); border: 1px solid var(--border-2); }
+.pe-ico.pe-light svg { stroke: var(--accent); }
+.pe-ico.pe-dark { background: var(--chip); border: 1px solid var(--border-2); }
+.pe-ico.pe-dark svg { stroke: var(--text); }
+.pe-txt { flex: 1 1 200px; min-width: 0; }
+.pe-txt h4 { margin: 0 0 4px; font-size: 15px; }
+.pe-txt p { margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.55; }
+.pwa-ed .btn { margin-left: auto; white-space: nowrap; }
+.pwa-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 14px; }
+.pwa-grid-2 { grid-template-columns: 1.25fr 1fr; }
+.pwa-os { background: var(--panel); border: 1px solid var(--border); border-radius: 15px; padding: 20px; }
+.os-head { display: flex; align-items: center; gap: 10px; margin-bottom: 15px; }
+.os-head svg { flex: 0 0 auto; width: 19px; height: 19px; stroke: var(--text); fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.os-head h4 { margin: 0; font-size: 15px; }
+.os-b { margin-left: auto; font-size: 10.5px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); background: var(--chip); border: 1px solid var(--border); border-radius: 999px; padding: 3px 9px; white-space: nowrap; }
+.pwa-os ol { margin: 0; padding: 0; list-style: none; counter-reset: n; display: grid; gap: 11px; }
+.pwa-os li { counter-increment: n; position: relative; padding-left: 27px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+.pwa-os li::before { content: counter(n); position: absolute; left: 0; top: 2px; width: 17px; height: 17px; border-radius: 5px; background: var(--chip); color: var(--text); font-size: 10.5px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+.pwa-os li b { color: var(--text); font-weight: 700; }
+@media (max-width: 900px) { .pwa-grid, .pwa-grid-2 { grid-template-columns: 1fr; } }
+@media (max-width: 560px) {
+  .pwa-ed-grid { grid-template-columns: 1fr; }
+  .pwa-ed .btn { margin-left: 0; width: 100%; justify-content: center; }
+}
+@media (max-width: 900px) {
+  .steps { grid-template-columns: repeat(2, 1fr); }
+  .app-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .steps { grid-template-columns: 1fr; }
+  .dl-card { padding: 24px 20px; }
+  .qr-row { grid-template-columns: 1fr; text-align: center; justify-items: center; }
+}
+</style>
+  <script>if('serviceWorker' in navigator){try{addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}catch(e){}}</script>
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="CoreX">
+</head>
+<body>
+
+<!-- ================= NAV ================= -->
+<header class="nav" id="siteNav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="/">
+      <img src="/assets/img/logo-96.png" alt="CoreX logo" width="30" height="30" decoding="async">
+      <span>CoreX&nbsp;<small>Terminal</small></span>
+    </a>
+    <nav class="nav-links" id="navLinks">
+      <a href="/#features">Features</a>
+      <a href="/#editions">Editions</a>
+      <a href="/#vision">Vision</a>
+      <a href="/#faq">FAQ</a>
+      <a href="/blog/">Blog</a>
+      <a href="/app/">App</a>
+      <a href="/transparency.html">Transparency</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="icon-btn" id="themeBtn" aria-label="Switch theme">
+        <svg class="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M19.1 4.9l-1.7 1.7M6.6 17.4l-1.7 1.7"/></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" style="display:none"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a7 7 0 1 0 10.7 10.7z"/></svg>
+      </button>
+      <a class="btn btn-primary btn-sm" href="/chart/">Launch</a>
+      <button class="icon-btn burger" id="navBurger" aria-label="Menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ================= PAGE HERO ================= -->
+<section class="page-hero">
+  <div class="wrap">
+    <h1>CoreX for Android.</h1>
+    <p class="lead">The same terminal you already trade on — as a <b>full-screen app</b>. No URL bar, your edition at launch, <b>home-screen widgets</b>, <b>background price alerts</b>, native confirm dialogs and backup files that land in your Downloads folder. The app simply <i>is</i> CoreX: every feature arrives the moment the site updates.</p>
+    <div class="fresh-strip reveal" style="margin-top:18px;display:flex;flex-wrap:wrap;gap:8px">
+      <span class="dl-chip"><b>New</b>&nbsp;— CoreX Desktop for Linux (.deb)</span>
+      <span class="dl-chip"><b>New</b>&nbsp;— Firebase push alerts, even app closed</span>
+      <span class="dl-chip">UI 3.0 — modern glass boards &amp; focus rings</span>
+      <span class="dl-chip">Phone toolbar 2.0 — FAB + sheet, no more mis-taps</span>
+      <span class="dl-chip">Liquidity pools &amp; heatmap on the chart</span>
+      <span class="dl-chip">Footprint readable at any zoom, every timeframe</span>
+      <span class="dl-chip">CVD now real on gold &amp; forex (mapped volume)</span>
+      <span class="dl-chip">10 timeframes — 1s to 1W</span>
+      <span class="dl-chip">18 drawing tools · custom JS indicators</span>
+      <span class="dl-chip">Up to 6 charts · chart-only fullscreen</span>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DOWNLOAD ================= -->
+<section id="install" style="padding-top:26px">
+  <div class="wrap">
+    <div class="dl-card reveal">
+      <div class="dl-ico">
+        <svg viewBox="0 0 24 24"><path d="M12 3v10.5"/><path d="M7.5 9.5L12 14l4.5-4.5"/><path d="M4 16.5v2A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5v-2"/></svg>
+      </div>
+      <div class="dl-meta">
+        <h2>CoreX&nbsp;— v1.3.7 <span class="dl-chip" style="margin-left:6px">stable</span> <span class="dl-chip" style="margin-left:6px">version code 28</span></h2>
+        <p>Full-screen shell around the live CoreX terminal. Startup picker — <b>Light</b>, <b>Dark</b> or <b>Screener</b> — plus home-screen widgets, always-on alerts (now delivered by <b>Firebase push</b> even when the app is closed) and App Lock.</p>
+        <div class="dl-chips">
+          <span class="dl-chip"><b>2.5&nbsp;MB</b>&nbsp;APK</span>
+          <span class="dl-chip">Android <b>7.0+</b></span>
+          <span class="dl-chip"><b>2</b>&nbsp;home-screen widgets</span>
+          <span class="dl-chip"><b>Screener</b>&nbsp;shortcut</span>
+          <span class="dl-chip"><b>App Lock</b>&nbsp;fingerprint/face</span>
+          <span class="dl-chip"><b>Background alerts</b>&nbsp;Firebase + 30s tick</span>
+          <span class="dl-chip"><b>No account</b>&nbsp;needed</span>
+          <span class="dl-chip"><b>Free</b>, no ads</span>
+        </div>
+      </div>
+      <div class="dl-side">
+        <!-- DOWNLOAD IS GITHUB-HOSTED (raw/main) — same file, same hash as the scan below.
+             While the Safe Browsing flag is on, the file transfer happens on github.com, not this domain.
+             A Google Drive mirror was offered for v1.2.13 — re-add it here (and a link in gh-row
+             below) once the v1.3.7 APK has been uploaded to Drive. -->
+        <a class="btn btn-primary" id="apkBtn" href="https://github.com/abdul-mateen-14/corex-android/raw/main/corex-v1.3.7.apk" download>
+          <svg viewBox="0 0 24 24"><path d="M12 3v10.5"/><path d="M7.5 9.5L12 14l4.5-4.5"/><path d="M4 16.5v2A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5v-2"/></svg>
+          Download APK
+        </a>
+        <span class="cap-pill"><span class="dot"></span>com.corex.terminal · signed release</span>
+        <div class="gh-row">
+          <a href="https://github.com/abdul-mateen-14/corex-android" target="_blank" rel="noopener">View source on GitHub</a>
+        </div>
+      </div>
+      <div class="sha" style="flex-basis:100%">
+        <!-- v1.3.7 (version code 28) release checklist — for every new build, in this order:
+             (1) scan the new signed APK on VirusTotal and confirm 0 detections BEFORE touching any link,
+             (2) commit it to github.com/abdul-mateen-14/corex-android (main branch, same filename) — the download button points there — then update the Drive mirror,
+             (3) replace the SHA-256 below with the new build's checksum and the VirusTotal link with the new file hash,
+             (4) keep the signing key unchanged (186fb84f…cd10) so builds install over each other. -->
+        <div class="sha-label">SHA-256 — verify before installing</div>
+        <div class="sha-box">
+          <code id="sha256">45750a5b2bb0cab0b08261090003893eb71eccb47410aab8ffd3b042ef2e558e</code>
+          <button class="copy-btn" id="copySha" type="button">Copy</button>
+        </div>
+        <p class="sha-cert">Signing cert <code>186fb84f…cd10</code> — the same key as every CoreX release, so v1.3.7 installs straight over any older version. No uninstall needed, your settings stay. The GitHub download delivers the <b>same bytes as this hash</b>, and this exact build is published on <a href="https://www.virustotal.com/gui/file/45750a5b2bb0cab0b08261090003893eb71eccb47410aab8ffd3b042ef2e558e" target="_blank" rel="noopener"><b>VirusTotal</b></a> — read the live scan report before installing.</p>
+      </div>
+    </div>
+
+    <!-- LINUX (.deb) — CoreX Desktop, Google Drive direct download -->
+    <div class="dl-card reveal" style="margin-top:22px">
+      <div class="dl-ico">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M7 9l3 3-3 3"/><path d="M12.5 15H17"/></svg>
+      </div>
+      <div class="dl-meta">
+        <h2>CoreX Desktop — Linux <span class="dl-chip" style="margin-left:6px">v1.1.0</span> <span class="dl-chip" style="margin-left:6px">native&nbsp;.deb</span></h2>
+        <p>A desktop shell around the live CoreX terminal for 64-bit Linux — <b>live charts, order-flow footprint, alerts and cloud sync</b> in their own window, no browser tab needed. Install the .deb and launch <b>CoreX</b> from your app menu; alerts arrive as <b>desktop notifications</b>.</p>
+        <div class="dl-chips">
+          <span class="dl-chip"><b>97&nbsp;MB</b>&nbsp;.deb</span>
+          <span class="dl-chip">64-bit <b>(amd64)</b></span>
+          <span class="dl-chip">~<b>274&nbsp;MB</b>&nbsp;installed</span>
+          <span class="dl-chip"><b>Debian/Ubuntu-based</b>&nbsp;Linux</span>
+          <span class="dl-chip"><b>App-menu</b>&nbsp;launcher</span>
+          <span class="dl-chip"><b>Free</b>, MIT</span>
+        </div>
+      </div>
+      <div class="dl-side">
+        <a class="btn btn-primary" id="debBtn" href="https://drive.usercontent.google.com/download?id=1kVjGk8PuWDLGRdleUYSqAR3pR7ZWHa4f&amp;export=download&amp;confirm=t" download>
+          <svg viewBox="0 0 24 24"><path d="M12 3v10.5"/><path d="M7.5 9.5L12 14l4.5-4.5"/><path d="M4 16.5v2A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5v-2"/></svg>
+          Download .deb
+        </a>
+        <span class="cap-pill"><span class="dot"></span>corex-terminal-1.1.0-amd64.deb</span>
+        <div class="gh-row">
+          <a href="https://drive.google.com/file/d/1kVjGk8PuWDLGRdleUYSqAR3pR7ZWHa4f/view?usp=sharing" target="_blank" rel="noopener">Google Drive page (alternate)</a>
+        </div>
+      </div>
+      <div class="sha" style="flex-basis:100%">
+        <div class="sha-label">SHA-256 — verify before installing</div>
+        <div class="sha-box">
+          <code id="debSha256">52b89403c9a41018d6866de26183a863e161ff95e452253b13bc8bff640884db</code>
+          <button class="copy-btn" id="copyDebSha" type="button">Copy</button>
+        </div>
+        <p class="sha-cert">Electron-based desktop shell (GTK3 · libnotify · NSS). After download, check it with <code>sha256sum corex-terminal-1.1.0-amd64.deb</code> — the Drive link delivers <b>exactly these bytes</b>, and this exact build is published on <a href="https://www.virustotal.com/gui/file/52b89403c9a41018d6866de26183a863e161ff95e452253b13bc8bff640884db" target="_blank" rel="noopener"><b>VirusTotal</b></a> — 0 detections, read the live scan report before installing. Install with <code>sudo apt install ./corex-terminal-1.1.0-amd64.deb</code> (or open it with your distro's package installer).</p>
+      </div>
+    </div>
+
+    <div class="warn-note reveal">
+      <svg viewBox="0 0 24 24"><path d="M12 3L2.5 20h19L12 3z"/><path d="M12 10v4.5"/><path d="M12 17.5v.01"/></svg>
+      <p><b>Only download CoreX from corex.site.je or the official GitHub (<a href="https://github.com/abdul-mateen-14" target="_blank" rel="noopener">github.com/abdul-mateen-14</a>)</b> — both host the same, hash-verified file; the <b>Linux .deb</b> ships from the <b>official CoreX Google Drive mirror</b> and is hash-verified above. Android warns about every app installed outside the Play Store — that warning is about the <i>source</i>, not this file. Check the SHA-256 above if you want to be certain, and never accept a "CoreX" APK sent to you by anyone else. The site itself holds <b>no user data and no keys</b> — see the <a href="/privacy.html">privacy policy</a>.</p>
+    </div>
+
+    <div class="beta-band reveal">
+      <div class="beta-ico">
+        <svg viewBox="0 0 24 24"><path d="M9 3h6"/><path d="M10 3v5.2L4.9 17a2.4 2.4 0 0 0 2.1 3.6h10a2.4 2.4 0 0 0 2.1-3.6L14 8.2V3"/><path d="M7.5 14.5h9"/></svg>
+      </div>
+      <div class="beta-meta">
+        <h3>Launching: CoreX Beta<span class="bchip">new</span></h3>
+        <p>A second CoreX product for your phone — TradingView-style mobile charting, <b>Bar Replay backtesting</b> and a full <b>paper-trading engine</b>. 100% client-side, works offline, no account needed.</p>
+        <div class="beta-chips">
+          <span>&lt;0.25&nbsp;MB</span><span>100% client-side</span><span>works offline</span><span>paper trading only</span>
+        </div>
+      </div>
+      <a class="btn btn-ghost" href="/app/beta/">Explore CoreX Beta</a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= QR ================= -->
+<section id="scan" style="padding-top:0">
+  <div class="wrap">
+    <div class="qr-row reveal">
+      <div class="qr-card"><img src="/assets/img/app-qr.png" alt="QR code linking to corex.site.je/app" width="124" height="124" loading="lazy" decoding="async"></div>
+      <div>
+        <h2 style="margin:0 0 8px">Scan this with your camera.</h2>
+        <p class="lead" style="max-width:520px">Reading this on a desktop? Point your phone's camera at the code and it opens this page — download happens right there, straight onto the device.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= STEPS ================= -->
+<section id="steps">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <h2>Four taps from download to chart.</h2>
+      <p class="lead">Sideload once — after this, the app behaves like anything from the store.</p>
+    </div>
+    <div class="steps reveal">
+      <div class="step">
+        <div class="step-n">1</div>
+        <h4>Download the APK</h4>
+        <p>Tap <b>Download APK</b> above. Chrome may say "this file may be harmful" for any APK — choose <b>Download anyway</b>.</p>
+      </div>
+      <div class="step">
+        <div class="step-n">2</div>
+        <h4>Allow the install</h4>
+        <p>Open the file and Android asks to allow <b>Install unknown apps</b> for your browser or Files app. Allow it — once per app you install from.</p>
+      </div>
+      <div class="step">
+        <div class="step-n">3</div>
+        <h4>Install &amp; open</h4>
+        <p>Tap <b>Install</b>, then <b>Open</b>. You'll see the CoreX splash — the CoreX icon lands in your app drawer like any other app.</p>
+      </div>
+      <div class="step">
+        <div class="step-n">4</div>
+        <h4>Pick your edition</h4>
+        <p>Choose <b>Light</b>, <b>Dark</b> — or <b>Screener</b> — and tick <b>Remember my choice</b> to skip the picker. Changed your mind later? Tap the splash screen to choose again.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= WHAT'S NEW · v1.3.7 ================= -->
+<section id="whatsnew">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <h2>Fixes and polish, everything carried forward.</h2>
+      <p class="lead">v1.3.7 is a maintenance release: bugs fixed, performance improved, and every capability intact — the <b>Firebase push delivery</b> introduced in v1.3.1 behaves exactly the same, the terminal inside still updates itself the moment the site does, and the auto update checker announces the next shell build when it lands. The signing cert is unchanged, so it installs right over any older build — no uninstall, settings stay.</p>
+    </div>
+    <div class="app-grid reveal">
+      <div class="pillar">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></svg></div>
+        <div>
+          <h4>Push that survives everything</h4>
+          <p>A dedicated native <b>PushService</b> registers the phone with Firebase once and listens quietly for the CoreX relay: when an alert fires, the notification arrives even if the app was killed or the screen has been off for hours. The relay still only carries what your own device evaluated.</p>
+        </div>
+      </div>
+      <div class="pillar">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z"/><path d="M9.5 12l2 2 3.5-4"/></svg></div>
+        <div>
+          <h4>One permission, honestly asked</h4>
+          <p>Android 13+ makes apps ask before showing notifications — v1.3.7 is built against Android 14 (targetSdk 34) and asks exactly once, at first launch. Decline and in-app alerts still work; accept and they reach the lock screen. Change your mind anytime in system settings.</p>
+        </div>
+      </div>
+      <div class="pillar">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15.5-6.2M21 12a9 9 0 0 1-15.5 6.2"/><path d="M18.5 2v4h-4"/><path d="M5.5 22v-4h4"/></svg></div>
+        <div>
+          <h4>Still small, still self-updating</h4>
+          <p>Still featherweight at <b>~2.5&nbsp;MB</b> — still zero accounts, zero ads, zero trackers. The terminal inside remains the <b>live site</b>; features keep arriving without reinstalling, and the app still checks GitHub itself to tell you when a new shell is out.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FEATURES · ON BOARD ================= -->
+<section id="features" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <h2>Everything the app ships with.</h2>
+      <p class="lead">The APK is small, but nothing about it is a toy — every line below is live in v1.3.7.</p>
+    </div>
+    <div class="feat-grid reveal">
+      <div class="feat">
+        <div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.4"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6L7 7M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/></svg></div>
+        <h3>Light &amp; Dark editions</h3>
+        <p>Pick an edition at startup — or jump into the Screener — and the picker remembers you. Switch anytime from the splash screen.</p>
+      </div>
+      <div class="feat">
+        <div class="ico"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></div>
+        <h3>Screener shortcut</h3>
+        <p>The startup screen lists <b>Screener</b> next to Light and Dark — the live 170-market scan is one tap from launch.</p>
+      </div>
+      <div class="feat">
+        <div class="ico"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M10.5 18.5h3"/></svg></div>
+        <h3>Live prices widget</h3>
+        <p>Markets you follow, live on your home screen — fed by the same multi-source engine as the app, crash-proof by design.</p>
+      </div>
+      <div class="feat">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.3 5.9.9-4.2 4.1 1 5.8-5.3-2.8-5.3 2.8 1-5.8L3.5 9.2l5.9-.9L12 3z"/></svg></div>
+        <h3>Customizable core-assets widget</h3>
+        <p>Ships with <b>XAUUSD, BTCUSD, ETHUSD, EURUSD, GBPUSD and USDJPY</b> — tap the on-widget edit pill to track any symbols.</p>
+      </div>
+      <div class="feat">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 1 0-12 0c0 5-2 6-2 6h16s-2-1-2-6"/><path d="M10.3 19a2 2 0 0 0 3.4 0"/></svg></div>
+        <h3>Always-on background alerts</h3>
+        <p>Price alerts fire with the app closed — now delivered through <b>Firebase push</b> even when the app was swiped away, alongside the 30-second foreground tick, and they <b>survive reboot</b>.</p>
+      </div>
+      <div class="feat">
+        <div class="ico"><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg></div>
+        <h3>App Lock (fingerprint/face)</h3>
+        <p>Android's native BiometricPrompt gates the terminal on launch and resume, with an automatic fallback to your device PIN.</p>
+      </div>
+      <div class="feat">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15.5-6.2M21 12a9 9 0 0 1-15.5 6.2"/><path d="M18.5 2v4h-4"/><path d="M5.5 22v-4h4"/></svg></div>
+        <h3>Auto GitHub update checker</h3>
+        <p>A <b>read-only</b> check of the official CoreX GitHub releases feed — it reads version info only and tells you when a new build is out. Nothing is downloaded or installed unless you tap it yourself. No store, no manual hunting.</p>
+      </div>
+      <div class="feat">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg></div>
+        <h3>Multi-source price engine</h3>
+        <p><b>Worker → OANDA → site PHP → Yahoo</b>: four fallback layers keep widgets and alerts fed even when one source is down.</p>
+      </div>
+    </div>
+    <div class="feat-strip reveal">
+      <span><b>~2.5 MB</b> APK</span><span>no ads</span><span>no account</span><span>no tracking</span><span>HTTPS-only</span><span>Android <b>7.0+</b></span>
+    </div>
+  </div>
+</section>
+
+<!-- ================= WHAT THE APP ADDS ================= -->
+<section id="appadds">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <h2>A browser tab — until you feel the difference.</h2>
+      <p class="lead">The shell adds the native glue a browser can't, while the terminal itself stays the live site you already know.</p>
+    </div>
+    <div class="app-grid reveal">
+      <div class="pillar">
+        <div class="ico"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M10.5 18.5h3"/></svg></div>
+        <div>
+          <h4>Truly full-screen</h4>
+          <p>No address bar, no browser UI, status bar tinted to your edition, a real app icon and splash screen. It launches like an app, because it is one.</p>
+        </div>
+      </div>
+      <div class="pillar">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h10"/></svg></div>
+        <div>
+          <h4>Native dialogs</h4>
+          <p>The terminal's <code>alert</code> and <code>confirm</code> popups become real Android dialogs — so close-position confirmations and backup prompts always work, never silently swallowed.</p>
+        </div>
+      </div>
+      <div class="pillar">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 19h16"/></svg></div>
+        <div>
+          <h4>Backups that land on disk</h4>
+          <p><b>Backup</b> exports (<code>corex-accounts-*.json</code>) and chart PNG snapshots save into <b>Downloads/CoreX/</b> with the exact filename the terminal suggests — not lost in a browser cache.</p>
+        </div>
+      </div>
+      <div class="pillar">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15.5-6.2M21 12a9 9 0 0 1-15.5 6.2"/><path d="M18.5 2v4h-4"/><path d="M5.5 22v-4h4"/></svg></div>
+        <div>
+          <h4>Import restored properly</h4>
+          <p>Restoring a workspace backup opens a proper Android file picker — pick the JSON from Downloads and everything comes back: layouts, drawings, alerts, accounts.</p>
+        </div>
+      </div>
+      <div class="pillar">
+        <div class="ico"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 12l2 2 4-4.5"/></svg></div>
+        <div>
+          <h4>Same session, same freedom</h4>
+          <p>The app is the same terminal as the browser editions — and like the site, there are <b>no seat limits</b>: the terminal is open in the app whenever it's open anywhere.</p>
+        </div>
+      </div>
+      <div class="pillar">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z"/><path d="M9.5 12l2 2 3.5-4"/></svg></div>
+        <div>
+          <h4>Hardened shell</h4>
+          <p>HTTPS-only (cleartext disabled, TLS errors never bypassed), external links open in your browser, branded offline screen with retry, and sessions flushed on pause so your seat survives.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PERMISSIONS ================= -->
+<section id="perms" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <h2>Permissions — each with its “why”.</h2>
+      <p class="lead">Every Android permission the app holds, what it powers — and nothing else. No hidden ones, no bundling.</p>
+    </div>
+    <div class="perm-grid reveal">
+      <div class="perm"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg><div><div class="t">Internet</div><div class="w">Live quotes from your configured sources.</div></div></div>
+      <div class="perm"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg><div><div class="t">Network state</div><div class="w">Auto-reconnect when connectivity changes.</div></div></div>
+      <div class="perm"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg><div><div class="t">Notifications</div><div class="w">Alerts via Firebase push + download progress (Android 13+ permission).</div></div></div>
+      <div class="perm"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg><div><div class="t">Vibrate</div><div class="w">Alert buzz.</div></div></div>
+      <div class="perm"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg><div><div class="t">Biometric</div><div class="w">App Lock (fingerprint / face).</div></div></div>
+      <div class="perm"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg><div><div class="t">Foreground service</div><div class="w">Alert engine while the app is closed.</div></div></div>
+      <div class="perm"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg><div><div class="t">Run at startup</div><div class="w">Resume alerts after reboot.</div></div></div>
+      <div class="perm"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg><div><div class="t">Keep awake</div><div class="w">Doze-friendly 30s tick.</div></div></div>
+      <div class="perm"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg><div><div class="t">Ignore battery optimizations</div><div class="w">Optional, one-time prompt.</div></div></div>
+      <div class="perm"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg><div><div class="t">Storage</div><div class="w">Android 9 and older only — backups into Downloads.</div></div></div>
+    </div>
+    <div class="trust-note reveal">
+      <svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z"/><path d="M9.5 12l2 2 3.5-4"/></svg>
+      <p><b>CoreX never asks for location, contacts, camera, microphone, phone state or accessibility services.</b> If a "CoreX" build requests any of those, it is not CoreX.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= APP FAQ ================= -->
+<section id="app-faq">
+  <div class="wrap">
+    <div class="sec-head center reveal">
+      <h2>Straight answers about the APK.</h2>
+    </div>
+    <div class="faq reveal">
+      <details>
+        <summary>Why isn't CoreX on Google Play?</summary>
+        <div class="faq-a">Three reasons, all practical. Play charges a developer fee and runs a review cycle that regularly stalls <b>trading apps</b> for weeks — CoreX ships fast and iterates weekly. Play also demands a privacy/data declaration that doesn't fit an app which collects nothing and holds no accounts. And since the terminal is a hosted service updated on the site, a store build would add a second, slower release path for zero benefit. A direct APK keeps CoreX <b>free, instant and independent</b>.</div>
+      </details>
+      <details>
+        <summary>Is the APK safe to install?</summary>
+        <div class="faq-a">Judge it on facts: it is a <b>signed release build</b> whose SHA-256 and signing cert are published on this page — verify it before installing. The permissions it holds are the short, explained list above — each one powers a feature you can see (quotes, alerts, widgets, App Lock) — and CoreX <b>never asks for location, contacts, camera, microphone, phone state or accessibility services</b>. Cleartext HTTP is disabled entirely, TLS errors are never bypassed, and external links stay out of the app. Your API keys are still signed <b>in your browser storage on your device</b> — the shell adds no server, no analytics, no tracking. If the checksum matches and the download came from corex.site.je, the APK is exactly the file its author built.</div>
+      </details>
+      <details>
+        <summary>How do updates work?</summary>
+        <div class="faq-a">The app <i>is</i> the live site: indicators, tools, fixes and new markets arrive <b>the moment they deploy</b> — no app update, no store delay. The shell also runs an <b>auto update checker against CoreX's GitHub releases</b>, so it tells you itself when a new APK is out. You only reinstall when the shell gains a new native capability, and that is announced right here on this page with a fresh version and checksum.</div>
+      </details>
+      <details>
+        <summary>Will I lose my workspace if I switch between app and browser?</summary>
+        <div class="faq-a">The app keeps its own browser storage, separate from Chrome's — so a fresh app install starts with a clean workspace even if you've used CoreX in Chrome before. Everything you build inside the app persists there, and the Trade panel's <b>Backup</b> button exports it all as JSON into <b>Downloads/CoreX/</b>. Moving between devices (or into the browser) is one export and one import — and the optional <b>Cloud sync</b> drops the file dance for your workspace entirely: sign in on both and your drawings, alerts and indicator layouts follow on their own. <b>Uninstalling the app or clearing its data wipes its storage</b> — back up first if your workspace matters.</div>
+      </details>
+      <details>
+        <summary>What does the app need on my phone?</summary>
+        <div class="faq-a">Android 7.0 or newer, about <b>2.5&nbsp;MB</b> of storage, and an internet connection. The terminal runs on the system WebView that Android keeps updated through Play — there's no bundled browser engine. The app does keep a lightweight <b>foreground service</b> for the 30-second alert tick, a <b>Firebase push listener</b> so alerts arrive even when the app is closed, and the home-screen widgets (you'll see its notification), and it holds exactly the permissions listed above — each one tied to a feature you can see and control inside the app.</div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DESKTOP PWA INSTALL ================= -->
+<section id="ios-pwa">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <h2>On iPhone or iPad? Add CoreX to your Home Screen.</h2>
+      <p class="lead">The terminal is a real <b>Progressive Web App</b> — no App Store, no developer certificate, no profile to trust. Four taps in Safari and CoreX lives on your Home Screen with its own icon, opens full-screen like a native app, and on <b>iOS 16.4+</b> it can even receive <b>lock-screen push alerts</b>.</p>
+    </div>
+
+    <div class="pwa-grid pwa-grid-2 reveal">
+      <div class="pwa-os">
+        <div class="os-head">
+          <svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.6"/><path d="M10.8 4.6h2.4"/><path d="M11 19.2h2"/></svg>
+          <h4>iPhone &amp; iPad</h4>
+          <span class="os-b">Safari · iOS 16.4+ for push</span>
+        </div>
+        <ol>
+          <li>Open your edition in <b>Safari</b> — <b>Light</b> or <b>Dark</b> — and sign in once if you use the Trade panel.</li>
+          <li>Tap the <b>Share</b> button in the Safari toolbar (the square with an arrow pointing up), then scroll and choose <b>Add to Home Screen</b>.</li>
+          <li>Name it (default: <b>CoreX</b>) and tap <b>Add</b>. The CoreX icon appears next to your apps.</li>
+          <li><b>Launch it from the Home Screen</b> — full-screen, no Safari bars, your workspace exactly as you left it. Want lock-screen alerts? Open the chart's <b>Alerts panel → “Push on this device”</b> once.</li>
+        </ol>
+      </div>
+      <div class="pwa-os">
+        <div class="os-head">
+          <svg viewBox="0 0 24 24"><path d="M12 3v10"/><path d="M8.5 9.5 12 13l3.5-3.5"/><path d="M5 17.5V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-1.5"/></svg>
+          <h4>What you get</h4>
+          <span class="os-b">PWA</span>
+        </div>
+        <ol>
+          <li><b>Your own icon</b> on the Home Screen and in the App Library — not a bookmark.</li>
+          <li><b>Standalone window</b> — no URL bar, no tab switching mid-trade.</li>
+          <li><b>Lock-screen push</b> (iOS 16.4+) — price alerts reach you like native notifications, encrypted end-to-end.</li>
+          <li><b>Always current</b> — it is the live site; every deploy lands the moment you open it.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="feat-strip reveal">
+      <span><b>No App Store</b> — nothing to download</span>
+      <span>Icon on your <b>Home Screen</b></span>
+      <span>Opens <b>full-screen</b>, like a native app</span>
+      <span><b>Push alerts</b> on iOS 16.4+</span>
+      <span>Removed like any icon — <b>long-press → delete</b></span>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PUSH RELAY — SMALL CLOUD ================= -->
+<section id="pwa">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <h2>On a Windows, Linux or macOS machine instead? Install your edition as a desktop app.</h2>
+      <p class="lead">The terminal is a <b>Progressive Web App</b>. On any desktop, Chrome, Edge or Safari can install the site itself: CoreX gets its own window, its own icon and a launcher entry — with no download, no installer and no admin rights.</p>
+    </div>
+
+    <div class="pwa-ed-grid reveal" style="grid-template-columns:1fr">
+      <div class="pwa-ed">
+        <div class="pe-ico pe-light"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M19.1 4.9l-1.7 1.7M6.6 17.4l-1.7 1.7"/></svg></div>
+        <div class="pe-txt">
+          <h4>Install the terminal</h4>
+          <p>One terminal, your theme — open it here, then follow your OS's steps below.</p>
+        </div>
+        <a class="btn btn-ghost btn-sm" href="/chart/">Open the terminal</a>
+      </div>
+    </div>
+
+    <div class="pwa-grid reveal">
+      <div class="pwa-os">
+        <div class="os-head">
+          <svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>
+          <h4>Windows</h4>
+          <span class="os-b">Chrome · Edge</span>
+        </div>
+        <ol>
+          <li>Open your preferred edition in <b>Chrome</b> or <b>Edge</b> with a button above.</li>
+          <li>Click the <b>install icon</b> at the right end of the address bar — or use the browser menu: <b>Cast, save and share → Install page as app…</b> (Edge: <b>Apps → Install this site as an app</b>).</li>
+          <li>Confirm <b>Install</b> — CoreX opens in its own window and the icon lands in your <b>Start menu, taskbar and desktop</b>.</li>
+        </ol>
+      </div>
+      <div class="pwa-os">
+        <div class="os-head">
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M7 9l3 3-3 3"/><path d="M12.5 15H17"/></svg>
+          <h4>Linux</h4>
+          <span class="os-b">Chrome · Chromium · Edge</span>
+        </div>
+        <ol>
+          <li>Open your preferred edition in any Chromium-based browser — <b>Chrome, Chromium, Brave or Edge</b>.</li>
+          <li>Click the <b>install icon</b> in the address bar, or the menu → <b>Cast, save and share → Install page as app…</b> (Edge: <b>Apps → Install this site as an app</b>).</li>
+          <li>Confirm — CoreX is added to your <b>app grid / desktop launcher</b> and opens in a standalone window like any native app.</li>
+        </ol>
+      </div>
+      <div class="pwa-os">
+        <div class="os-head">
+          <svg viewBox="0 0 24 24"><rect x="4" y="4.5" width="16" height="11" rx="2"/><path d="M2 19.5h20"/></svg>
+          <h4>macOS</h4>
+          <span class="os-b">Safari 17+ · Chrome</span>
+        </div>
+        <ol>
+          <li><b>Safari</b> (macOS Sonoma or newer): open the edition, then <b>File → Add to Dock…</b> — name it and confirm. CoreX gets a real Dock icon and its own window.</li>
+          <li><b>Chrome</b>: click the address-bar install icon, or <b>Cast, save and share → Install page as app…</b></li>
+          <li>CoreX appears in the <b>Dock and Launchpad</b> — quit, relaunch and switch to it like any Mac app.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="feat-strip reveal">
+      <span>Own <b>window</b> — no tabs, no URL bar</span>
+      <span>Icon in <b>Start menu / app grid / Dock</b></span>
+      <span>Still the <b>live site</b> — updates deploy instantly</span>
+      <span>Price alerts as <b>desktop notifications</b></span>
+      <span><b>No download</b> · no admin rights</span>
+    </div>
+
+    <div class="trust-note reveal">
+      <svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z"/><path d="M9.5 12l2 2 3.5-4"/></svg>
+      <p><b>The installed window is the site — not a second copy.</b> It keeps your workspace exactly like a browser tab and is never turned away. And it removes cleanly: <b>chrome://apps</b> or <b>edge://apps</b> → right-click CoreX → <b>Remove</b> (Safari: right-click the Dock icon → Remove).</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= IOS PWA INSTALL ================= -->
+<section id="push-cloud">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <h2>Push notifications — encrypted end-to-end, relayed by a tiny cloud.</h2>
+      <p class="lead">Every device speaks push through the same small relay: the <b>Android app</b> registers its Firebase token, the <b>iPhone Home-Screen PWA</b> and desktop installs use the web-push standard (RFC 8291). The relay stores only <b>public keys and opaque tokens</b> and forwards <b>encrypted payloads</b> — every message is sealed with your device's own keys, so neither the relay nor Google can read your alert titles, prices or bodies.</p>
+    </div>
+
+    <div class="pwa-grid reveal">
+      <div class="pwa-os">
+        <div class="os-head">
+          <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></svg>
+          <h4>Opt in per device</h4>
+          <span class="os-b">1 tap</span>
+        </div>
+        <ol>
+          <li>Open any chart's <b>Alerts panel</b>.</li>
+          <li>Tap <b>“Push on this device”</b> and grant notification permission once.</li>
+          <li>Same button unsubscribes — <b>off is really off</b>.</li>
+        </ol>
+      </div>
+      <div class="pwa-os">
+        <div class="os-head">
+          <svg viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="9.5" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><path d="M12 14v2.5"/></svg>
+          <h4>Encrypted by design</h4>
+          <span class="os-b">RFC 8291</span>
+        </div>
+        <ol>
+          <li>Your device generates the message-encryption keys; only the <b>public half</b> is stored anywhere.</li>
+          <li>Senders encrypt before the relay ever sees a byte — the relay forwards <b>opaque ciphertext</b>.</li>
+          <li>No accounts, no tokens, no tracking fields in the registry.</li>
+        </ol>
+      </div>
+      <div class="pwa-os">
+        <div class="os-head">
+          <svg viewBox="0 0 24 24"><path d="M6.5 18a4.5 4.5 0 0 1-.4-8.98 6 6 0 0 1 11.7 1.62A3.7 3.7 0 0 1 17.8 18H6.5z"/><path d="M12 11.5v4"/><path d="M10.4 13.1 12 11.5l1.6 1.6"/></svg>
+          <h4>One endpoint, every shell</h4>
+          <span class="os-b">/api/push/</span>
+        </div>
+        <ol>
+          <li><b>PWA devices</b> subscribe straight from the browser.</li>
+          <li>The <b>Android app</b> registers its Firebase token against the same relay for native background delivery — one cloud behind every device.</li>
+          <li>Server-side events (bridge fills, price alerts) fan out to every registered device of a user — <b>self-hostable</b>, the relay is a single small service.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="trust-note reveal">
+      <svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z"/><path d="M9.5 12l2 2 3.5-4"/></svg>
+      <p><b>The registry holds an endpoint URL, public keys — or, for the Android app, an opaque Firebase token — nothing else.</b> No email, no account id, no analytics. Deleting the entry is one tap on the same button, and the stored blob alone is useless for reading anything: it can only receive what the sender chose to encrypt for your device.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CTA ================= -->
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="cta-band reveal">
+      <h2>No install? Trade right now.</h2>
+      <p class="lead">The app is a convenience, not a requirement — the terminal runs in any browser, this second.</p>
+      <div class="hero-ctas">
+        <a class="btn btn-primary" href="/chart/">Open the live terminal</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <img src="/assets/img/logo.png" alt="CoreX logo" width="38" height="38" decoding="async" loading="lazy">
+        <p><b>CoreX</b> — an open-source, privacy-first trading terminal by Abdul Mateen, part of the Aegis Ecosystem. Your keys, your data, your rules.</p>
+      </div>
+            <div class="foot-col">
+        <h5>Terminal</h5>
+        <a href="/chart/">Trading Terminal</a>
+        <a href="/screener/">Market Screener</a>
+        <a href="/app/">Android app</a>
+        <a href="/app/beta/">CoreX Beta</a>
+        <a href="/index.html#features">Features</a>
+      </div>
+      <div class="foot-col">
+        <h5>Resources</h5>
+        <a href="/docs/trading-guide.html">Trading guide</a>
+        <a href="/blog/">Blog</a>
+        <a href="/docs/security.html">Security explained</a>
+        <a href="/index.html#faq">FAQ</a>
+        <a href="/widgets/">Widgets</a>
+        <a href="/donate.html">Donate</a>
+      </div>
+      <div class="foot-col">
+        <h5>Legal</h5>
+        <a href="/transparency.html">Transparency &amp; open source</a>
+        <a href="/privacy.html">Privacy policy</a>
+        <a href="/terms.html">Terms of service</a>
+        <a href="/index.html#official">Official channels</a>
+        <a href="https://aegis-eco.pages.dev" target="_blank" rel="noopener">Aegis Ecosystem</a>
+        <a href="https://github.com/abdul-mateen-14" target="_blank" rel="noopener">Official GitHub</a>
+      </div>
+    </div>
+    <div class="foot-base">
+      <span>© <span id="yearNow">2026</span> CoreX by Abdul Mateen. All rights reserved.</span>
+      <span class="lock"><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>No trackers on this site — zero third-party requests by default.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="/assets/js/site.js?v=20261205a" defer></script>
+<script>
+/* copy checksums — APK + Linux .deb */
+(function () {
+  [['copySha', 'sha256'], ['copyDebSha', 'debSha256']].forEach(function (pair) {
+    var b = document.getElementById(pair[0]);
+    if (!b) return;
+    b.addEventListener('click', function () {
+      var t = (document.getElementById(pair[1]) || {}).textContent || '';
+      function done() { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1600); }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(t).then(done, done);
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = t; document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta); done();
+      }
+    });
+  });
+})();
+</script>
+<script src="/assets/js/ai.js?v=20261109a" defer></script>
+<script src="/assets/js/fork-banner.js" defer></script>
+</body>
+</html>

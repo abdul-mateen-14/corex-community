@@ -1,0 +1,56 @@
+CoreX Terminal
+Copyright (C) 2026 Abdul Mateen — github.com/abdul-mateen-14
+
+This program is free software: you can redistribute it and/or modify it
+under the terms of the GNU Affero General Public License as published by
+the Free Software Foundation, version 3 of the License only
+(LICENSE, "AGPL-3.0-only").
+
+This program is distributed in the hope that it will be useful, but
+WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU Affero
+General Public License for more details.
+
+--------------------------------------------------------------------------------
+1. Brand and origin — NOT licensed under the AGPL
+--------------------------------------------------------------------------------
+The CoreX name, the CoreX logo and all other brand assets are NOT covered
+by the license above and are not granted for rebranding. Under the
+attribution-preservation and anti-misrepresentation provisions of AGPL-3.0
+(section 7), any deployment of this software must:
+
+  a) KEEP the CoreX logo and interface branding intact — a fork may not
+     strip the CoreX logo or present the software under another name;
+  b) present itself as a COMMUNITY FORK — not as the original CoreX, not
+     as corex.site.je, and not as an official or partnered deployment.
+
+The shipped fork banner (assets/js/fork-banner.js) does this automatically:
+it stays silent on the official deployment and marks every other host as a
+community fork. Removing the banner or the logo, or claiming official
+status, is a violation of the license.
+
+The original CoreX terminal and its hosted services live at:
+    https://corex.site.je
+Official repositories: https://github.com/abdul-mateen-14
+
+--------------------------------------------------------------------------------
+2. Bundled third-party component (Apache License 2.0)
+--------------------------------------------------------------------------------
+This distribution includes a modified version of:
+
+    TradingView Lightweight Charts(TM) v5.2.1
+    Copyright (c) 2026 TradingView, Inc.
+    Licensed under the Apache License 2.0
+    https://www.apache.org/licenses/LICENSE-2.0
+
+Location: chart/vendor/lightweight-charts.standalone.production.js
+(upstream license header kept intact). TradingView, Inc. does not sponsor,
+endorse or affiliate with CoreX or any fork of it.
+
+--------------------------------------------------------------------------------
+3. Hosted-only services (not part of this repository)
+--------------------------------------------------------------------------------
+Cloud sync, live shared charts and the order-request forwarder run as
+separate first-party services on the author's infrastructure. Their server
+code is intentionally unpublished; this repository contains the complete
+browser front end and the same-origin PHP data/screener proxies it needs.

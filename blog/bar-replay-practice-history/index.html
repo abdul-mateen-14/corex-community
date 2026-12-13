@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bar Replay: How to Practice Trading on Market History | CoreX Blog</title>
+<meta name="description" content="Pick a bar in the past, step forward candle by candle, and decide without knowing what comes next — the closest thing to seat time a chart can give you.">
+<link rel="canonical" href="https://corex.site.je/blog/bar-replay-practice-history/">
+<meta property="og:title" content="Bar Replay: How to Practice Trading on Market History">
+<meta property="og:description" content="Pick a bar in the past, step forward candle by candle, and decide without knowing what comes next — the closest thing to seat time a chart can give you.">
+<meta property="og:type" content="article">
+<meta property="article:published_time" content="2026-10-15">
+<meta property="og:url" content="https://corex.site.je/blog/bar-replay-practice-history/">
+<meta name="author" content="Abdul Mateen">
+<meta property="og:image" content="https://corex.site.je/assets/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://corex.site.je/assets/img/og.jpg">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/img/favicon-48.png">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/css/site.css?v=20261021c">
+<link rel="stylesheet" href="/blog/blog.css?v=20261205a">
+<script>
+(function(){try{var t=localStorage.getItem('cx-site-theme');if(!t)t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"Bar Replay: How to Practice Trading on Market History","description":"Pick a bar in the past, step forward candle by candle, and decide without knowing what comes next — the closest thing to seat time a chart can give you.","datePublished":"2026-10-15","author":{"@type":"Person","name":"Abdul Mateen","url":"https://am.infy.uk"},"publisher":{"@type":"Organization","name":"CoreX","logo":{"@type":"ImageObject","url":"https://corex.site.je/assets/img/logo-96.png"}},"mainEntityOfPage":"https://corex.site.je/blog/bar-replay-practice-history/"}
+</script>
+  <script>if('serviceWorker' in navigator){try{addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}catch(e){}}</script>
+</head>
+<body>
+
+
+<header class="nav" id="siteNav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="/">
+      <img src="/assets/img/logo-96.png" alt="CoreX logo" width="30" height="30" decoding="async">
+      <span>CoreX&nbsp;<small>Terminal</small></span>
+    </a>
+    <nav class="nav-links" id="navLinks">
+      <a href="/#markets">Markets</a>
+      <a href="/screener/">Screener</a>
+      <a href="/heatmap/">Heatmap</a>
+      <a href="/blog/" aria-current="page">Blog</a>
+      <a href="/app/">App</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="icon-btn" id="themeBtn" aria-label="Switch theme">
+        <svg class="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M19.1 4.9l-1.7 1.7M6.6 17.4l-1.7 1.7"/></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" style="display:none"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a7 7 0 1 0 10.7 10.7z"/></svg>
+      </button>
+      <a class="btn btn-primary btn-sm" href="/chart/">Launch</a>
+      <button class="icon-btn burger" id="navBurger" aria-label="Menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<article data-slug="bar-replay-practice-history">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/blog/">Blog</a><span>/</span><b>Bar Replay</b></nav>
+    <header class="post-head">
+      <div class="bc-meta"><span class="bc-tag">Guides</span><span class="dot-sep"></span><time datetime="2026-10-15">Oct 15, 2026</time><span class="dot-sep"></span><span>7 min read</span></div>
+      <h1>Bar Replay: How to Practice Trading on Market History</h1>
+      <p class="lead">Live markets are slow teachers: good setups are rare, and every lesson costs real money. Bar Replay fixes the math — it lets you sit through hundreds of decisions on history, with the future hidden, for free.</p>
+      <div class="post-byline"><span class="avatar" aria-hidden="true">AM</span><span>By <b>Abdul Mateen</b></span><span class="dot-sep"></span><span>Founder, CoreX</span></div>
+    </header>
+  </div>
+
+  <div class="wrap">
+    <div class="post-hero cov-up" aria-hidden="true"><svg viewBox="0 0 200 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M138 24 A44 44 0 1 0 148 32"/></g><path d="M132 10 l20 10 -12 16 z" fill="currentColor" stroke="none"/><g stroke="currentColor" stroke-width="3" stroke-linecap="round"><line x1="100" y1="36" x2="100" y2="48"/><rect x="86" y="48" width="28" height="26" rx="3" fill="currentColor" fill-opacity="0.25"/><line x1="100" y1="74" x2="100" y2="88"/></g></svg></div>
+  </div>
+
+  <main class="wrap prose post-body">
+
+    <p>Ask a pilot how they train and the answer involves a simulator, not passengers. Ask most traders and the answer is "live market, real money, lessons included." Bar Replay is the simulator version of a chart: you pick a moment in the past, the terminal hides everything after it, and you move forward only as fast as you decide to.</p>
+
+    <h2>What bar replay actually does</h2>
+    <p>The mechanics are simple. You choose a start bar anywhere in the chart's history. From that moment the chart shows only what was known <em>then</em> — the future bars do not exist yet. You step forward one bar at a time, or let it auto-play at a speed you pick, and at any point you can exit and the live feed takes over again.</p>
+    <p>In CoreX, the <b>Bar Replay</b> button in the chart toolbar starts the mode: pick a start bar, then step with the on-screen controls or the keyboard — arrow keys step bar by bar, <b>Esc</b> cancels or exits. Everything attached to the chart comes with you: your indicators, drawings and panels keep computing on the replayed bars exactly as they would live.</p>
+
+    <h2>Why practicing this way works</h2>
+    <p>Reading about setups is not the problem — recognizing them in real time is. The difference between a textbook chart and a live one is that the live chart does not label itself, and you must commit while the candle is still moving. Replay recreates exactly that pressure, minus the money:</p>
+    <ul>
+      <li><b>The future is genuinely hidden.</b> No squinting ahead, no "well obviously the bounce came here." You see what a trader at that timestamp saw.</li>
+      <li><b>Repetition is cheap.</b> Twenty minutes of replay can cover a month of market conditions. Pattern recognition is a volume game; replay lets you play it.</li>
+      <li><b>Mistakes are free.</b> The cost of a bad read is a note in your journal, not a drawdown.</li>
+    </ul>
+
+    <h2>A twenty-minute drill you can run today</h2>
+    <ol>
+      <li><b>Pick a liquid symbol and your working timeframe.</b> Start the replay at a random point at least a few weeks back.</li>
+      <li><b>Before stepping forward, write the bias and the invalidation.</b> "Trending up on this clock; wrong below the last swing low." If you cannot write it, you are not ready to trade it.</li>
+      <li><b>Step ten bars.</b> At each bar, say what you would do — enter, hold, exit, or wait. No do-overs.</li>
+      <li><b>Execute the interesting ones in paper mode.</b> CoreX's paper trading runs on live prices, and you can trade the replay itself to backtest a session — the fills are simulated either way, so the lesson costs nothing. (Paper mode is part of the <a href="/blog/first-day-with-corex/">first-day setup</a>.)</li>
+      <li><b>Journal one line.</b> What you expected, what happened, what you would change. One line is enough; the habit is the point.</li>
+    </ol>
+
+    <h2>What replay is good for — and what it is not</h2>
+    <p>Replay trains <b>recognition and routine</b>: seeing setups at bar-zero speed, keeping your sequence consistent, feeling how slowly a real pullback unfolds on your timeframe. It does <b>not</b> prove a strategy works. History is one sample, fills in replay are optimistic compared to live execution, and a system that worked across the replayed stretch can still fail tomorrow. Treat replay results as practice data, never as evidence of future profit.</p>
+    <div class="card-note"><b>Worked example:</b> pick a week you remember as "chaotic" on BTC's 15-minute chart — but start the replay before the news you remember. With the narrative hidden, the chart is just wide ranges and fast wicks. Watch how much harder it is to stay logical without the story. That gap — between chart and narrative — is what replay is designed to close.</div>
+    <p>Simulation, then paper, then small size — that is the honest order of operations. Replay is the first rung, and it is free in both CoreX editions — fold a weekly session into the review step of your <a href="/blog/repeatable-analysis-routine/">analysis routine</a> and the practice stops being optional.</p>
+
+    <div class="card-note"><b>Not financial advice.</b> Everything here is education, not a recommendation to buy or sell. Markets can move against any setup; size every position so that being wrong is boring. See the <a href="/terms.html">risk disclosure</a> before trading real funds.</div>
+  </main>
+
+  <div class="wrap">
+    <div class="pager" id="cxPager" aria-label="Post navigation"></div>
+    <section class="related"><h2>Keep reading</h2><div class="bc-grid" id="cxRelated"></div></section>
+    <div class="post-cta">
+      <p><b>Every tool mentioned here ships free in CoreX.</b> One terminal, no subscription, no trackers &mdash; your keys never leave your device.</p>
+      <div class="cta-btns"><a class="btn btn-primary" href="/chart/">Open the live terminal</a></div>
+    </div>
+  </div>
+</article>
+
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <img src="/assets/img/logo.png" alt="CoreX logo" width="38" height="38" decoding="async" loading="lazy">
+        <p><b>CoreX</b> — an open-source, privacy-first trading terminal by Abdul Mateen, part of the Aegis Ecosystem. Your keys, your data, your rules.</p>
+      </div>
+      <div class="foot-col">
+        <h5>Terminal</h5>
+        <a href="/chart/">Trading Terminal</a>
+        <a href="/screener/">Market Screener</a>
+        <a href="/app">Android app</a>
+        <a href="/index.html#features">Features</a>
+        <a href="/index.html#why">Why CoreX</a>
+      </div>
+      <div class="foot-col">
+        <h5>Resources</h5>
+        <a href="/docs/trading-guide.html">Trading guide</a>
+        <a href="/blog/">Blog</a>
+        <a href="/docs/security.html">Security explained</a>
+        <a href="/index.html#faq">FAQ</a>
+        <a href="/widgets/">Widgets</a>
+        <a href="/donate.html">Donate</a>
+      </div>
+      <div class="foot-col">
+        <h5>Legal</h5>
+        <a href="/transparency.html">Transparency &amp; open source</a>
+        <a href="/privacy.html">Privacy policy</a>
+        <a href="/terms.html">Terms of service</a>
+        <a href="/index.html#official">Official channels</a>
+        <a href="https://aegis-eco.pages.dev" target="_blank" rel="noopener">Aegis Ecosystem</a>
+        <a href="https://github.com/abdul-mateen-14" target="_blank" rel="noopener">Official GitHub</a>
+      </div>
+    </div>
+    <div class="foot-base">
+      <span>© <span id="yearNow">2026</span> CoreX by Abdul Mateen. All rights reserved.</span>
+      <span class="lock"><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>No trackers on this site — zero third-party requests by default.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="/blog/posts.js?v=20261205a" defer></script>
+<script src="/assets/js/site.js?v=20261205a" defer></script>
+<script src="/assets/js/ai.js?v=20261109a" defer></script>
+<script src="/assets/js/fork-banner.js" defer></script>
+</body>
+</html>

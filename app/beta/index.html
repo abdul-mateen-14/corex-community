@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CoreX Beta — Mobile Charting, Backtesting &amp; Analysis · CoreX for Android</title>
+<meta name="description" content="CoreX Beta for Android: a TradingView-style trading terminal built for your phone — candlestick charts, indicators, bar replay backtesting and a full paper-trading engine. 100% client-side, works offline, no account needed. Under 0.25 MB.">
+<meta property="og:title" content="CoreX Beta — Mobile Charting, Backtesting &amp; Analysis">
+<meta property="og:description" content="A TradingView-style trading terminal built for your phone. Analyze markets, test strategies, and practice risk-free — 100% client-side, no account needed.">
+<meta property="og:image" content="https://corex.site.je/assets/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://corex.site.je/assets/img/og.jpg">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/img/favicon-48.png">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/css/site.css?v=20261021c">
+<script>
+(function(){try{var t=localStorage.getItem('cx-site-theme');if(!t)t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();
+</script>
+<style>
+/* ---------- page-scoped styles (CoreX Beta) ---------- */
+.beta-ico { flex: 0 0 auto; width: 64px; height: 64px; border-radius: 17px; background: linear-gradient(135deg, var(--up) 0%, #089981 100%); display: flex; align-items: center; justify-content: center; box-shadow: 0 14px 30px -10px rgba(13, 179, 135, 0.55); }
+.beta-ico svg { width: 32px; height: 32px; fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.dl-card { display: flex; flex-wrap: wrap; align-items: center; gap: 26px; background: var(--panel); border: 1px solid var(--border-2); border-radius: 20px; padding: 30px 32px; box-shadow: var(--shadow); position: relative; overflow: hidden; }
+.dl-card::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; background: linear-gradient(90deg, var(--up), var(--accent)); }
+.hash-box { margin-top: 18px; background: var(--panel); border: 1px dashed var(--border-2); border-radius: 14px; padding: 18px 22px; }
+.hash-head { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 0 0 10px; }
+.hash-head svg { flex: 0 0 auto; width: 18px; height: 18px; stroke: var(--up); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.hash-head b { color: var(--text); font-size: 14.5px; }
+.hash-val { display: block; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; letter-spacing: .2px; word-break: break-all; background: var(--accent-soft); border: 1px solid var(--border-2); border-radius: 10px; padding: 10px 14px; color: var(--text); }
+.hash-how { margin: 10px 0 0; color: var(--muted); font-size: 13.5px; line-height: 1.7; }
+.hash-how code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; background: var(--accent-soft); border: 1px solid var(--border-2); border-radius: 6px; padding: 1px 6px; color: var(--text); white-space: nowrap; }
+.hash-cert { margin: 12px 0 0; color: var(--muted); font-size: 13.5px; line-height: 1.65; }
+.hash-cert code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; background: var(--accent-soft); border: 1px solid var(--border-2); border-radius: 6px; padding: 1px 6px; color: var(--text); white-space: nowrap; }
+.gh-row { display: flex; flex-wrap: wrap; gap: 4px 9px; align-items: center; justify-content: center; font-size: 12.5px; color: var(--muted); }
+.gh-row a { color: var(--accent-2); text-decoration: none; border-bottom: 1px dashed var(--accent-2); padding-bottom: 1px; }
+.gh-row a:hover { filter: brightness(1.18); }
+.gh-sep { opacity: 0.55; }
+@media (max-width: 560px) { .hash-box { padding: 15px 16px; } }
+.dl-meta { flex: 1 1 260px; min-width: 0; }
+.dl-meta h2 { margin: 0 0 6px; font-size: 21px; }
+.dl-meta p { margin: 0; color: var(--muted); font-size: 14px; }
+.dl-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.dl-chip { font-size: 12px; font-weight: 600; color: var(--muted); background: var(--chip); border: 1px solid var(--border); border-radius: 999px; padding: 4px 11px; }
+.dl-chip b { color: var(--text); }
+.dl-side { display: flex; flex-direction: column; gap: 10px; align-items: stretch; }
+.dl-side .btn { justify-content: center; }
+.feat-strip { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px 20px; margin-top: 18px; color: var(--muted); font-size: 13px; font-weight: 600; }
+.feat-strip b { color: var(--text); }
+.warn-note { display: flex; gap: 14px; background: rgba(224, 166, 63, 0.08); border: 1px solid rgba(224, 166, 63, 0.35); border-radius: 14px; padding: 17px 20px; margin-top: 24px; }
+.warn-note svg { flex: 0 0 auto; width: 20px; height: 20px; stroke: var(--gold); fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; margin-top: 2px; }
+.warn-note p { margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.65; }
+.warn-note b { color: var(--text); }
+/* backtest pillars + architecture checks */
+.bt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.arch-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.arch { display: flex; gap: 12px; align-items: flex-start; background: var(--panel); border: 1px solid var(--border); border-radius: 13px; padding: 15px 17px; }
+.arch svg { flex: 0 0 auto; width: 17px; height: 17px; stroke: var(--up); fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; margin-top: 2px; }
+.arch .t { font-size: 14px; font-weight: 700; }
+.arch .w { color: var(--muted); font-size: 12.5px; line-height: 1.55; margin-top: 2px; }
+.trust-note { display: flex; gap: 14px; align-items: flex-start; background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.35); border-radius: 14px; padding: 17px 20px; margin-top: 20px; }
+.perm-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.perm { display: flex; gap: 12px; align-items: flex-start; background: var(--panel); border: 1px solid var(--border); border-radius: 13px; padding: 15px 17px; }
+.perm svg { flex: 0 0 auto; width: 17px; height: 17px; stroke: var(--up); fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; margin-top: 2px; }
+.perm .t { font-size: 14px; font-weight: 700; }
+.perm .w { color: var(--muted); font-size: 12.5px; line-height: 1.55; margin-top: 2px; }
+@media (max-width: 900px) { .perm-grid { grid-template-columns: 1fr; } }
+.trust-note svg { flex: 0 0 auto; width: 20px; height: 20px; stroke: var(--up); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; margin-top: 1px; }
+.trust-note p { margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.65; }
+.trust-note b { color: var(--text); }
+/* "why" trio */
+.why-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.why { background: var(--panel); border: 1px solid var(--border); border-radius: 15px; padding: 22px; }
+.why .ico { width: 38px; height: 38px; border-radius: 11px; background: rgba(13, 179, 135, 0.13); display: flex; align-items: center; justify-content: center; margin-bottom: 13px; }
+.why .ico svg { width: 19px; height: 19px; stroke: var(--up); fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.why h4 { margin: 0 0 6px; font-size: 15px; }
+.why p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+.why p b { color: var(--text); }
+@media (max-width: 1020px) { .why-grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 900px) { .bt-grid, .arch-grid { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .why-grid { grid-template-columns: 1fr; } .dl-card { padding: 24px 20px; } }
+</style>
+  <script>if('serviceWorker' in navigator){try{addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}catch(e){}}</script>
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="CoreX">
+</head>
+<body>
+
+<!-- ================= NAV ================= -->
+<header class="nav" id="siteNav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="/">
+      <img src="/assets/img/logo-96.png" alt="CoreX logo" width="30" height="30" decoding="async">
+      <span>CoreX&nbsp;<small>Terminal</small></span>
+    </a>
+    <nav class="nav-links" id="navLinks">
+      <a href="/#features">Features</a>
+      <a href="/#editions">Editions</a>
+      <a href="/#vision">Vision</a>
+      <a href="/#faq">FAQ</a>
+      <a href="/blog/">Blog</a>
+      <a href="/app/">App</a>
+      <a href="/transparency.html">Transparency</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="icon-btn" id="themeBtn" aria-label="Switch theme">
+        <svg class="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M19.1 4.9l-1.7 1.7M6.6 17.4l-1.7 1.7"/></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" style="display:none"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a7 7 0 1 0 10.7 10.7z"/></svg>
+      </button>
+      <a class="btn btn-primary btn-sm" href="/chart/">Launch</a>
+      <button class="icon-btn burger" id="navBurger" aria-label="Menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ================= PAGE HERO ================= -->
+<section class="page-hero">
+  <div class="wrap">
+    <h1>CoreX Beta — chart, replay, practice.</h1>
+    <p class="lead">A <b>TradingView-style trading terminal built for your phone</b>. Analyze markets, test strategies, and practice risk-free — <b>100% client-side, no account needed</b>. CoreX Beta is a separate product from the CoreX terminal app: a self-contained charting, backtesting and paper-trading engine that lives entirely on your device.</p>
+  </div>
+</section>
+
+<!-- ================= GET / DOWNLOAD ================= -->
+<section id="get" style="padding-top:26px">
+  <div class="wrap">
+    <div class="dl-card reveal">
+      <div class="beta-ico">
+        <svg viewBox="0 0 24 24"><path d="M9 3h6"/><path d="M10 3v5.2L4.9 17a2.4 2.4 0 0 0 2.1 3.6h10a2.4 2.4 0 0 0 2.1-3.6L14 8.2V3"/><path d="M7.5 14.5h9"/></svg>
+      </div>
+      <div class="dl-meta">
+        <h2>CoreX Beta <span class="dl-chip" style="margin-left:6px">Android</span> <span class="dl-chip" style="margin-left:6px">beta</span> <span class="dl-chip" style="margin-left:6px">v1.7</span></h2>
+        <p>Mobile charting, backtesting &amp; analysis — a professional-grade terminal in your pocket. <b>No sign-up, no tracking, no keys</b>: the practice account and every chart live on your phone.</p>
+        <div class="dl-chips">
+          <span class="dl-chip"><b>&lt;0.25&nbsp;MB</b>&nbsp;app</span>
+          <span class="dl-chip"><b>100%</b>&nbsp;client-side</span>
+          <span class="dl-chip">Works&nbsp;<b>offline</b></span>
+          <span class="dl-chip"><b>No account</b>&nbsp;needed</span>
+          <span class="dl-chip"><b>Paper</b>&nbsp;trading only</span>
+          <span class="dl-chip"><b>Free</b>, no ads</span>
+        </div>
+      </div>
+      <div class="dl-side">
+        <!-- BETA APK IS LIVE: github.com/abdul-mateen-14/corex-beta (main branch, corex-beta.apk).
+             SHA-256 7a98894d…98abad2 matches the published fingerprint below — verified 2026-10-06.
+             VirusTotal baseline: 0/67 engines (2026-10-06) — re-scan every new build to keep it.
+             NEW BETA BUILD CHECKLIST — in this order:
+             (1) scan the new APK on VirusTotal FIRST — build engine reputation before any link changes,
+             (2) commit it to the GitHub repo (main branch, same filename),
+             (3) update the fingerprint below and the signing-cert line (dedicated beta key bbf12146…9e67),
+             (4) keep package org.corex.beta and the dedicated beta signing key. -->
+        <a class="btn btn-primary" href="https://github.com/abdul-mateen-14/corex-beta/raw/main/corex-beta.apk" download>
+          <svg viewBox="0 0 24 24"><path d="M12 3v10.5"/><path d="M7.5 9.5L12 14l4.5-4.5"/><path d="M4 16.5v2A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5v-2"/></svg>
+          Download Beta APK
+        </a>
+        <span class="cap-pill"><span class="dot"></span>org.corex.beta · dedicated beta signing key</span>
+        <div class="gh-row">
+          <a href="https://github.com/abdul-mateen-14/corex-beta" target="_blank" rel="noopener">View source on GitHub</a>
+          <span class="gh-sep" aria-hidden="true">·</span>
+          <span>same bytes as this page's fingerprint</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hash-box reveal">
+      <div class="hash-head">
+        <svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.4-2.9 8.2-7 10-4.1-1.8-7-5.6-7-10V6l7-3z"/><path d="M9.2 12l1.9 1.9 3.7-3.8"/></svg>
+        <b>Official build fingerprint — CoreX Beta APK (SHA-256)</b>
+      </div>
+      <code class="hash-val">7a98894dff661f1f5ad290aabafc0d22b25cd5cbd3b684f88a925ab4798abad2</code>
+      <p class="hash-how">Before installing, verify your APK matches this fingerprint exactly — any difference means the file is not the official CoreX Beta build:
+        <b>Windows:</b> <code>certutil -hashfile corex-beta.apk SHA256</code> &nbsp;·&nbsp;
+        <b>macOS / Linux:</b> <code>shasum -a 256 corex-beta.apk</code> &nbsp;·&nbsp;
+        <b>Android (Termux):</b> <code>sha256sum corex-beta.apk</code></p>
+      <p class="hash-cert">Signing certificate — dedicated beta key <code>bbf12146…9e67</code>, separate from the stable app's <code>186fb84f…cd10</code> by design: Beta is a second product with its own identity. The button above and the file on GitHub deliver the same bytes — one fingerprint covers both. This exact build has been scanned on <a href="https://www.virustotal.com/gui/file/7a98894dff661f1f5ad290aabafc0d22b25cd5cbd3b684f88a925ab4798abad2" target="_blank" rel="noopener"><b>VirusTotal</b></a>: <b>0 of 67</b> engines flag it.</p>
+    </div>
+
+    <div class="feat-strip reveal">
+      <span><b>Professional-grade charts</b> in your pocket</span>
+      <span><b>Risk-free</b> strategy testing</span>
+      <span><b>Total data privacy</b> — local-first</span>
+      <span>An app <b>smaller than a photo</b></span>
+    </div>
+
+    <div class="warn-note reveal">
+      <svg viewBox="0 0 24 24"><path d="M12 3L2.5 20h19L12 3z"/><path d="M12 10v4.5"/><path d="M12 17.5v.01"/></svg>
+      <p><b>Get CoreX Beta only through corex.site.je, the official GitHub (<a href="https://github.com/abdul-mateen-14/corex-beta" target="_blank" rel="noopener">github.com/abdul-mateen-14/corex-beta</a>) and @Abdul_MateenXAU.</b> Beta never asks for API keys, broker logins or an account — if a "CoreX Beta" build requests any of those, it is not CoreX. Verify any APK against the <b>SHA-256 fingerprint published on this page</b> before installing. The site itself holds <b>no user data and no keys</b> — see the <a href="/privacy.html">privacy policy</a>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CHARTING & ANALYSIS ================= -->
+<section id="charting" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <h2>A real terminal, not a toy chart.</h2>
+      <p class="lead">Everything you expect from a desktop charting platform — rebuilt for a phone screen, with no loss of depth.</p>
+    </div>
+    <div class="feat-grid reveal">
+      <div class="feat">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M7 3v3M7 16v4M17 5v2M17 15v4"/><rect x="5" y="6" width="4" height="10" rx="1"/><rect x="15" y="7" width="4" height="8" rx="1"/></svg></div>
+        <h3>Candlestick, Line &amp; Area charts</h3>
+        <p>Three chart types across <b>1m → 1W timeframes</b> — from scalp-level detail to the weekly picture, swipeable and smooth.</p>
+      </div>
+      <div class="feat">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M3 12h4l2.5-7 4 14 2.5-7H21"/></svg></div>
+        <h3>Full indicator stack</h3>
+        <p><b>MA, EMA, Bollinger Bands, RSI, MACD and Volume</b> — overlay the classics, read momentum, no configuration rabbit hole.</p>
+      </div>
+      <div class="feat">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 2l9 5-9 5-9-5 9-5z"/><path d="M3 12.5l9 5 9-5"/><path d="M3 17l9 5 9-5"/></svg></div>
+        <h3>Live order book &amp; trade tape</h3>
+        <p>Depth on one side, the flowing tape on the other — plus a <b>Strong Buy / Strong Sell sentiment gauge</b> at a glance.</p>
+      </div>
+      <div class="feat">
+        <div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9.5V13l2.5 2.5"/><path d="M9 2h6"/></svg></div>
+        <h3>Candle-close countdown &amp; in-app alerts</h3>
+        <p>Know the exact second the bar closes, and set <b>in-app price alerts</b> that fire while you're on the chart — levels come to you mid-session, no staring at the tape.</p>
+      </div>
+      <div class="feat">
+        <div class="ico"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/><path d="M8 11h6M11 8v6"/></svg></div>
+        <h3>Symbol search &amp; snapshots</h3>
+        <p>Jump between symbols with instant search, and grab <b>one-tap snapshots</b> of any setup to share or keep for your journal.</p>
+      </div>
+      <div class="feat">
+        <div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M19.1 4.9l-1.7 1.7M6.6 17.4l-1.7 1.7"/><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a7 7 0 1 0 10.7 10.7" opacity="0.45"/></svg></div>
+        <h3>Dark &amp; light themes</h3>
+        <p>The same two workspaces CoreX is known for — <b>dark for the night shift, light for the day</b> — switched with one tap.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= BACKTESTING & PAPER TRADING ================= -->
+<section id="backtest" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <h2>Rewind the market. Trade it risk-free.</h2>
+      <p class="lead">CoreX Beta ships a full simulation engine: replay history like a video, run your strategy on it, and manage a practice account — all without risking a cent.</p>
+    </div>
+    <div class="bt-grid reveal">
+      <div class="pillar">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M11 19l-7-7 7-7"/><path d="M21 19l-7-7 7-7"/></svg></div>
+        <div>
+          <h4>Bar Replay</h4>
+          <p><b>Rewind the market</b> to any bar, then play it forward — <b>play/pause and speed control</b>. Watch your setup develop candle by candle and judge your entries the way live trading would.</p>
+        </div>
+      </div>
+      <div class="pillar">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg></div>
+        <div>
+          <h4>Full paper engine</h4>
+          <p><b>Market &amp; limit orders, long or short, TP/SL</b> — the same order types you use live, executed against the replayed or simulated feed inside the app.</p>
+        </div>
+      </div>
+      <div class="pillar">
+        <div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10.5h18"/><path d="M7 15h3"/></svg></div>
+        <div>
+          <h4>Live account simulation</h4>
+          <p><b>Equity, free margin and unrealized PnL</b> update in real time as the market moves — so you learn position sizing and margin the honest way, before real money.</p>
+        </div>
+      </div>
+      <div class="pillar">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></div>
+        <div>
+          <h4>All-time ROI &amp; trade history</h4>
+          <p>Track <b>all-time ROI</b> and review the <b>full trade history</b> — every entry, exit and outcome kept on the device. <b>Zero real risk</b>, all of the lessons.</p>
+        </div>
+      </div>
+    </div>
+    <div class="trust-note reveal">
+      <svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z"/><path d="M9.5 12l2 2 3.5-4"/></svg>
+      <p><b>Practice money only — always.</b> The paper account is simulated on your device. CoreX Beta holds no API keys, connects to no broker and places no real orders, so nothing you do in it can ever touch real funds.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= BUILT MOBILE-FIRST ================= -->
+<section id="mobile-first" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <h2>Designed for your thumb, not your desk.</h2>
+      <p class="lead">Not a shrunken desktop app — every interaction was rebuilt around touch, portrait hands and patchy mobile networks.</p>
+    </div>
+    <div class="feat-grid reveal">
+      <div class="feat">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M9 11.5V5a1.8 1.8 0 0 1 3.6 0v5.5"/><path d="M12.6 10.5a1.7 1.7 0 0 1 3.4.4v1.1a1.7 1.7 0 0 1 3.3.6c0 4.5-1.8 8.4-6.3 8.4-3.8 0-5-1.8-7.3-5.6-.6-1-.3-2.2.7-2.7.8-.4 1.9-.2 2.5.7l.7 1"/></svg></div>
+        <h3>Touch-optimized interactions</h3>
+        <p><b>TradingView-style gestures</b>: pinch to zoom, drag to pan, tap for the crosshair. The chart responds like a native app, because on your phone it is one.</p>
+      </div>
+      <div class="feat">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg></div>
+        <h3>Fullscreen in portrait &amp; landscape</h3>
+        <p><b>Fullscreen charting in both orientations</b> — tall candles on the commute, a wide workspace at the desk. Rotate and the layout follows instantly.</p>
+      </div>
+      <div class="feat">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15.5-6.2M21 12a9 9 0 0 1-15.5 6.2"/><path d="M18.5 2v4h-4"/><path d="M5.5 22v-4h4"/></svg></div>
+        <h3>Works offline, auto-recovers</h3>
+        <p>Charts, replay and paper trading keep running on <b>simulated and cached feeds</b> with no connection — and the app <b>auto-recovers on reconnect</b> without losing your layout.</p>
+      </div>
+      <div class="feat">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"/><path d="M16 8L2 22"/><path d="M17.5 15H9"/></svg></div>
+        <h3>Ultra-light, instant loads</h3>
+        <p><b>Under 0.25 MB</b> — smaller than a photo. It installs in seconds, opens instantly and never fights you for storage.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ARCHITECTURE ================= -->
+<section id="architecture" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <h2>Your data never leaves your device.</h2>
+      <p class="lead">CoreX Beta follows the same privacy-first engineering rules as the rest of CoreX — and takes them one step further, because it barely needs a server at all.</p>
+    </div>
+    <div class="arch-grid reveal">
+      <div class="arch"><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><path d="M12 14.5v2.5"/></svg><div><div class="t">Pure client-side</div><div class="w">Your data never leaves your device — charts, workspace and the paper account all live on the phone.</div></div></div>
+      <div class="arch"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="8" ry="2.8"/><path d="M4 5.5V18.5c0 1.5 3.6 2.8 8 2.8s8-1.3 8-2.8V5.5"/><path d="M4 12c0 1.5 3.6 2.8 8 2.8s8-1.3 8-2.8"/></svg><div><div class="t">Local-first storage</div><div class="w">Privacy by design — no sign-up, no tracking, no account to delete, because none was ever created.</div></div></div>
+      <div class="arch"><svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg><div><div class="t">Data-source agnostic</div><div class="w">The market data layer is pluggable — it can be pointed at different backend technologies or simulated feeds for testing and backtesting.</div></div></div>
+      <div class="arch"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18z"/></svg><div><div class="t">CDN + featherweight shell</div><div class="w">Static delivery over a CDN with a featherweight Android shell for a native feel — instant loads, store-free updates.</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PERMISSIONS ================= -->
+<section id="permissions" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <h2>Permissions — each with its “why”.</h2>
+      <p class="lead">The Beta shell holds exactly two Android permissions — each with its “why”, nothing else. Even leaner than the CoreX app: no hidden ones, no bundling, no background services.</p>
+    </div>
+    <div class="perm-grid reveal">
+      <div class="perm"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg><div><div class="t">Internet</div><div class="w">Live market data for charts, order book and trade tape — nothing else leaves the device.</div></div></div>
+      <div class="perm"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg><div><div class="t">Network state</div><div class="w">Offline support and auto-recover when connectivity returns.</div></div></div>
+      <div class="perm"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg><div><div class="t">Everything else — none</div><div class="w">No location, camera, microphone, contacts, notifications, background service, wake lock or boot receiver. The manifest holds the two above and nothing more.</div></div></div>
+    </div>
+    <div class="trust-note reveal">
+      <svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z"/><path d="M9.5 12l2 2 3.5-4"/></svg>
+      <p><b>CoreX Beta never asks for location, contacts, camera, microphone, phone state, notifications or accessibility services — and holds no foreground service, wake lock or boot receiver.</b> The manifest ships the two permissions above; if a "CoreX Beta" build requests anything beyond them, it is not CoreX.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= WHY ================= -->
+<section id="why" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <h2>Professional-grade charts in your pocket.</h2>
+    </div>
+    <div class="why-grid reveal">
+      <div class="why">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M7 3v3M7 16v4M17 5v2M17 15v4"/><rect x="5" y="6" width="4" height="10" rx="1"/><rect x="15" y="7" width="4" height="8" rx="1"/></svg></div>
+        <h4>Charts, anywhere</h4>
+        <p>The terminal-grade analysis you use at your desk — <b>indicators, order book, replay</b> — riding in the phone that's already in your pocket.</p>
+      </div>
+      <div class="why">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z"/><path d="M9.5 12l2 2 3.5-4"/></svg></div>
+        <h4>Test, don't gamble</h4>
+        <p>Replay the market, run the strategy, review the ROI — <b>risk-free strategy testing</b> that costs mistakes nothing but pride.</p>
+      </div>
+      <div class="why">
+        <div class="ico"><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg></div>
+        <h4>Total data privacy</h4>
+        <p><b>100% client-side, no sign-up, no tracking</b> — and all of it in an app <b>smaller than a photo</b>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= BETA FAQ ================= -->
+<section id="beta-faq" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head center reveal">
+      <h2>Straight answers about CoreX Beta.</h2>
+    </div>
+    <div class="faq reveal">
+      <details>
+        <summary>How is CoreX Beta different from the CoreX app?</summary>
+        <div class="faq-a">They are <b>two separate products</b>. The CoreX app (on the <a href="/app/">App page</a>) is a native shell around the <b>live hosted terminal</b> — real markets, your real workspace, background alerts. CoreX Beta is a standalone charting, backtesting and paper-trading engine built for practice and analysis: it runs <b>100% client-side</b>, needs no account and works offline. Many traders run both — Beta to rehearse, the app to trade.</div>
+      </details>
+      <details>
+        <summary>Is my real money or exchange account connected?</summary>
+        <div class="faq-a"><b>No — and it never is.</b> Beta is paper-trading only: market and limit orders, longs and shorts, TP/SL, equity and margin are all <b>simulated on your device</b>. There are no API keys to enter, no broker to link and no real order path. That is exactly what makes it safe for backtesting — zero real risk, by construction.</div>
+      </details>
+      <details>
+        <summary>Where does the market data come from?</summary>
+        <div class="faq-a">CoreX Beta is <b>data-source agnostic</b>: the market data layer is pluggable, so it can be pointed at different backend technologies or simulated feeds for testing and backtesting. Out of the box it ships with <b>simulated feeds</b>, which is what lets replay and paper trading run fully offline on any phone.</div>
+      </details>
+      <details>
+        <summary>Does it really work offline?</summary>
+        <div class="faq-a"><b>Yes.</b> Because the engine and the data layer live on the device, charts, Bar Replay and the paper engine keep working with the network off. When connectivity returns, the app <b>auto-recovers on reconnect</b> — your layout, workspace and history are stored locally and never depended on a server in the first place.</div>
+      </details>
+      <details>
+        <summary>How big is it — and what does it need?</summary>
+        <div class="faq-a">Under <b>0.25&nbsp;MB</b> — an app smaller than a photo. Static delivery over CDN plus a featherweight Android shell keeps it instant-loading and light on storage. It runs on modern Android phones and installs like the main CoreX app (sideload, then open) — no store, no account, no ads.</div>
+      </details>
+      <details>
+        <summary>What permissions does CoreX Beta hold?</summary>
+        <div class="faq-a">Exactly two — <b>Internet</b> and <b>Network state</b> — explained in the <b>Permissions</b> section above: live market data, offline support and auto-recover. That is the whole list, straight from the APK manifest. No location, no contacts, no camera, no microphone, no phone state, no notifications, no accessibility services — and no foreground service or wake lock. It is even leaner than the main CoreX app: if a "CoreX Beta" build asks for more, it is not CoreX.</div>
+      </details>
+      <details>
+        <summary>How do I get it?</summary>
+        <div class="faq-a">Tap <b>Download Beta APK</b> above — the file lives on the official GitHub (<b>github.com/abdul-mateen-14/corex-beta</b>), the same bytes this page links. Before installing, check the SHA-256 against the <b>fingerprint published on this page</b>; any difference means the file is not CoreX. Only download CoreX products from <b>corex.site.je</b>, the official GitHub or <b>@Abdul_MateenXAU</b> — the launch post on X remains the place for release notes and what's new.</div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CTA ================= -->
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="cta-band reveal">
+      <h2>Professional-grade charts. In your pocket. Offline.</h2>
+      <p class="lead">Practice risk-free, keep your data on your phone — and carry a full terminal in an app smaller than a photo.</p>
+      <div class="hero-ctas">
+        <a class="btn btn-primary" href="https://github.com/abdul-mateen-14/corex-beta/raw/main/corex-beta.apk" download>Download CoreX Beta</a>
+        <a class="btn btn-ghost" href="https://x.com/Abdul_MateenXAU" target="_blank" rel="noopener">Follow the launch on X</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <img src="/assets/img/logo.png" alt="CoreX logo" width="38" height="38" decoding="async" loading="lazy">
+        <p><b>CoreX</b> — an open-source, privacy-first trading terminal by Abdul Mateen, part of the Aegis Ecosystem. Your keys, your data, your rules.</p>
+      </div>
+            <div class="foot-col">
+        <h5>Terminal</h5>
+        <a href="/chart/">Trading Terminal</a>
+        <a href="/screener/">Market Screener</a>
+        <a href="/app/">Android app</a>
+        <a href="/app/beta/">CoreX Beta</a>
+        <a href="/index.html#features">Features</a>
+      </div>
+      <div class="foot-col">
+        <h5>Resources</h5>
+        <a href="/docs/trading-guide.html">Trading guide</a>
+        <a href="/blog/">Blog</a>
+        <a href="/docs/security.html">Security explained</a>
+        <a href="/index.html#faq">FAQ</a>
+        <a href="/widgets/">Widgets</a>
+        <a href="/donate.html">Donate</a>
+      </div>
+      <div class="foot-col">
+        <h5>Legal</h5>
+        <a href="/transparency.html">Transparency &amp; open source</a>
+        <a href="/privacy.html">Privacy policy</a>
+        <a href="/terms.html">Terms of service</a>
+        <a href="/index.html#official">Official channels</a>
+        <a href="https://aegis-eco.pages.dev" target="_blank" rel="noopener">Aegis Ecosystem</a>
+        <a href="https://github.com/abdul-mateen-14" target="_blank" rel="noopener">Official GitHub</a>
+      </div>
+    </div>
+    <div class="foot-base">
+      <span>© <span id="yearNow">2026</span> CoreX by Abdul Mateen. All rights reserved.</span>
+      <span class="lock"><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>No trackers on this site — zero third-party requests by default.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="/assets/js/site.js?v=20261205a" defer></script>
+<script src="/assets/js/ai.js?v=20261109a" defer></script>
+<script src="/assets/js/fork-banner.js" defer></script>
+</body>
+</html>

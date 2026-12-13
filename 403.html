@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>403 — Access denied · CoreX</title>
+<meta name="robots" content="noindex">
+<meta property="og:image" content="https://corex.site.je/assets/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://corex.site.je/assets/img/og.jpg">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/img/favicon-48.png">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/css/site.css?v=20261021c">
+<style>
+/* ---------- page-scoped: error page ---------- */
+.er-main { padding: 84px 0 72px; }
+.er-card { position: relative; overflow: hidden; background: var(--panel); border: 1px solid var(--border-2); border-radius: 24px; padding: 56px 48px 44px; box-shadow: var(--shadow); text-align: center; }
+.er-code { position: relative; font-size: clamp(110px, 21vw, 190px); font-weight: 800; letter-spacing: -0.045em; line-height: 0.95; color: var(--text); user-select: none; }
+.er-kick { display: inline-flex; align-items: center; gap: 8px; margin: 22px 0 0; font-size: 12.5px; font-weight: 700; letter-spacing: 0.13em; text-transform: uppercase; color: var(--muted); background: var(--chip); border: 1px solid var(--border); border-radius: 999px; padding: 6px 14px; }
+.er-card h1 { margin: 18px 0 12px; font-size: clamp(26px, 4.4vw, 38px); letter-spacing: -0.025em; }
+.er-card .lead { max-width: 640px; margin: 0 auto; font-size: 15.5px; line-height: 1.7; }
+.er-actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 28px; }
+.er-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-top: 36px; }
+.er-tile { display: flex; flex-direction: column; align-items: center; gap: 5px; text-align: center; padding: 18px 10px 15px; background: var(--chip); border: 1px solid var(--border); border-radius: 14px; color: var(--text); text-decoration: none; transition: transform .15s ease, border-color .15s ease; }
+.er-tile:hover { transform: translateY(-2px); border-color: var(--border-2); text-decoration: none; }
+.er-tile svg { width: 22px; height: 22px; fill: none; stroke: var(--text); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.er-tile b { font-size: 13.5px; font-weight: 650; }
+.er-tile span { font-size: 11.5px; color: var(--muted); }
+.er-note { display: flex; gap: 12px; align-items: flex-start; text-align: left; margin: 30px auto 0; max-width: 780px; padding: 13px 16px; background: var(--chip); border: 1px solid var(--border); border-left: 3px solid var(--up); border-radius: 12px; color: var(--muted); font-size: 12.5px; line-height: 1.65; }
+.er-note svg { flex: 0 0 auto; width: 16px; height: 16px; margin-top: 2px; fill: none; stroke: var(--up); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.er-note b { color: var(--text); font-weight: 600; }
+.er-note a { color: var(--text); font-weight: 600; text-decoration: underline; text-decoration-color: var(--border-2); text-underline-offset: 3px; }
+.er-note a:hover { text-decoration-color: currentColor; }
+.er-note a:hover { text-decoration: underline; }
+.er-motif { position: absolute; inset: 0; pointer-events: none; }
+.er-motif svg { position: absolute; right: -40px; bottom: -30px; width: 460px; height: 300px; opacity: 0.5; }
+@media (max-width: 900px) { .er-grid { grid-template-columns: repeat(3, 1fr); } .er-card { padding: 44px 26px 34px; } }
+@media (max-width: 560px) { .er-grid { grid-template-columns: repeat(2, 1fr); } .er-main { padding: 56px 0 48px; } }
+</style>
+<script>
+/* pre-paint theme to avoid flash */
+(function(){try{var t=localStorage.getItem('cx-site-theme');if(!t)t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();
+</script>
+  <script>if('serviceWorker' in navigator){try{addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}catch(e){}}</script>
+</head>
+<body>
+
+<!-- ================= NAV ================= -->
+<header class="nav" id="siteNav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="/index.html">
+      <img src="/assets/img/logo-96.png" alt="CoreX logo" width="30" height="30" decoding="async">
+      <span>CoreX&nbsp;<small>Terminal</small></span>
+    </a>
+    <nav class="nav-links" id="navLinks">
+      <a href="/index.html">Home</a>
+      <a href="/screener/">Screener</a>
+      <a href="/blog/">Blog</a>
+      <a href="/app">App</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="icon-btn" id="themeBtn" aria-label="Switch theme">
+        <svg class="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M19.1 4.9l-1.7 1.7M6.6 17.4l-1.7 1.7"/></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" style="display:none"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a7 7 0 1 0 10.7 10.7z"/></svg>
+      </button>
+      <a class="btn btn-primary btn-sm" href="/chart/">Launch</a>
+      <button class="icon-btn burger" id="navBurger" aria-label="Menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ================= 403 ================= -->
+<main class="er-main">
+  <div class="wrap">
+    <div class="er-card reveal">
+      <div class="er-motif" aria-hidden="true">
+        <svg viewBox="0 0 460 300" preserveAspectRatio="xMaxYMax meet">
+          <g stroke="var(--hero-grid)" stroke-width="1">
+            <path d="M0 60h460M0 120h460M0 180h460M0 240h460"/>
+            <path d="M60 0v300M140 0v300M220 0v300M300 0v300M380 0v300"/>
+          </g>
+          <g fill="none" stroke="var(--accent-2)" stroke-linecap="round" opacity="0.5">
+            <rect x="330" y="150" width="90" height="72" rx="12" stroke-width="3"/>
+            <path d="M345 150v-22a30 30 0 0 1 60 0v22" stroke-width="3"/>
+            <circle cx="375" cy="182" r="7" fill="var(--accent-2)" stroke="none" opacity="0.65"/>
+            <path d="M375 188v14" stroke-width="3"/>
+          </g>
+        </svg>
+      </div>
+      <div class="er-code">403</div>
+      <p class="er-kick">Error 403 · Access denied</p>
+      <h1>This area is off-limits.</h1>
+      <p class="lead">You reached CoreX’s server, but this resource is restricted. If a CoreX page sent you here, something is misconfigured — if an outside link did, it was not telling you the whole story.</p>
+      <div class="er-actions">
+        <a class="btn btn-primary" href="/index.html">Go to the homepage</a>
+        <a class="btn btn-ghost" href="/index.html" onclick="if(history.length>1){history.back();return false}">Take me back</a>
+      </div>
+      <div class="er-grid">
+        <a class="er-tile" href="/index.html">
+          <svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
+          <b>Homepage</b><span>start over</span>
+        </a>
+        <a class="er-tile" href="/chart/">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M19.1 4.9l-1.7 1.7M6.6 17.4l-1.7 1.7"/></svg>
+          <b>Trading Terminal</b><span>live charts — your theme</span>
+        </a>
+        <a class="er-tile" href="/screener/">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/><path d="M8 11h6M11 8v6"/></svg>
+          <b>Screener</b><span>170 markets</span>
+        </a>
+        <a class="er-tile" href="/app">
+          <svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>
+          <b>Android app</b><span>CoreX, full screen</span>
+        </a>
+      </div>
+      <p class="er-note">
+        <svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.4-3 7.4-7 9-4-1.6-7-4.6-7-9V6l7-3z"/><path d="M9 12l2 2 4-4.5"/></svg>
+        <span><b>Reminder:</b> <b>corex.site.je</b> is the only official CoreX website, <b>am.infy.uk/chart</b> and <b>abdulmateen.site.je/chart</b> hold only legacy theme editions of the chart — official announcements are verified only on Abdul Mateen’s Binance Square, X and Instagram profiles. Any other website or account is not related. <a href="/index.html#official">Official channels →</a></span>
+      </p>
+    </div>
+  </div>
+</main>
+
+<!-- ================= FOOTER ================= -->
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <img src="/assets/img/logo.png" alt="CoreX logo" width="38" height="38" decoding="async" loading="lazy">
+        <p><b>CoreX</b> — an open-source, privacy-first trading terminal by Abdul Mateen, part of the Aegis Ecosystem. Your keys, your data, your rules.</p>
+      </div>
+      <div class="foot-col">
+        <h5>Terminal</h5>
+        <a href="/chart/">Trading Terminal</a>
+        <a href="/screener/">Market Screener</a>
+        <a href="/app">Android app</a>
+        <a href="/index.html#features">Features</a>
+        <a href="/index.html#why">Why CoreX</a>
+      </div>
+      <div class="foot-col">
+        <h5>Resources</h5>
+        <a href="/docs/trading-guide.html">Trading guide</a>
+        <a href="/blog/">Blog</a>
+        <a href="/docs/security.html">Security explained</a>
+        <a href="/index.html#faq">FAQ</a>
+        <a href="/widgets/">Widgets</a>
+        <a href="/donate.html">Donate</a>
+      </div>
+      <div class="foot-col">
+        <h5>Legal</h5>
+        <a href="/transparency.html">Transparency &amp; open source</a>
+        <a href="/privacy.html">Privacy policy</a>
+        <a href="/terms.html">Terms of service</a>
+        <a href="/index.html#official">Official channels</a>
+        <a href="https://aegis-eco.pages.dev" target="_blank" rel="noopener">Aegis Ecosystem</a>
+        <a href="https://github.com/abdul-mateen-14" target="_blank" rel="noopener">Official GitHub</a>
+      </div>
+    </div>
+    <div class="foot-base">
+      <span>© <span id="yearNow">2026</span> CoreX by Abdul Mateen. All rights reserved.</span>
+      <span class="lock"><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>No trackers on this site — zero third-party requests by default.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="/assets/js/site.js?v=20261205a" defer></script>
+<script src="/assets/js/ai.js?v=20261109a" defer></script>
+<script src="/assets/js/fork-banner.js" defer></script>
+</body>
+</html>

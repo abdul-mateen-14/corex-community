@@ -1,0 +1,660 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CoreX Widgets — embed live prices anywhere</title>
+<meta name="description" content="Free embeddable CoreX widgets: a live price pill, a mini chart card, a scrolling ticker tape and the weekly economic calendar. One iframe line, no API keys, no sign-up, no tracking.">
+<meta property="og:image" content="https://corex.site.je/assets/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://corex.site.je/assets/img/og.jpg">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/img/favicon-48.png">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/css/site.css?v=20261021c">
+<script>
+(function(){try{var t=localStorage.getItem('cx-site-theme');if(!t)t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();
+</script>
+<style>
+/* ---------- page-scoped: widgets catalog ---------- */
+.don-band { position: relative; overflow: hidden; background: var(--glass-bg); border: 1px solid var(--glass-brd); border-radius: 24px; padding: 30px 32px; box-shadow: var(--glass-hi), var(--shadow); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
+.don-band::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 1px; background: linear-gradient(90deg, transparent 6%, var(--border-2) 50%, transparent 94%); }
+.don-band h2 { margin: 4px 0 8px; font-size: 24px; letter-spacing: -0.02em; }
+.don-band .lead { margin: 0; color: var(--muted); font-size: 14.5px; line-height: 1.65; max-width: 820px; }
+.don-band .lead b { color: var(--text); font-weight: 600; }
+.sec-head { margin: 6px 0 18px; }
+.sec-head h2 { margin: 4px 0 8px; font-size: 24px; letter-spacing: -0.02em; }
+.sec-head .lead { margin: 0; color: var(--muted); font-size: 14.5px; line-height: 1.65; max-width: 820px; }
+.sec-head .lead b { color: var(--text); font-weight: 600; }
+.fund-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 20px; }
+.fund-card { background: var(--panel-2); border: 1px solid var(--border); border-radius: 16px; padding: 16px 18px; }
+.fund-card b { display: block; margin-bottom: 4px; font-size: 14px; }
+.fund-card p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+.fund-card p b { color: var(--text); font-weight: 600; }
+.card-note { background: var(--glass-bg); border: 1px solid var(--glass-brd); border-left: 3px solid var(--border-2); border-radius: 16px; padding: 18px 22px; font-size: 13.5px; line-height: 1.7; color: var(--muted); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
+.card-note b { color: var(--text); }
+.don-faq { display: grid; gap: 12px; }
+.don-faq details { background: var(--panel-2); border: 1px solid var(--border); border-radius: 14px; padding: 14px 18px; }
+.don-faq summary { cursor: pointer; font-weight: 600; font-size: 14.5px; }
+.don-faq details p { margin: 10px 0 0; color: var(--muted); font-size: 13.5px; line-height: 1.7; }
+
+/* section rhythm: collapse the shared 96px landing-page paddings */
+main > section { padding-top: 0; padding-bottom: 0; }
+main > section + section { margin-top: 32px; }
+main > section:last-child { margin-bottom: 30px; }
+
+/* nav + footer current-page markers */
+.nav-links a.active { color: var(--text); background: var(--chip); }
+.foot-col a.active { color: var(--text); font-weight: 600; }
+
+/* hero jump chips */
+.wg-jump { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.wg-jump a { font-size: 12px; font-weight: 600; color: var(--muted); background: var(--chip); border: 1px solid var(--border); border-radius: 999px; padding: 6px 13px; text-decoration: none; transition: color .15s, border-color .15s; }
+.wg-jump a:hover { color: var(--text); border-color: var(--border-2); text-decoration: none; }
+
+/* widget rows: preview left, configuration right */
+.wg-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: stretch; }
+.wg-panel { background: var(--panel-2); border: 1px solid var(--border); border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.wg-controls { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
+.wg-controls > label { display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 600; color: var(--muted); }
+.wg-controls select, .wg-controls input[type="text"] {
+  font-family: inherit; font-size: 12.5px; color: var(--text);
+  background: var(--chip); border: 1px solid var(--border); border-radius: 9px;
+  padding: 6px 9px; max-width: 100%; color-scheme: light;
+}
+html[data-theme="dark"] .wg-controls select { color-scheme: dark; }
+/* native dropdown list: keep it readable in both themes (option popup is
+   drawn by the browser — without an explicit bg/color it stays white and
+   the light text of the dark theme lands on white; opaque colors because
+   the theme's own panel tokens are translucent and popups don't blend) */
+.wg-controls select option, .wg-controls select optgroup { background-color: #ffffff; color: #0d0f12; }
+html[data-theme="dark"] .wg-controls select option,
+html[data-theme="dark"] .wg-controls select optgroup { background-color: #13161d; color: #f4f6f7; }
+.wg-controls select:hover, .wg-controls input[type="text"]:hover { border-color: var(--border-2); }
+.wg-theme { display: flex; gap: 3px; background: var(--chip); border: 1px solid var(--border); border-radius: 999px; padding: 3px; }
+.wg-theme label { position: relative; cursor: pointer; }
+.wg-theme input { position: absolute; opacity: 0; pointer-events: none; }
+.wg-theme span { display: block; font-size: 11.5px; font-weight: 600; color: var(--muted); padding: 4px 12px; border-radius: 999px; transition: color .15s; }
+.wg-theme input:checked + span { background: var(--accent-soft); color: var(--text); }
+.wg-theme input:focus-visible + span { outline: 1px solid var(--border-2); outline-offset: 1px; }
+.wg-stage { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px; background: var(--chip); border: 1px dashed var(--border); border-radius: 14px; padding: 26px 16px; min-height: 96px; }
+.wg-stage .full { width: 100%; }
+.wg-stage iframe { display: block; border: 0; border-radius: 11px; max-width: 100%; }
+.wg-hint { font-size: 11.5px; color: var(--faint); line-height: 1.55; margin: 0; text-align: center; }
+.wg-hint b { color: var(--muted); font-weight: 600; }
+
+/* params table */
+.tbl-scroll { overflow-x: auto; min-width: 0; max-width: 100%; }
+.wg-controls label:has(.sym-input) { flex: 1 1 100%; }
+.wg-controls .sym-input { flex: 1 1 auto; min-width: 0; width: auto; }
+.wg-params { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.wg-params th { text-align: left; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); font-weight: 700; padding: 2px 12px 7px 0; border-bottom: 1px solid var(--border); }
+.wg-params td { padding: 7px 12px 7px 0; border-bottom: 1px solid var(--border); vertical-align: top; color: var(--muted); line-height: 1.5; }
+.wg-params tr:last-child td { border-bottom: 0; }
+.wg-params code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; color: var(--text); background: var(--chip); border: 1px solid var(--border); border-radius: 6px; padding: 1px 6px; white-space: nowrap; }
+
+/* embed code + copy */
+.embed-block { position: relative; background: var(--chip); border: 1px solid var(--border); border-radius: 12px; }
+.embed-block pre { margin: 0; padding: 14px 16px; overflow-x: auto; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; line-height: 1.65; color: var(--text); }
+.embed-block .copy-btn { position: absolute; top: 8px; right: 8px; background: var(--popover, var(--panel)); }
+.copy-btn { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border); background: var(--panel); color: var(--text); border-radius: 9px; padding: 7px 12px; font-size: 12px; font-weight: 600; cursor: pointer; transition: border-color .15s, color .15s; }
+.copy-btn:hover { border-color: var(--text); }
+.copy-btn svg { width: 13px; height: 13px; }
+
+/* full chart demo */
+.chart-demo { margin-top: 20px; }
+.chart-demo .corex-widget { min-height: 200px; }
+.attr-scroll { overflow-x: auto; margin-top: 20px; }
+
+@media (max-width: 860px) {
+  main > section + section { margin-top: 26px; }
+  main > section:last-child { margin-bottom: 24px; }
+  .fund-grid { grid-template-columns: 1fr; }
+  .don-band { padding: 24px 20px; }
+  .wg-grid { grid-template-columns: 1fr; }
+  .wg-panel { padding: 14px; }
+}
+</style>
+  <script>if('serviceWorker' in navigator){try{addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}catch(e){}}</script>
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="CoreX">
+</head>
+<body>
+
+<header class="nav" id="siteNav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="/index.html">
+      <img src="/assets/img/logo-96.png" alt="CoreX logo" width="30" height="30" decoding="async">
+      <span>CoreX&nbsp;<small>Terminal</small></span>
+    </a>
+    <nav class="nav-links" id="navLinks">
+      <a href="/index.html#features">Features</a>
+      <a href="/widgets/" class="active" aria-current="page">Widgets</a>
+      <a href="/blog/">Blog</a>
+      <a href="/app">App</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="icon-btn" id="themeBtn" aria-label="Switch theme">
+        <svg class="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M19.1 4.9l-1.7 1.7M6.6 17.4l-1.7 1.7"/></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" style="display:none"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a7 7 0 1 0 10.7 10.7z"/></svg>
+      </button>
+      <a class="btn btn-primary btn-sm" href="/chart/">Launch</a>
+      <button class="icon-btn burger" id="navBurger" aria-label="Menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<section class="page-hero">
+  <div class="wrap">
+    <h1>Live prices, anywhere on the web.</h1>
+    <p class="lead">Free embeddable widgets powered by the same feeds as the terminal — <b>no API keys, no sign-up, no tracking</b>. Pick a widget, tune its options, paste one iframe line into any page and you are live. If your site shows prices, they should be honest ones.</p>
+    <div class="wg-jump" aria-label="Jump to a widget">
+      <a href="#chart-embed">Full chart embed</a>
+      <a href="#ticker">Price pill</a>
+      <a href="#card">Chart card</a>
+      <a href="#tape">Ticker tape</a>
+      <a href="#calendar">Economic calendar</a>
+    </div>
+  </div>
+</section>
+
+<main class="wrap">
+
+  <!-- ==================== FULL CHART EMBED ==================== -->
+  <section class="don-band" id="chart-embed" aria-labelledby="chart-embed-h">
+    <h2 id="chart-embed-h">The complete terminal, in one line</h2>
+    <p class="lead">The most powerful widget has existed for a while: a <b>full CoreX chart</b>. Place one <b>div</b> where the chart should appear and load one small loader script — every element with class <b>corex-widget</b> becomes a live candlestick chart running the same engine as the terminal. The loader detects its own URL, so the identical snippet works on any site; the chart renders in a lazy-loaded, style-isolated iframe.</p>
+
+    <div class="chart-demo">
+      <div class="corex-widget" data-symbol="XAUUSD" data-interval="1h" data-height="420"></div>
+      <script src="/chart/widget.js?v=20261107a" async></script>
+      <p class="wg-hint" style="margin-top:10px">Live demo — the real chart, loaded by the real loader. Embedding a dark-themed site? One loader now serves every theme: point the same snippet at <b>/chart/widget.js</b>. The exact attribute list, verified against the loader, is below.</p>
+    </div>
+
+    <div class="attr-scroll">
+      <table class="wg-params" aria-label="Chart widget attributes">
+        <thead><tr><th>Attribute</th><th>Values</th><th>Default</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>data-symbol</code></td><td>any instrument id the terminal supports</td><td><code>XAUUSD</code></td><td>Chart instrument — e.g. <code>XAUUSD</code>, <code>EURUSD</code>, <code>BTCUSD</code>. Upper-cased automatically.</td></tr>
+          <tr><td><code>data-interval</code></td><td><code>1s</code> <code>1m</code> <code>5m</code> <code>15m</code> <code>30m</code> <code>1h</code> <code>2h</code> <code>4h</code> <code>1d</code> <code>1w</code></td><td><code>1h</code></td><td>Initial timeframe. Numeric aliases like <code>60</code> or <code>D</code> are accepted too.</td></tr>
+          <tr><td><code>data-chart-type</code></td><td><code>candles</code> · <code>hollow</code> · <code>line</code></td><td><code>hollow</code></td><td>Initial chart style.</td></tr>
+          <tr><td><code>data-height</code></td><td>pixels, minimum 200</td><td><code>500</code></td><td>Chart height; width always fills the container.</td></tr>
+          <tr><td><code>data-header</code></td><td><code>1</code> · <code>0</code></td><td><code>1</code></td><td>Mini top bar with symbol, live price and change.</td></tr>
+          <tr><td><code>data-toolbar</code></td><td><code>1</code> · <code>0</code></td><td><code>1</code></td><td>Timeframe and chart-type pills.</td></tr>
+          <tr><td><code>data-countdown</code></td><td><code>1</code> · <code>0</code></td><td><code>1</code></td><td>Bar-close countdown chip.</td></tr>
+          <tr><td><code>data-brand</code></td><td><code>1</code> · <code>0</code></td><td><code>1</code></td><td>The small CoreX badge — the attribution we ask you to keep.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="embed-block" style="margin-top:20px">
+      <pre><code id="chartCode">&lt;div class="corex-widget" data-symbol="XAUUSD" data-interval="1h" data-height="420"&gt;&lt;/div&gt;
+&lt;script src="https://corex.site.je/chart/widget.js" async&gt;&lt;/script&gt;</code></pre>
+      <button class="copy-btn" type="button" data-target="chartCode" aria-label="Copy the chart embed code">
+        <svg viewBox="0 0 24 24" fill="none"><rect x="9" y="9" width="11" height="11" rx="2.5" stroke="currentColor" stroke-width="1.8"/><path d="M5.5 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v.5" stroke="currentColor" stroke-width="1.8"/></svg>
+        <span>Copy</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ==================== TICKER ==================== -->
+  <section id="ticker" aria-labelledby="ticker-h">
+    <div class="sec-head">
+      <h2 id="ticker-h">Price pill — one symbol, zero noise</h2>
+      <p class="lead">A compact live quote for a single instrument: price, change and source in a 250×48 pill. Ideal for article sidebars, headers or anywhere a full chart would be too much. <b>The price flashes green or red as it ticks.</b></p>
+    </div>
+    <div class="wg-grid">
+      <div class="wg-panel">
+        <div class="wg-controls">
+          <label>Symbol
+            <select id="tkSym" aria-label="Ticker symbol"></select>
+          </label>
+          <span class="wg-theme" role="radiogroup" aria-label="Ticker theme">
+            <label><input type="radio" name="tkTheme" value="dark" checked><span>Dark</span></label>
+            <label><input type="radio" name="tkTheme" value="light"><span>Light</span></label>
+            <label><input type="radio" name="tkTheme" value="auto"><span>Auto</span></label>
+          </span>
+        </div>
+        <div class="wg-stage">
+          <iframe id="tkFrame" src="ticker.html?symbol=XAUUSD&theme=dark" width="250" height="48" loading="lazy" title="Live preview of the CoreX price pill"></iframe>
+          <p class="wg-hint">Live preview — this is the real widget fetching the real feed, not a mock-up.</p>
+        </div>
+      </div>
+      <div class="wg-panel">
+        <div class="tbl-scroll"><table class="wg-params" aria-label="Price pill options">
+          <thead><tr><th>Param</th><th>Default</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><code>symbol</code></td><td><code>XAUUSD</code></td><td>Instrument id — any of the 20 symbols listed in the FAQ.</td></tr>
+            <tr><td><code>theme</code></td><td><code>dark</code></td><td><code>dark</code>, <code>light</code>, or <code>auto</code> (follows the visitor's own system preference).</td></tr>
+            <tr><td><code>refresh</code></td><td><code>30</code></td><td>Seconds between refreshes (5–600). One small request per cycle, paused when the tab is hidden.</td></tr>
+          </tbody>
+        </table></div>
+        <div class="embed-block">
+          <pre><code id="tkCode"></code></pre>
+          <button class="copy-btn" type="button" data-target="tkCode" aria-label="Copy the price pill embed code">
+            <svg viewBox="0 0 24 24" fill="none"><rect x="9" y="9" width="11" height="11" rx="2.5" stroke="currentColor" stroke-width="1.8"/><path d="M5.5 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v.5" stroke="currentColor" stroke-width="1.8"/></svg>
+            <span>Copy</span>
+          </button>
+        </div>
+        <p class="wg-hint">If a symbol is temporarily missing from the feed, the pill keeps its last honest value and shows a small delayed dot — it never invents numbers.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== CARD ==================== -->
+  <section id="card" aria-labelledby="card-h">
+    <div class="sec-head">
+      <h2 id="card-h">Chart card — price plus session sparkline</h2>
+      <p class="lead">The price pill's bigger sibling: a 320×180 card with the live price, change chip and a <b>sparkline of the last 24 hours</b> drawn from the same series the terminal uses. The footer keeps a CoreX badge as attribution.</p>
+    </div>
+    <div class="wg-grid">
+      <div class="wg-panel">
+        <div class="wg-controls">
+          <label>Symbol
+            <select id="cdSym" aria-label="Card symbol"></select>
+          </label>
+          <span class="wg-theme" role="radiogroup" aria-label="Card theme">
+            <label><input type="radio" name="cdTheme" value="dark" checked><span>Dark</span></label>
+            <label><input type="radio" name="cdTheme" value="light"><span>Light</span></label>
+            <label><input type="radio" name="cdTheme" value="auto"><span>Auto</span></label>
+          </span>
+        </div>
+        <div class="wg-stage">
+          <iframe id="cdFrame" src="card.html?symbol=XAUUSD&theme=dark" width="320" height="180" loading="lazy" title="Live preview of the CoreX chart card"></iframe>
+          <p class="wg-hint">Live preview — sparkline updates with every refresh cycle.</p>
+        </div>
+      </div>
+      <div class="wg-panel">
+        <div class="tbl-scroll"><table class="wg-params" aria-label="Chart card options">
+          <thead><tr><th>Param</th><th>Default</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><code>symbol</code></td><td><code>XAUUSD</code></td><td>Instrument id — any of the 20 symbols listed in the FAQ.</td></tr>
+            <tr><td><code>theme</code></td><td><code>dark</code></td><td><code>dark</code>, <code>light</code>, or <code>auto</code>.</td></tr>
+            <tr><td><code>refresh</code></td><td><code>60</code></td><td>Seconds between refreshes (5–600). Each cycle refreshes price, change and sparkline in a single request.</td></tr>
+          </tbody>
+        </table></div>
+        <div class="embed-block">
+          <pre><code id="cdCode"></code></pre>
+          <button class="copy-btn" type="button" data-target="cdCode" aria-label="Copy the chart card embed code">
+            <svg viewBox="0 0 24 24" fill="none"><rect x="9" y="9" width="11" height="11" rx="2.5" stroke="currentColor" stroke-width="1.8"/><path d="M5.5 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v.5" stroke="currentColor" stroke-width="1.8"/></svg>
+            <span>Copy</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAPE ==================== -->
+  <section id="tape" aria-labelledby="tape-h">
+    <div class="sec-head">
+      <h2 id="tape-h">Ticker tape — a market strip for the top of your page</h2>
+      <p class="lead">A horizontal, endlessly scrolling strip of quotes: <b>you choose the symbols and the speed</b>. It pauses when a visitor hovers it, respects reduced-motion preferences (it becomes a static, wrapped row instead), and refreshes itself every minute.</p>
+    </div>
+    <div class="wg-grid">
+      <div class="wg-panel">
+        <div class="wg-controls">
+          <label>Symbols
+            <input type="text" id="tpSyms" class="sym-input" value="XAUUSD,EURUSD,GBPUSD,BTCUSD,ETHUSD,SOLUSD" size="20" aria-label="Ticker tape symbols, comma separated" spellcheck="false">
+          </label>
+          <span class="wg-theme" role="radiogroup" aria-label="Tape theme">
+            <label><input type="radio" name="tpTheme" value="dark" checked><span>Dark</span></label>
+            <label><input type="radio" name="tpTheme" value="light"><span>Light</span></label>
+            <label><input type="radio" name="tpTheme" value="auto"><span>Auto</span></label>
+          </span>
+        </div>
+        <div class="wg-stage">
+          <div class="full">
+            <iframe id="tpFrame" src="tape.html?symbols=XAUUSD,EURUSD,GBPUSD,BTCUSD,ETHUSD,SOLUSD&theme=dark" width="100%" height="44" loading="lazy" title="Live preview of the CoreX ticker tape" style="border-radius:11px"></iframe>
+          </div>
+          <p class="wg-hint">Live preview — hover the strip to pause it. Symbols missing from the feed are skipped.</p>
+        </div>
+      </div>
+      <div class="wg-panel">
+        <div class="tbl-scroll"><table class="wg-params" aria-label="Ticker tape options">
+          <thead><tr><th>Param</th><th>Default</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><code>symbols</code></td><td><code>XAUUSD,EURUSD,GBPUSD,BTCUSD,ETHUSD,SOLUSD</code></td><td>Comma-separated instrument ids (up to 24). Symbols the feed does not carry are skipped.</td></tr>
+            <tr><td><code>theme</code></td><td><code>dark</code></td><td><code>dark</code>, <code>light</code>, or <code>auto</code>.</td></tr>
+            <tr><td><code>speed</code></td><td><code>40</code></td><td>Scroll speed in pixels per second (10–200).</td></tr>
+          </tbody>
+        </table></div>
+        <div class="embed-block">
+          <pre><code id="tpCode"></code></pre>
+          <button class="copy-btn" type="button" data-target="tpCode" aria-label="Copy the ticker tape embed code">
+            <svg viewBox="0 0 24 24" fill="none"><rect x="9" y="9" width="11" height="11" rx="2.5" stroke="currentColor" stroke-width="1.8"/><path d="M5.5 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v.5" stroke="currentColor" stroke-width="1.8"/></svg>
+            <span>Copy</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== CALENDAR ==================== -->
+  <section id="calendar" aria-labelledby="calendar-h">
+    <div class="sec-head">
+      <h2 id="calendar-h">Economic calendar — the week that moves the market</h2>
+      <p class="lead">The weekly economic calendar the terminal itself uses, filtered your way: pick the impact levels you care about, show only today's events or everything ahead. <b>Actual-vs-forecast results are marked green or red</b> as they land. Data by Forex Factory, served from CoreX.</p>
+    </div>
+    <div class="wg-grid">
+      <div class="wg-panel">
+        <div class="wg-controls">
+          <label>Impact
+            <select id="calImpact" aria-label="Calendar impact filter">
+              <option value="High,Medium" selected>High + Medium</option>
+              <option value="High">High only</option>
+              <option value="High,Medium,Low">High + Medium + Low</option>
+              <option value="High,Medium,Low,Holiday">Everything, incl. holidays</option>
+            </select>
+          </label>
+          <span class="wg-theme" role="radiogroup" aria-label="Calendar day filter">
+            <label><input type="radio" name="calDay" value="upcoming" checked><span>Upcoming</span></label>
+            <label><input type="radio" name="calDay" value="today"><span>Today</span></label>
+          </span>
+          <span class="wg-theme" role="radiogroup" aria-label="Calendar theme">
+            <label><input type="radio" name="calTheme" value="dark" checked><span>Dark</span></label>
+            <label><input type="radio" name="calTheme" value="light"><span>Light</span></label>
+            <label><input type="radio" name="calTheme" value="auto"><span>Auto</span></label>
+          </span>
+        </div>
+        <div class="wg-stage">
+          <iframe id="calFrame" src="calendar.html?impact=High,Medium&day=upcoming&theme=dark" width="360" height="420" loading="lazy" title="Live preview of the CoreX economic calendar widget" style="max-height:420px"></iframe>
+          <p class="wg-hint">Live preview — times are shown in the visitor's own timezone.</p>
+        </div>
+      </div>
+      <div class="wg-panel">
+        <div class="tbl-scroll"><table class="wg-params" aria-label="Economic calendar options">
+          <thead><tr><th>Param</th><th>Default</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><code>theme</code></td><td><code>dark</code></td><td><code>dark</code>, <code>light</code>, or <code>auto</code>.</td></tr>
+            <tr><td><code>impact</code></td><td><code>High,Medium</code></td><td>Comma filter over <code>High</code>, <code>Medium</code>, <code>Low</code>, <code>Holiday</code> (case-insensitive).</td></tr>
+            <tr><td><code>max</code></td><td><code>6</code></td><td>Maximum rows shown (1–20).</td></tr>
+            <tr><td><code>day</code></td><td><code>upcoming</code></td><td><code>upcoming</code> = events still ahead; <code>today</code> = everything on today's local calendar.</td></tr>
+            <tr><td><code>refresh</code></td><td><code>300</code></td><td>Seconds between refreshes (60–3600).</td></tr>
+          </tbody>
+        </table></div>
+        <div class="embed-block">
+          <pre><code id="calCode"></code></pre>
+          <button class="copy-btn" type="button" data-target="calCode" aria-label="Copy the economic calendar embed code">
+            <svg viewBox="0 0 24 24" fill="none"><rect x="9" y="9" width="11" height="11" rx="2.5" stroke="currentColor" stroke-width="1.8"/><path d="M5.5 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v.5" stroke="currentColor" stroke-width="1.8"/></svg>
+            <span>Copy</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== FAIR USE ==================== -->
+  <section id="fair-use" aria-labelledby="fair-h">
+    <div class="sec-head">
+      <h2 id="fair-h">Four small asks, that is all</h2>
+      <p class="lead">The widgets are free and unauthenticated, which only works if everyone plays fair. In return for free live data, please keep to the spirit of these rules.</p>
+    </div>
+    <div class="fund-grid">
+      <div class="fund-card">
+        <b>Keep the attribution visible</b>
+        <p>The CoreX badge and footer credits are part of the deal — leave them intact and legible. They are how your visitors know the numbers can be trusted.</p>
+      </div>
+      <div class="fund-card">
+        <b>Do not rebrand the data</b>
+        <p>Present the widgets as CoreX widgets. Please do not pass the feed off as your own service, resell access to it, or wrap it in a paid product.</p>
+      </div>
+      <div class="fund-card">
+        <b>The price widgets only talk to CoreX</b>
+        <p>The four standalone widgets are self-contained and fetch exclusively from CoreX's own endpoints on corex.site.je — the same server-side proxied feeds as the homepage. There is nothing to re-point, and we ask that you not try.</p>
+      </div>
+      <div class="fund-card">
+        <b>Refresh like a human</b>
+        <p>The defaults (30–300 seconds) are honest refresh rates for real visitors. Hammering the endpoints with very short refreshes across many pages forces us to rate-limit — nobody wants that.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== PRIVACY ==================== -->
+  <section class="card-note" aria-label="Widget privacy note">
+    <b>Widgets add nothing to your visitors' browsers.</b> No cookies, no trackers, no fingerprinting, no third-party scripts or fonts — each widget is a self-contained iframe. The four price widgets contact only CoreX's own quote and calendar endpoints (feeds are proxied server-side, exactly like the homepage's live prices), and the full chart is the terminal engine itself, whose market-data sourcing — including public exchange endpoints for crypto — is documented in the <a href="/privacy.html">privacy policy</a>. Nothing on this page loads a third-party resource, and no widget sets cookies or identifiers of any kind.
+  </section>
+
+  <!-- ==================== FAQ ==================== -->
+  <section class="don-faq" aria-label="Widget FAQ">
+    <details>
+      <summary>Does it cost anything?</summary>
+      <p>No. The widgets are free for personal and commercial sites alike — no API keys, no sign-up, no tiers, no watermarks beyond the attribution badge. If they earn their place, the <a href="/donate.html">donate page</a> exists, but that is entirely optional.</p>
+    </details>
+    <details>
+      <summary>Will it slow my site down?</summary>
+      <p>No. Each widget lives in its own iframe, so its CSS and JS cannot collide with yours, and it loads lazily. At runtime it makes one small JSON request per refresh cycle (30 seconds to 5 minutes depending on the widget) and stops entirely while the tab is hidden. That is less traffic than a single thumbnail image.</p>
+    </details>
+    <details>
+      <summary>Can I style it?</summary>
+      <p>Today, via the <code>theme</code> parameter — <code>dark</code>, <code>light</code>, or <code>auto</code>, which follows each visitor's own system preference. The iframe corners and border are controlled by the small inline style in the embed snippet, so you can round, clip or frame it however your design needs. If you need deeper custom theming, ask — it is on the roadmap.</p>
+    </details>
+    <details>
+      <summary>Which symbols are available?</summary>
+      <p>Twenty instruments across five groups, the same list the site's landing page tracks: metals and energy (<b>XAUUSD, XAGUSD, WTI, NATGAS</b>), crypto (<b>BTCUSD, ETHUSD, SOLUSD, XRPUSD</b>), forex majors (<b>EURUSD, GBPUSD, USDJPY, AUDUSD</b>), indices (<b>SPX, NDX, DJI, DAX</b>) and US stocks (<b>AAPL, NVDA, TSLA, MSFT</b>). A symbol that is temporarily unavailable from the feed shows a delayed state rather than a fake number.</p>
+    </details>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <img src="/assets/img/logo.png" alt="CoreX logo" width="38" height="38" decoding="async" loading="lazy">
+        <p><b>CoreX</b> — an open-source, privacy-first trading terminal by Abdul Mateen, part of the Aegis Ecosystem. Your keys, your data, your rules.</p>
+      </div>
+      <div class="foot-col">
+        <h5>Terminal</h5>
+        <a href="/chart/">Trading Terminal</a>
+        <a href="/screener/">Market Screener</a>
+        <a href="/app">Android app</a>
+        <a href="/index.html#features">Features</a>
+        <a href="/index.html#why">Why CoreX</a>
+      </div>
+      <div class="foot-col">
+        <h5>Resources</h5>
+        <a href="/docs/trading-guide.html">Trading guide</a>
+        <a href="/blog/">Blog</a>
+        <a href="/docs/security.html">Security explained</a>
+        <a href="/index.html#faq">FAQ</a>
+        <a href="/widgets/">Widgets</a>
+        <a href="/donate.html">Donate</a>
+      </div>
+      <div class="foot-col">
+        <h5>Legal</h5>
+        <a href="/transparency.html">Transparency &amp; open source</a>
+        <a href="/privacy.html">Privacy policy</a>
+        <a href="/terms.html">Terms of service</a>
+        <a href="/index.html#official">Official channels</a>
+        <a href="https://aegis-eco.pages.dev" target="_blank" rel="noopener">Aegis Ecosystem</a>
+        <a href="https://github.com/abdul-mateen-14" target="_blank" rel="noopener">Official GitHub</a>
+      </div>
+    </div>
+    <div class="foot-base">
+      <span>© <span id="yearNow">2026</span> CoreX by Abdul Mateen. All rights reserved.</span>
+      <span class="lock"><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>No trackers on this site — zero third-party requests by default.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="/assets/js/site.js?v=20261205a" defer></script>
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- copy buttons (donate.html pattern) ---------- */
+  function flash(btn) {
+    var label = btn.querySelector('span');
+    if (!label || btn.dataset.busy) return;
+    btn.dataset.busy = '1';
+    var old = label.textContent;
+    label.textContent = 'Copied';
+    setTimeout(function () { label.textContent = old; delete btn.dataset.busy; }, 1600);
+  }
+  function copyText(btn, text) {
+    var done = function () { flash(btn); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { legacy(); });
+    } else { legacy(); }
+    function legacy() {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;left:-9999px;top:0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) { /* silent */ }
+      ta.remove();
+    }
+  }
+  [].slice.call(document.querySelectorAll('.copy-btn')).forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var text = '';
+      if (btn.hasAttribute('data-copy')) text = btn.getAttribute('data-copy');
+      else {
+        var code = document.getElementById(btn.getAttribute('data-target'));
+        text = code ? code.textContent : '';
+      }
+      if (text) copyText(btn, text);
+    });
+  });
+
+  /* ---------- live controls: symbol selects ---------- */
+  var SYMBOLS = [
+    ['XAUUSD', 'XAU/USD — Gold'], ['XAGUSD', 'XAG/USD — Silver'],
+    ['WTI', 'WTI — Crude oil'], ['NATGAS', 'NATGAS — Natural gas'],
+    ['BTCUSD', 'BTC/USD — Bitcoin'], ['ETHUSD', 'ETH/USD — Ethereum'],
+    ['SOLUSD', 'SOL/USD — Solana'], ['XRPUSD', 'XRP/USD — XRP'],
+    ['EURUSD', 'EUR/USD'], ['GBPUSD', 'GBP/USD'],
+    ['USDJPY', 'USD/JPY'], ['AUDUSD', 'AUD/USD'],
+    ['SPX', 'S&P 500'], ['NDX', 'Nasdaq 100'],
+    ['DJI', 'Dow 30'], ['DAX', 'DAX 40'],
+    ['AAPL', 'Apple'], ['NVDA', 'NVIDIA'],
+    ['TSLA', 'Tesla'], ['MSFT', 'Microsoft']
+  ];
+  function fillSymbolSelect(id) {
+    var sel = document.getElementById(id);
+    if (!sel) return;
+    SYMBOLS.forEach(function (s) {
+      var o = document.createElement('option');
+      o.value = s[0]; o.textContent = s[1];
+      sel.appendChild(o);
+    });
+  }
+  fillSymbolSelect('tkSym');
+  fillSymbolSelect('cdSym');
+
+  /* ---------- snippet helpers ---------- */
+  function themeOf(name) {
+    var r = document.querySelector('input[name="' + name + '"]:checked');
+    return r ? r.value : 'dark';
+  }
+  function snippet(src, dims, radius, title) {
+    return '<iframe src="' + src + '"\n        ' + dims + '\n        loading="lazy" style="border:0;border-radius:' + radius + 'px"\n        title="' + title + '"></iframe>';
+  }
+  function setFrame(frame, code, url, snip) {
+    if (frame.getAttribute('src') !== url) frame.src = url;
+    if (code) code.textContent = snip;
+  }
+
+  /* ---------- ticker wiring ---------- */
+  (function () {
+    var sel = document.getElementById('tkSym');
+    var frame = document.getElementById('tkFrame');
+    var code = document.getElementById('tkCode');
+    if (!sel || !frame || !code) return;
+    function update() {
+      var sym = sel.value;
+      var th = themeOf('tkTheme');
+      var rel = 'ticker.html?symbol=' + encodeURIComponent(sym) + '&theme=' + th;
+      setFrame(frame, code, rel, snippet('https://corex.site.je/widgets/' + rel, 'width="250" height="48"', 11, 'CoreX price ticker'));
+    }
+    sel.addEventListener('change', update);
+    [].slice.call(document.querySelectorAll('input[name="tkTheme"]')).forEach(function (r) {
+      r.addEventListener('change', update);
+    });
+    update();
+  })();
+
+  /* ---------- card wiring ---------- */
+  (function () {
+    var sel = document.getElementById('cdSym');
+    var frame = document.getElementById('cdFrame');
+    var code = document.getElementById('cdCode');
+    if (!sel || !frame || !code) return;
+    function update() {
+      var sym = sel.value;
+      var th = themeOf('cdTheme');
+      var rel = 'card.html?symbol=' + encodeURIComponent(sym) + '&theme=' + th;
+      setFrame(frame, code, rel, snippet('https://corex.site.je/widgets/' + rel, 'width="320" height="180"', 13, 'CoreX chart card'));
+    }
+    sel.addEventListener('change', update);
+    [].slice.call(document.querySelectorAll('input[name="cdTheme"]')).forEach(function (r) {
+      r.addEventListener('change', update);
+    });
+    update();
+  })();
+
+  /* ---------- tape wiring ---------- */
+  (function () {
+    var input = document.getElementById('tpSyms');
+    var frame = document.getElementById('tpFrame');
+    var code = document.getElementById('tpCode');
+    if (!input || !frame || !code) return;
+    var DEFAULT = 'XAUUSD,EURUSD,GBPUSD,BTCUSD,ETHUSD,SOLUSD';
+    function clean() {
+      var parts = input.value.split(',')
+        .map(function (s) { return s.trim().toUpperCase().replace(/[^A-Z0-9!_^.=]/g, ''); })
+        .filter(function (s, i, a) { return s && a.indexOf(s) === i; })
+        .slice(0, 24);
+      if (!parts.length) { input.value = DEFAULT; parts = DEFAULT.split(','); }
+      return parts.join(',');
+    }
+    function update() {
+      var syms = clean();
+      var th = themeOf('tpTheme');
+      var rel = 'tape.html?symbols=' + encodeURIComponent(syms).replace(/%2C/g, ',') + '&theme=' + th;
+      setFrame(frame, code, rel, snippet('https://corex.site.je/widgets/' + rel, 'width="100%" height="44"', 11, 'CoreX ticker tape'));
+    }
+    input.addEventListener('change', update);
+    [].slice.call(document.querySelectorAll('input[name="tpTheme"]')).forEach(function (r) {
+      r.addEventListener('change', update);
+    });
+    update();
+  })();
+
+  /* ---------- calendar wiring ---------- */
+  (function () {
+    var sel = document.getElementById('calImpact');
+    var frame = document.getElementById('calFrame');
+    var code = document.getElementById('calCode');
+    if (!sel || !frame || !code) return;
+    function update() {
+      var imp = sel.value;
+      var dayR = document.querySelector('input[name="calDay"]:checked');
+      var day = dayR ? dayR.value : 'upcoming';
+      var th = themeOf('calTheme');
+      var rel = 'calendar.html?impact=' + encodeURIComponent(imp).replace(/%2C/g, ',') + '&day=' + day + '&theme=' + th;
+      setFrame(frame, code, rel, snippet('https://corex.site.je/widgets/' + rel, 'width="360" height="420"', 13, 'CoreX economic calendar'));
+    }
+    sel.addEventListener('change', update);
+    [].slice.call(document.querySelectorAll('input[name="calDay"]')).forEach(function (r) {
+      r.addEventListener('change', update);
+    });
+    [].slice.call(document.querySelectorAll('input[name="calTheme"]')).forEach(function (r) {
+      r.addEventListener('change', update);
+    });
+    update();
+  })();
+})();
+</script>
+<script src="/assets/js/ai.js?v=20261109a" defer></script>
+</body>
+</html>

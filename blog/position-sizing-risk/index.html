@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Position Sizing: The One Formula That Keeps You in the Game — CoreX Blog</title>
+<meta name="description" content="Risk per trade, stop distance and contract value — the three numbers behind every position, worked through with forex, crypto and gold examples you can copy.">
+<link rel="canonical" href="https://corex.site.je/blog/position-sizing-risk/">
+<meta property="og:title" content="Position Sizing: The One Formula That Keeps You in the Game">
+<meta property="og:description" content="Risk per trade, stop distance and contract value — the three numbers behind every position, worked through with forex, crypto and gold examples you can copy.">
+<meta property="og:type" content="article">
+<meta property="article:published_time" content="2026-10-04">
+<meta property="og:url" content="https://corex.site.je/blog/position-sizing-risk/">
+<meta name="author" content="Abdul Mateen">
+<meta property="og:image" content="https://corex.site.je/assets/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://corex.site.je/assets/img/og.jpg">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/img/favicon-48.png">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/css/site.css?v=20261021c">
+<link rel="stylesheet" href="/blog/blog.css?v=20261205a">
+<script>
+(function(){try{var t=localStorage.getItem('cx-site-theme');if(!t)t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"Position Sizing: The One Formula That Keeps You in the Game","description":"Risk per trade, stop distance and contract value — the three numbers behind every position, worked through with forex, crypto and gold examples you can copy.","datePublished":"2026-10-04","author":{"@type":"Person","name":"Abdul Mateen","url":"https://am.infy.uk"},"publisher":{"@type":"Organization","name":"CoreX","logo":{"@type":"ImageObject","url":"https://corex.site.je/assets/img/logo-96.png"}},"mainEntityOfPage":"https://corex.site.je/blog/position-sizing-risk/"}
+</script>
+  <script>if('serviceWorker' in navigator){try{addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}catch(e){}}</script>
+</head>
+<body>
+
+<header class="nav" id="siteNav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="/">
+      <img src="/assets/img/logo-96.png" alt="CoreX logo" width="30" height="30" decoding="async">
+      <span>CoreX&nbsp;<small>Terminal</small></span>
+    </a>
+    <nav class="nav-links" id="navLinks">
+      <a href="/#markets">Markets</a>
+      <a href="/screener/">Screener</a>
+      <a href="/heatmap/">Heatmap</a>
+      <a href="/blog/" aria-current="page">Blog</a>
+      <a href="/app/">App</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="icon-btn" id="themeBtn" aria-label="Switch theme">
+        <svg class="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M19.1 4.9l-1.7 1.7M6.6 17.4l-1.7 1.7"/></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" style="display:none"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a7 7 0 1 0 10.7 10.7z"/></svg>
+      </button>
+      <a class="btn btn-primary btn-sm" href="/chart/">Launch</a>
+      <button class="icon-btn burger" id="navBurger" aria-label="Menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<article data-slug="position-sizing-risk">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/blog/">Blog</a><span>/</span><b>Position sizing</b></nav>
+    <header class="post-head">
+      <div class="bc-meta"><span class="bc-tag">Risk</span><span class="dot-sep"></span><time datetime="2026-10-04">Oct 4, 2026</time><span class="dot-sep"></span><span>9 min read</span></div>
+      <h1>Position Sizing: The One Formula That Keeps You in the Game</h1>
+      <p class="lead">You cannot control the next tick. You cannot control spreads, slippage or the news. There is exactly one lever you own on every single trade — <b>how big it is</b> — and most traders leave it to feel.</p>
+      <div class="post-byline"><span class="avatar" aria-hidden="true">AM</span><span>By <b>Abdul Mateen</b></span><span class="dot-sep"></span><span>Founder, CoreX</span></div>
+    </header>
+  </div>
+
+  <div class="wrap">
+    <div class="post-hero cov-gold" aria-hidden="true"><svg viewBox="0 0 200 120" fill="none" xmlns="http://www.w3.org/2000/svg"><g stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M100 12 L154 31 V60 C154 88 130 102 100 112 C70 102 46 88 46 60 V31 Z" fill="currentColor" fill-opacity="0.10"/><path class="c-up" d="M82 60 l13 13 25 -28" stroke-width="5"/></g></svg></div>
+  </div>
+
+  <main class="wrap prose post-body">
+
+    <p>Every blown account tells the same story from a different angle: not a bad indicator, not a bad market — a position that was too big for the distance between entry and the exit that would prove the idea wrong. Sizing is the unglamorous math that keeps you at the table long enough for any edge you have to actually show up.</p>
+
+    <h2>The formula</h2>
+    <blockquote><b>Size = (Account × Risk&nbsp;%) ÷ (Stop distance × value per unit)</b></blockquote>
+    <p>Three inputs, and you control all three:</p>
+    <ul>
+      <li><b>Account × Risk&nbsp;%</b> — the money you may lose on this trade. Between 0.25% and 1% per trade is the professional band. 2% on a good day, for experienced traders, in liquid markets.</li>
+      <li><b>Stop distance</b> — chosen by <em>structure</em> (below the swing, beyond the level), never by how much margin you feel like using.</li>
+      <li><b>Value per unit</b> — what one unit of the instrument moving one tick is worth in your account currency. This is the number people get wrong; check your broker's contract specification.</li>
+    </ul>
+
+    <h2>Three worked examples</h2>
+    <table>
+      <tr><th>Trade</th><th>Account</th><th>Risk (1%)</th><th>Stop</th><th>Unit value</th><th>Size</th></tr>
+      <tr><td>EURUSD long</td><td>$5,000</td><td>$50</td><td>10 pips</td><td>$0.10/pip per 0.01 lot</td><td><b>0.50 lots</b></td></tr>
+      <tr><td>BTCUSDT long</td><td>$10,000</td><td>$100</td><td>$600 (1.5%)</td><td>$1 price move per 1 unit</td><td><b>≈ $6,600 notional</b></td></tr>
+      <tr><td>XAUUSD long</td><td>$5,000</td><td>$50</td><td>$3.00/oz</td><td>$1/oz per 0.01 lot</td><td><b>0.16 lots</b></td></tr>
+    </table>
+    <p>Walk the gold one through: a 0.01-lot position controls 1&nbsp;oz, so a $3.00 stop risks $3 per 0.01 lot. $50 ÷ $3 = 16.6 → round <b>down</b> to 0.16 lots. Always round down; the market never refunds the rounding error.</p>
+    <div class="card-note"><b>Verify contract values.</b> 1 lot of gold is 100&nbsp;oz at most brokers but index CFDs and crypto lots vary wildly by venue. Rehearse the arithmetic in <a href="/chart/">CoreX's paper mode</a> before risking a cent — the paper terminal uses realistic sizing, and mistakes there cost nothing.</div>
+
+    <h2>Leverage is not risk</h2>
+    <p>The most persistent confusion in retail trading. Leverage determines how much <b>margin</b> the broker blocks; risk is decided by <b>size × stop distance</b> and nothing else. A 500:1 account trading 0.01 lots with a 10-pip stop risks a dollar. A 5:1 account trading ten times too big risks ruin. Stop asking what leverage <em>allows</em> and start asking what the formula <em>permits</em>.</p>
+
+    <h2>Why the percentages feel wrong (and are right)</h2>
+    <table>
+      <tr><th>Drawdown</th><th>Gain needed to recover</th></tr>
+      <tr><td>−5%</td><td>+5.3%</td></tr>
+      <tr><td>−10%</td><td>+11.1%</td></tr>
+      <tr><td>−20%</td><td>+25.0%</td></tr>
+      <tr><td>−33%</td><td>+49.3%</td></tr>
+      <tr><td>−50%</td><td>+100%</td></tr>
+    </table>
+    <p>Losses compound against you asymmetrically. Ten 1%-risk losses in a row — a completely ordinary losing streak for a good system — leaves you down about 9.6%, needing +10.6% to recover. Ten 10%-risk losses leave you needing +159%. The first is weather; the second is extinction.</p>
+
+    <h2>The 60-second pre-trade checklist</h2>
+    <ul>
+      <li>Stop level chosen by structure, written down <em>before</em> entry.</li>
+      <li>Risk % picked for this trade (0.25–1%, less when trying something new).</li>
+      <li>Size computed from the formula — and rounded down.</li>
+      <li>Contract value checked against the venue's spec, not remembered from the last market.</li>
+      <li>If any number is a feeling, don't click. The chart will still be there tomorrow.</li>
+    </ul>
+    <div class="card-note"><b>Not financial advice.</b> Everything here is education, not a recommendation to buy or sell. Markets can move against any setup; size every position so that being wrong is boring. See the <a href="/terms.html">risk disclosure</a> before trading real funds.</div>
+  </main>
+
+  <div class="wrap">
+    <div class="pager" id="cxPager" aria-label="Post navigation"></div>
+    <section class="related"><h2>Keep reading</h2><div class="bc-grid" id="cxRelated"></div></section>
+    <div class="post-cta">
+      <p><b>Every tool mentioned here ships free in CoreX.</b> One terminal, no subscription, no trackers — your keys never leave your device.</p>
+      <div class="cta-btns"><a class="btn btn-primary" href="/chart/">Open the live terminal</a></div>
+    </div>
+  </div>
+</article>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <img src="/assets/img/logo.png" alt="CoreX logo" width="38" height="38" decoding="async" loading="lazy">
+        <p><b>CoreX</b> — an open-source, privacy-first trading terminal by Abdul Mateen, part of the Aegis Ecosystem. Your keys, your data, your rules.</p>
+      </div>
+      <div class="foot-col">
+        <h5>Terminal</h5>
+        <a href="/chart/">Trading Terminal</a>
+        <a href="/screener/">Market Screener</a>
+        <a href="/app">Android app</a>
+        <a href="/index.html#features">Features</a>
+        <a href="/index.html#why">Why CoreX</a>
+      </div>
+      <div class="foot-col">
+        <h5>Resources</h5>
+        <a href="/docs/trading-guide.html">Trading guide</a>
+        <a href="/blog/">Blog</a>
+        <a href="/docs/security.html">Security explained</a>
+        <a href="/index.html#faq">FAQ</a>
+        <a href="/widgets/">Widgets</a>
+        <a href="/donate.html">Donate</a>
+      </div>
+      <div class="foot-col">
+        <h5>Legal</h5>
+        <a href="/transparency.html">Transparency &amp; open source</a>
+        <a href="/privacy.html">Privacy policy</a>
+        <a href="/terms.html">Terms of service</a>
+        <a href="/index.html#official">Official channels</a>
+        <a href="https://aegis-eco.pages.dev" target="_blank" rel="noopener">Aegis Ecosystem</a>
+        <a href="https://github.com/abdul-mateen-14" target="_blank" rel="noopener">Official GitHub</a>
+      </div>
+    </div>
+    <div class="foot-base">
+      <span>© <span id="yearNow">2026</span> CoreX by Abdul Mateen. All rights reserved.</span>
+      <span class="lock"><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>No trackers on this site — zero third-party requests by default.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="/blog/posts.js?v=20261205a" defer></script>
+<script src="/assets/js/site.js?v=20261205a" defer></script>
+<script src="/assets/js/ai.js?v=20261109a" defer></script>
+<script src="/assets/js/fork-banner.js" defer></script>
+</body>
+</html>

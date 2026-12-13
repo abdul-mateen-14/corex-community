@@ -1,0 +1,10 @@
+# CoreX — corex.site.je
+User-agent: *
+Disallow: /api/
+Disallow: /screener/api/
+Disallow: /light/go.php
+Disallow: /dark/go.php
+Disallow: /light/index.php
+Disallow: /dark/index.php
+
+Sitemap: https://corex.site.je/sitemap.xml

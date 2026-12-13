@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- v58 pre-paint theme boot - resolves the theme BEFORE any CSS or paint
+       so dark users never flash the light chrome. ?theme= wins (legacy
+       /light|dark links + the share viewer), then the saved preference.
+       js/theme.js owns the runtime from here on. -->
+  <script>
+  (function () {
+    var t = 'light';
+    try {
+      var q = new URLSearchParams(location.search).get('theme');
+      if (q === 'light' || q === 'dark') t = q;
+      else t = localStorage.getItem('corex_theme') || 'light';
+    } catch (e) { /* ancient engine */ }
+    if (t !== 'dark') t = 'light';
+    document.documentElement.dataset.theme = t;
+    window.__CX_BOOT_THEME = t;
+  })();
+  </script>
+
+  <!-- v52.9 pre-CSS bridge: paints the branded splash before style.css lands
+       (slow-TTFB hosts). Every rule below is equivalent to the real
+       stylesheet, so there is no visual snap when the full CSS takes over. -->
+  <style>
+    html { --panel: #ffffff; --text: #0d0f12; --text-2: #565c64; --chip: rgba(12, 14, 18, 0.045); background: #eceef2; color-scheme: light; }
+    html[data-theme='dark'] { --panel: #0e0f13; --text: #f4f6f7; --text-2: #9ba1a8; --chip: rgba(255, 255, 255, 0.055); background: #060608; color-scheme: dark; }
+    html[data-theme='dark'] .splash-logo { box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55); border-color: rgba(255, 255, 255, 0.10); }
+    /* v59.5 — theme-aware splash logo: the dark boot paints the dark-brand
+       tile (same mark, inverted ink) instead of the light one. Pure CSS,
+       driven by the data-theme the boot script set before first paint —
+       no flash, works before style.css and before any JS. */
+    .splash-logo-dark { display: none; }
+    html[data-theme='dark'] .splash-logo-light { display: none; }
+    html[data-theme='dark'] .splash-logo-dark { display: block; }
+    #splash { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; background: var(--panel); transition: opacity 0.45s ease; font-family: -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; }
+    #splash.done { opacity: 0; pointer-events: none; }
+    .splash-inner { display: flex; flex-direction: column; align-items: center; gap: 11px; }
+    .splash-logo { width: 74px; height: 74px; border-radius: 18px; box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35); border: 1px solid rgba(15, 23, 42, 0.12); animation: splash-pulse 1.6s ease-in-out infinite; }
+    .splash-name { font-size: 27px; font-weight: 800; letter-spacing: -0.02em; color: var(--text); }
+    .splash-sub { color: var(--text-2); font-size: 12px; }
+    .splash-bar { width: 156px; height: 3px; margin-top: 4px; border-radius: 2px; background: var(--chip); overflow: hidden; }
+    .splash-bar span { display: block; width: 42%; height: 100%; border-radius: 2px; background: linear-gradient(90deg, transparent, var(--text), transparent); animation: splash-slide 1.1s ease-in-out infinite; }
+    @keyframes splash-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+    @keyframes splash-slide { 0% { transform: translateX(-120%); } 100% { transform: translateX(330%); } }
+    @media (prefers-reduced-motion: reduce) { .splash-logo, .splash-bar span { animation: none; } }
+  </style>
+  <title>CoreX chart</title>
+  <meta name="robots" content="noindex" />
+  <meta name="description" content="CoreX live market chart widget — embeddable candlestick and line charts." />
+  <link rel="icon" type="image/x-icon" href="assets/favicon.ico?v=20261211a" data-cx-fav="ico" data-light="assets/favicon.ico?v=20261211a" data-dark="assets/favicon-dark.ico?v=20261211a" />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=20261211a" data-cx-fav="32" data-light="assets/favicon-32.png?v=20261211a" data-dark="assets/favicon-32-dark.png?v=20261211a" />
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png?v=20261211a" data-cx-fav="16" data-light="assets/favicon-16.png?v=20261211a" data-dark="assets/favicon-16-dark.png?v=20261211a" />
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=20261211a" data-cx-fav="touch" data-light="assets/apple-touch-icon.png?v=20261211a" data-dark="assets/apple-touch-icon-dark.png?v=20261211a" />
+  <meta property="og:image" content="https://corex.site.je/assets/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://corex.site.je/assets/img/og.jpg">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=20261211a" />
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png?v=20261211a" />
+  <meta name="theme-color" content="#ffffff" />
+  <!-- v58 parse-time favicon pick - swaps to the dark set before first paint;
+       js/theme.js keeps the hrefs in sync on every later theme change. -->
+  <script>
+  (function () {
+    if (window.__CX_BOOT_THEME !== 'dark') return;
+    try {
+      var favs = document.querySelectorAll('link[data-cx-fav]');
+      for (var i = 0; i < favs.length; i++) {
+        var d = favs[i].getAttribute('data-dark');
+        if (d) favs[i].setAttribute('href', d);
+      }
+    } catch (e) { /* keep light default */ }
+  })();
+  </script>
+  <link rel="stylesheet" href="css/style.css?v=20261213a" />
+  <script>if('serviceWorker' in navigator){try{addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}catch(e){}}</script>
+</head>
+<body class="embed">
+  <!-- ============================ SPLASH / LOADING SCREEN ============================ -->
+  <div id="splash" aria-hidden="true">
+    <div class="splash-inner">
+      <img src="data:image/png;base64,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" alt="CoreX" class="splash-logo splash-logo-light" />
+      <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAMAAADVRocKAAAAflBMVEUAAAD9/f1kZGQ3ODeIiIhGRkYWFha3t7fY2NgmJibo6OhXV1enqKfHx8eWlpZmZmZ4eHgfICBAPz9/f4CBgn/AwL8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD180fAAAAIHRSTlP//wD/////////////////////////AAAAAAAAAAAAAKgSxq4AAANaSURBVHja7VrZkuMgDIThMgYDe/3/r65PcRjbygSmaqdWT06C1dBqCRGbfJyMvGEVbw29VzFIW+9nDNLBf4ZAOrjPIEgf/xGBdPIPCKSX/wOBdPO/I5B+/jeELwEgpCMC6el/QegE8FP0BJBeUR4BWrtnbqSU+oOj1gBG0dX6ADA+0N0MADQ0PVIw0UWUegIA1jauQgizulQHgG4KsLqdliuIgWwPoOYLd/gf+wAICMFI2gO4hCA6tAcYNRBk7RaQBrLki8kVwANBM/8WAcBMcNY67m8ULXbJqyUCckiSWOBzfubTwvBgd/MFwEwQPwhCTF7Rwqa9tDCaJVIEMPDTs0CloxVTW2oG+JwCTDPlR5XwT/7FQKs2bouAauMTAMsA+TG6nl4az0iaWQcATTS2Bt34X1MpJ0lA4ZzSSZAn3d2vISEJAAIygdMdY+Oh+KwzkvZLFgkSmJpy3O6MlvIH88mXm0I4ULYCDBIW5Z427JTvKGdxQIT9C9CZ2xbgsSkQBTrmaw35/FgeeSDWoBU0ssrakhLAkzoigdjHGjHdtARmS93aUIMliOVqLJcnq2MdkSO2RvBXdiMeSz+2RpA/tBALQhAmKu+xT4Gl4loatoUV7gq4O3BrPUiaCXL4mwxF1qtIkom1C9EpBopMF0hwG7dhhxjvPtG28pht7QB0JWyoXh0HYNRwzmf70nJvpqOXZmY43bFkm2gQ5L1qTyeClp1teFemOgxpv5IStPV0/L1E+x3rsy1XvPd04q1SoVXeWiTzCfvlM0nTLUcgsl/56NjTcbSMqjuHzzf+EEXNsRnKShYyjmgmMp2s1qL3kYleK7XYTlVSI2Lwnkjy1+f0pDdi6UiRt4PssQAXLdZJQ9OqMV1I1mFJShsvBbORYYwO7XLCVoUa8CRlJxvFDWPC29ifLg6DjASZ88wYNtmqtjmUtCwaLyhJPDbviTNdmxl/IQyF2WJEqCuQfRbBFXOdLsL3mG6sfggMJdvs6uzyWJNqx9hBlEHilxsWomtgtnAfTiVpuKk0mB5DezvAHwlJZRKOb8au/hmZzSEbH82MMaLtf2//7ZvaR2/33wDg33xI9LUA3R/UfYNnmf0f9/Z/YN3/kXv/lwb6v/bQ/8WNL3j1pP/LMz1e//kLsL4bT8QEDvMAAAAASUVORK5CYII=" alt="" aria-hidden="true" class="splash-logo splash-logo-dark" />
+      <div class="splash-name">CoreX</div>
+      <div class="splash-sub">Loading market data…</div>
+      <div class="splash-bar"><span></span></div>
+    </div>
+  </div>
+
+  <!-- ============================ MINI HEADER ============================ -->
+  <header id="embed-top">
+    <a class="brand" href="./" target="_blank" rel="noopener" title="Open CoreX">
+      <img src="assets/logo.png?v=20261211a" alt="CoreX" class="brand-logo" data-cx-logo="1" data-light="assets/logo.png?v=20261211a" data-dark="assets/logo-dark.png?v=20261211a" />
+      <span class="brand-name">CoreX</span>
+    </a>
+    <span class="embed-sym" id="embed-sym">—</span>
+    <span class="embed-price-wrap">
+      <span class="last-price" id="last-price">—</span>
+      <span class="chg-pct" id="chg-pct"></span>
+    </span>
+    <div class="tf-group" id="tf-group" role="radiogroup" aria-label="Timeframe"></div>
+    <div class="ctype-group" id="ctype-group" role="radiogroup" aria-label="Chart type">
+      <button class="icon-btn" id="ctype-hollow" data-ctype="hollow" role="radio" aria-checked="true" title="Candlestick chart">
+        <svg viewBox="0 0 24 24" width="16" height="16"><g stroke="currentColor" stroke-width="1.6" fill="none"><path d="M8 4v3M8 17v3"/><rect x="6" y="7" width="4" height="10" rx="0.5"/></g><g stroke="currentColor" stroke-width="1.6"><path d="M16 3v2M16 19v2"/><rect x="14" y="5" width="4" height="14" rx="0.5" fill="currentColor"/></g></svg>
+      </button>
+      <button class="icon-btn" id="ctype-line" data-ctype="line" role="radio" aria-checked="false" title="Line chart">
+        <svg viewBox="0 0 24 24" width="16" height="16"><path d="M3 17l5-6 4 3 6-8 3 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ============================ CHART ============================ -->
+  <main id="chart-area">
+    <div id="legend" class="legend"></div>
+    <div id="chart-host"></div>
+    <div id="chart-msg" class="chart-msg" hidden></div>
+    <a id="embed-brand" href="./" target="_blank" rel="noopener" title="Powered by CoreX">CoreX</a>
+  </main>
+
+  <script src="js/theme.js?v=20261213a" defer></script>
+  <script src="vendor/lightweight-charts.standalone.production.js?v=20261016h" defer></script>
+  <script src="js/app.js?v=20261207a" defer></script>
+  <script src="js/data.js?v=20261207a" defer></script>
+  <script src="js/embed.js?v=20261016h" defer></script>
+  <script src="js/chart.js?v=20261211a" defer></script>
+  <script>
+  /* deferred scripts always finish before DOMContentLoaded fires,
+     so COREX.data is fully initialised here - same order as before */
+  document.addEventListener('DOMContentLoaded', function () {
+    window.COREX.data.start();
+  });
+</script>
+</body>
+</html>

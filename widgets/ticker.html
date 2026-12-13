@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CoreX price ticker</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="CoreX single-symbol live price pill — a free, key-free, tracking-free embeddable widget.">
+<script>
+/* CoreX widget theme bootstrap — params: theme=dark|light|auto (default dark) */
+(function () {
+  'use strict';
+  var q = {};
+  try {
+    location.search.replace(/^\?/, '').split('&').forEach(function (kv) {
+      if (!kv) return;
+      var i = kv.indexOf('=');
+      var k = decodeURIComponent(i < 0 ? kv : kv.slice(0, i)).replace(/\+/g, ' ').toLowerCase();
+      var v = i < 0 ? '' : decodeURIComponent(kv.slice(i + 1)).replace(/\+/g, ' ');
+      q[k] = v;
+    });
+  } catch (e) {}
+  var t = String(q.theme || '').toLowerCase();
+  if (t !== 'dark' && t !== 'light' && t !== 'auto') t = 'dark';
+  window.__cxTheme = t;
+  function resolve() {
+    if (t !== 'auto') return t;
+    try { return window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; }
+    catch (e) { return 'dark'; }
+  }
+  function apply() { document.documentElement.setAttribute('data-theme', resolve()); }
+  window.__cxApplyTheme = apply;
+  try {
+    var mq = matchMedia('(prefers-color-scheme: dark)');
+    var onChange = function () { if (t === 'auto') apply(); };
+    if (mq.addEventListener) mq.addEventListener('change', onChange);
+    else if (mq.addListener) mq.addListener(onChange);
+  } catch (e) {}
+  apply();
+})();
+</script>
+<style>
+/* CoreX price ticker — fully self-contained: no site.css, no external fonts,
+   no third-party requests. Designed for a 250x48 iframe. */
+html, body { height: 100%; }
+html[data-theme="dark"] {
+  --w-panel: #12151c;
+  --w-brd: rgba(255,255,255,.10);
+  --w-brd2: rgba(255,255,255,.18);
+  --w-text: #f4f6f7;
+  --w-muted: #9ba1a8;
+  --w-faint: #686e76;
+  --w-up: #0db387;
+  --w-down: #f23645;
+  --w-chip: rgba(255,255,255,.055);
+  --w-gold: #e0a63f;
+  color-scheme: dark;
+}
+html[data-theme="light"] {
+  --w-panel: #ffffff;
+  --w-brd: rgba(12,14,18,.10);
+  --w-brd2: rgba(12,14,18,.16);
+  --w-text: #0d0f12;
+  --w-muted: #5b6169;
+  --w-faint: #8a9098;
+  --w-up: #089981;
+  --w-down: #f23645;
+  --w-chip: rgba(12,14,18,.045);
+  --w-gold: #b7791f;
+  color-scheme: light;
+}
+body {
+  margin: 0; overflow: hidden; background: transparent;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.w {
+  position: fixed; inset: 0;
+  display: flex; align-items: center; gap: 12px;
+  padding: 0 12px;
+  background: var(--w-panel);
+  border: 1px solid var(--w-brd);
+  border-radius: 11px;
+  color: var(--w-text);
+  overflow: hidden;
+}
+.w.tick-up   { animation: tickUp .7s ease-out; }
+.w.tick-down { animation: tickDown .7s ease-out; }
+@keyframes tickUp   { 0% { box-shadow: inset 0 0 0 999px rgba(13,179,135,.16); } 100% { box-shadow: inset 0 0 0 999px rgba(13,179,135,0); } }
+@keyframes tickDown { 0% { box-shadow: inset 0 0 0 999px rgba(242,54,69,.14); } 100% { box-shadow: inset 0 0 0 999px rgba(242,54,69,0); } }
+@media (prefers-reduced-motion: reduce) {
+  .w.tick-up, .w.tick-down { animation: none; }
+}
+.left { min-width: 0; }
+.sym {
+  display: block; font-size: 12.5px; font-weight: 700; letter-spacing: .02em;
+  line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.src {
+  display: block; font-size: 9px; font-weight: 550; color: var(--w-faint);
+  line-height: 1.3; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  max-width: 110px;
+}
+.right { margin-left: auto; display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+.price {
+  font-size: 16px; font-weight: 700; letter-spacing: -.01em;
+  font-variant-numeric: tabular-nums; line-height: 1;
+  white-space: nowrap;
+}
+.chip {
+  font-size: 10.5px; font-weight: 700; font-variant-numeric: tabular-nums;
+  padding: 3px 7px; border-radius: 999px; line-height: 1.2; white-space: nowrap;
+  background: var(--w-chip); color: var(--w-muted);
+}
+.chip.up   { color: var(--w-up);   background: color-mix(in srgb, var(--w-up) 12%, transparent); }
+.chip.down { color: var(--w-down); background: color-mix(in srgb, var(--w-down) 12%, transparent); }
+.dot {
+  width: 6px; height: 6px; border-radius: 50%; flex: 0 0 auto;
+  background: var(--w-gold); opacity: 0; transition: opacity .25s;
+}
+.w.delayed .dot { opacity: 1; }
+</style>
+  <script>if('serviceWorker' in navigator){try{addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}catch(e){}}</script>
+</head>
+<body>
+<div class="w" id="w" role="status">
+  <div class="left">
+    <span class="sym" id="sym">—</span>
+    <span class="src" id="src">CoreX live quote</span>
+  </div>
+  <div class="right">
+    <span class="price" id="price">—</span>
+    <span class="chip" id="chg">—</span>
+    <span class="dot" id="dot" title="Quote delayed or unavailable — last known value shown"></span>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- params ---------- */
+  var q = {};
+  try {
+    location.search.replace(/^\?/, '').split('&').forEach(function (kv) {
+      if (!kv) return;
+      var i = kv.indexOf('=');
+      var k = decodeURIComponent(i < 0 ? kv : kv.slice(0, i)).replace(/\+/g, ' ').toLowerCase();
+      var v = i < 0 ? '' : decodeURIComponent(kv.slice(i + 1)).replace(/\+/g, ' ');
+      q[k] = v;
+    });
+  } catch (e) {}
+
+  var SYMBOL = String(q.symbol || 'XAUUSD').toUpperCase().replace(/[^A-Z0-9!_^.=]/g, '') || 'XAUUSD';
+  var refresh = parseInt(q.refresh || '30', 10);
+  if (!isFinite(refresh) || refresh < 5) refresh = 5;
+  if (refresh > 600) refresh = 600;
+  var REFRESH_MS = refresh * 1000;
+
+  /* per-symbol decimal places — same conventions as the CoreX site */
+  var DEC = {
+    XAUUSD: 2, XAGUSD: 3, WTI: 2, NATGAS: 3,
+    BTCUSD: 0, ETHUSD: 2, SOLUSD: 2, XRPUSD: 4,
+    EURUSD: 4, GBPUSD: 4, USDJPY: 3, AUDUSD: 4,
+    SPX: 2, NDX: 2, DJI: 2, DAX: 2,
+    AAPL: 2, NVDA: 2, TSLA: 2, MSFT: 2
+  };
+  function decimalsFor(id, p) {
+    if (DEC[id] != null) return DEC[id];
+    var a = Math.abs(p);
+    if (a >= 1000) return 2;
+    if (a >= 1) return 4;
+    return 5;
+  }
+  function fmtPrice(id, p) {
+    if (typeof p !== 'number' || !isFinite(p)) return '—';
+    var d = decimalsFor(id, p);
+    try {
+      return p.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+    } catch (e) { return p.toFixed(d); }
+  }
+  function fmtPct(v) {
+    if (v == null || !isFinite(Number(v))) return '—';
+    var n = Number(v);
+    return (n > 0 ? '+' : '') + n.toFixed(2) + '%';
+  }
+
+  /* ---------- dom ---------- */
+  var el = {
+    w: document.getElementById('w'),
+    sym: document.getElementById('sym'),
+    src: document.getElementById('src'),
+    price: document.getElementById('price'),
+    chg: document.getElementById('chg'),
+    dot: document.getElementById('dot')
+  };
+  el.sym.textContent = SYMBOL;
+  document.title = SYMBOL + ' — CoreX ticker';
+
+  var lastGood = null;   /* last successfully rendered quote */
+  var lastPrice = null;  /* for tick flash */
+
+  function render(quote, delayed) {
+    var changed = quote && lastPrice != null &&
+                  typeof quote.p === 'number' && quote.p !== lastPrice;
+    if (quote) lastGood = quote;
+    var q = quote || lastGood;
+    if (q) {
+      if (typeof q.p === 'number') el.price.textContent = fmtPrice(SYMBOL, q.p);
+      if (q.pc == null || !isFinite(Number(q.pc))) {
+        el.chg.textContent = '—';
+        el.chg.className = 'chip';
+      } else {
+        var pc = Number(q.pc);
+        el.chg.textContent = fmtPct(pc);
+        el.chg.className = 'chip ' + (pc > 0 ? 'up' : pc < 0 ? 'down' : '');
+      }
+      if (q.ds) el.src.textContent = q.ds;
+      else if (q.src) el.src.textContent = String(q.src).toUpperCase() + ' feed';
+    }
+    el.w.classList.toggle('delayed', !!delayed);
+    if (changed) {
+      var cls = quote.p > lastPrice ? 'tick-up' : 'tick-down';
+      el.w.classList.remove('tick-up', 'tick-down');
+      void el.w.offsetWidth; /* restart the animation */
+      el.w.classList.add(cls);
+    }
+    if (quote && typeof quote.p === 'number') lastPrice = quote.p;
+  }
+
+  /* ---------- poll (one request per cycle, paused while hidden) ---------- */
+  var timer = null;
+
+  function tick() {
+    if (document.hidden) return;
+    fetch('/api/quote.php', { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (j) {
+        if (!j || !j.ok || !j.q) throw new Error('bad payload');
+        var quote = j.q[SYMBOL] || null;
+        if (quote) render(quote, false);
+        else render(null, true); /* symbol absent from feed: hold last value, show delayed */
+      })
+      .catch(function () { render(null, true); });
+  }
+
+  function start() {
+    if (timer) clearInterval(timer);
+    timer = setInterval(tick, REFRESH_MS);
+  }
+
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) { tick(); start(); }
+    else if (timer) { clearInterval(timer); timer = null; }
+  });
+
+  tick();
+  start();
+})();
+</script>
+</body>
+</html>

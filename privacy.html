@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy Policy — CoreX</title>
+<meta name="description" content="CoreX privacy policy: no required accounts, no tracking, no telemetry. What the site and the terminal store, where your exchange keys live, how the optional Cloud sync and the opt-in OS Messages mode work, and what the legacy presence system kept.">
+<meta property="og:image" content="https://corex.site.je/assets/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://corex.site.je/assets/img/og.jpg">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="assets/img/favicon-48.png">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/css/site.css?v=20261021c">
+<script>
+(function(){try{var t=localStorage.getItem('cx-site-theme');if(!t)t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();
+</script>
+  <script>if('serviceWorker' in navigator){try{addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}catch(e){}}</script>
+</head>
+<body>
+
+<header class="nav" id="siteNav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="index.html">
+      <img src="assets/img/logo-96.png" alt="CoreX logo" width="30" height="30" decoding="async">
+      <span>CoreX&nbsp;<small>Terminal</small></span>
+    </a>
+    <nav class="nav-links" id="navLinks">
+      <a href="index.html#features">Features</a>
+      <a href="index.html#editions">Editions</a>
+      <a href="index.html#vision">Vision</a>
+      <a href="index.html#faq">FAQ</a>
+      <a href="/blog/">Blog</a>
+      <a href="/app">App</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="terms.html">Terms</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="icon-btn" id="themeBtn" aria-label="Switch theme">
+        <svg class="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M19.1 4.9l-1.7 1.7M6.6 17.4l-1.7 1.7"/></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" style="display:none"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a7 7 0 1 0 10.7 10.7z"/></svg>
+      </button>
+      <a class="btn btn-primary btn-sm" href="/chart/">Launch</a>
+      <button class="icon-btn burger" id="navBurger" aria-label="Menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<section class="page-hero">
+  <div class="wrap">
+    <h1>Privacy Policy</h1>
+    <p class="lead">The short version: CoreX has no required accounts, no tracking and no telemetry. Your trading data and your keys live in your browser. The only server-side extras are <b>optional</b> — an end-to-end-encrypted Cloud sync, a push-notification registry, and the opt-in <b>OS Messages</b> mode inside Pip — all detailed below. This page explains exactly what is stored, where, and why.</p>
+    <div class="card-note" style="margin-top:14px"><b>Updated October 30, 2026:</b> added <b>OS Messages</b> (section 6) — the optional, end-to-end-encrypted messaging mode inside the Pip assistant that connects to your own OS messenger account. Sections after it were renumbered; nothing about the terminal's default behaviour changed — everything still stays on your device unless you opt in.</div>
+  </div>
+</section>
+
+<main class="wrap prose">
+  <h2>1. What this website stores</h2>
+  <p>The marketing site (<b>corex.site.je</b>) is static HTML with one tiny, functional exception — the <b>presence system</b>, kept only for compatibility with the legacy entry-gate path (go.php → gate.php):</p>
+  <ul>
+    <li><b>Theme preference.</b> Your light/dark choice for these pages is saved in your browser's <code>localStorage</code> under <code>cx-site-theme</code>. It never leaves your device.</li>
+    <li><b>Seat cookie.</b> If the legacy gate ever runs, it sets a functional cookie (<code>cx_seat_light</code> or <code>cx_seat_dark</code>) containing a <b>random, meaningless id</b>. It is not linked to any identity and is cleared by your browser when the session ends.</li>
+    <li><b>Presence store.</b> The legacy gate updates a server-side file that contains exactly two things per active visitor: the <b>random seat id</b> and the <b>unix timestamp</b> of the last ping. That's it.</li>
+  </ul>
+  <div class="card-note"><b>We do not store IP addresses, user agents, fingerprints, referrers or any profile</b> in the presence system. Seats expire automatically after a few minutes of silence and are deleted. The live visitor badge that read this store has been retired from the landing page — no counts are shown anywhere, and there is no seat cap: nothing ever gates access.</div>
+
+  <h2>2. What the CoreX terminal stores</h2>
+  <p>The terminal itself is a browser application. By default, all of your work persists in <b>your browser's localStorage only</b> — on your device:</p>
+  <ul>
+    <li>drawings (per symbol), alerts, watchlist, layout and last-used symbol/timeframe;</li>
+    <li>your exchange accounts for Binance, Bybit, OKX, Bitget, MEXC — <b>including API keys and secrets</b>;</li>
+    <li>MT5 bridge account entries (label, server, symbol suffix and an access key shared only with your own Bridge EA).</li>
+  </ul>
+  <p>The Trade panel's <b>Backup</b> button exports this data so you can move devices yourself. Nothing is uploaded anywhere by CoreX — unless you turn on the optional Cloud sync described next.</p>
+
+  <h2>3. CoreX Cloud — the optional, end-to-end-encrypted sync</h2>
+  <p>CoreX Cloud is <b>optional</b>. Without it, nothing in this section applies — the terminal is fully functional and everything stays in your browser. If you create a cloud account, here is exactly what exists on the relay:</p>
+  <ul>
+    <li><b>Account:</b> a <b>username</b> (handle — no email, no profile), a <b>salt</b>, and the <b>SHA-256 hash of a key derived from your password</b>. Your password itself is never sent anywhere — signing in simply proves your device can derive the same key.</li>
+    <li><b>Your workspace:</b> one <b>AES-GCM ciphertext blob</b> per account — drawings, alerts and indicator layouts, encrypted in your browser with a key derived from your password. The relay stores the blob but <b>cannot read a byte of it</b>.</li>
+    <li><b>Session tokens:</b> only the <b>SHA-256 hash</b> of each bearer token is kept (leaked database rows can't be replayed); tokens expire after ~90 days of disuse.</li>
+  </ul>
+
+  <h2>4. Push notifications — opt in per device</h2>
+  <p>Push is <b>opt in per device</b> — one tap in the chart's Alerts panel (“Push on this device”) and reversible the same way. When enabled, the relay keeps a small registry so alerts can find your devices:</p>
+  <ul>
+    <li><b>Browsers (web push, RFC 8291):</b> the <b>endpoint URL</b> your browser generates plus your device's <b>public encryption keys</b>. Messages are encrypted to your device's keys before they leave the relay — the registry alone cannot read them.</li>
+    <li><b>Android app (Firebase):</b> an opaque <b>FCM registration token</b> plus an optional platform label. Firebase delivers the notification with a <b>generic text</b> by default — your alert details stay out of Google's network.</li>
+    <li><b>Fired-alert events:</b> to deliver a notification the relay briefly stores the alert's <b>id, title and body</b> — auto-deleted after <b>7 days</b>. Device entries idle for <b>180 days</b> are pruned automatically.</li>
+  </ul>
+  <div class="card-note"><b>No identifiers are attached to any of it:</b> no email, no IP addresses, no analytics, no tracking fields. The web-push registry holds an endpoint and public keys; the Android registry holds an opaque token; the cloud blob is ciphertext. Each entry can only <i>receive</i> what was encrypted for it — it can never be read backwards into a person.</div>
+
+  <h2>5. Your API keys — and why they never leave your device</h2>
+  <p>This is the core privacy promise of CoreX. Exchange API keys and secrets are <b>stored in your browser and every order is signed on your device</b> (HMAC in JavaScript). The server-side code only relays <b>already-signed</b> requests to the exchange — it never sees a key or secret, and cannot place, modify or cancel an order on its own. Your MT5 login and password are typed only into your MT5 terminal; the Bridge Expert Advisor executes queued orders locally, sharing nothing except an access key you generated.</p>
+  <p>Practical advice that applies regardless of CoreX: create exchange keys with <b>trade permission only</b> (never withdrawals), prefer testnet/demo environments first, and revoke keys you no longer use at the exchange's website.</p>
+
+  <h2>6. OS Messages — the one opt-in messaging door</h2>
+  <p>Pip (the small assistant on every CoreX page) is fully local by default. Its <b>Messages</b> mode is the single deliberate exception: open it and Pip loads one extra module (<code>os-messages.js</code>) that connects to <b>OS</b> — <a href="https://os-cloudflare.pages.dev" rel="noopener">os-cloudflare.pages.dev</a>, the founder's own end-to-end encrypted messenger, operated as a separate service on Cloudflare Pages. Until you open Messages, nothing is loaded and nothing is sent.</p>
+  <p><b>What Pip stores on your device (localStorage only):</b></p>
+  <ul>
+    <li>your <b>OS API key</b> (<code>osk_…</code> — created by you in OS → Settings → API access, revocable there at any time);</li>
+    <li>one <b>ECDH P-256 keypair</b> used to seal 1:1 chats (the private half never leaves the device — it is only exported to localStorage so the same key survives a reload and the other side's app can keep encrypting to it);</li>
+    <li>a <b>mirror of your conversations</b> (message text, sender handle, timestamp — capped per chat) plus the delivery cursors needed to resume, so your history survives reloads even though the OS relay is <b>deliver-once and keeps no history</b>;</li>
+    <li>an <b>unread counter</b> for the launcher badge. Group epoch keys are deliberately <b>kept in memory only</b> and re-fetched on demand — never written to storage.</li>
+  </ul>
+  <p><b>What crosses the wire:</b> requests go <b>only to os-cloudflare.pages.dev</b> — never to CoreX's own servers. They carry your API key as a bearer token, your <b>public</b> ECDH key when a chat is opened, and message payloads as <b>ciphertext</b> (AES-256-GCM, sealed in your browser) with minimal envelope metadata: the sender handle and a timestamp. The OS relay sees exactly what any OS client shows it: the SHA-256 hash of your key, published public keys, ciphertext it cannot read (deleted on delivery for 1:1; kept 24 hours for groups), and your <b>about</b> blurb and handle on profile/roster lookups. No IP logs, analytics or trackers are added by CoreX; OS itself is governed by its own documentation (<a href="https://os-cloudflare.pages.dev/docs/" rel="noopener">/docs/</a>).</p>
+  <div class="card-note"><b>Two honest caveats, also shown inside the panel:</b> ① Like two OS tabs, Pip and the OS web app are <i>one client at a time</i> per chat — if both are open, they compete for the same encryption slot. ② Group keys are issued by the OS server to members (that is what lets someone who was offline for 20 hours still read every message). If your threat model requires zero server custody, use 1:1 — its keys are device-only.</div>
+
+  <h2>7. Third parties involved when you use CoreX</h2>
+  <ul>
+    <li><b>Market data:</b> OANDA (gold, silver, forex &amp; CFD quotes — fetched through the site's same-origin <code>api/oanda.php</code> proxy using the <b>owner's own OANDA token</b>, kept server-side), Binance (crypto, WebSocket/REST — public endpoints), Yahoo Finance (futures and fallback), Forex Factory (weekly economic calendar via <code>api/news.php</code>). <b>You never need an API key, account or token for market data</b> — the feeds run on the owner's own server-side credentials; keys only enter the picture when <b>you</b> connect your own exchange for trading (section 5).</li>
+    <li><b>Homepage live prices:</b> the landing page's price widgets are fed by <code>api/quote.php</code>, which fetches public quotes from OANDA, Binance and Yahoo <b>server-side</b> and caches one combined payload for all visitors. Your device only ever contacts corex.site.je for these — no identifiers beyond the request itself, and the cache holds price data only.</li>
+    <li><b>Trading:</b> your chosen exchanges (Binance, Bybit, OKX, Bitget, MEXC…) receive your signed requests directly or through the site's whitelisted forwarder.</li>
+    <li><b>CoreX relay (optional features):</b> cloud sync, push notifications and the public market-data proxy run on a small first-party Cloudflare Worker with its own database. It stores exactly what sections 3 and 4 list — nothing else: no keys, no IP logs, no analytics. If you never use Cloud sync or push, the relay holds nothing about you.</li>
+    <li><b>OS messenger (strictly opt-in):</b> when you open Pip's Messages mode, <code>os-cloudflare.pages.dev</code> receives your API key (as a bearer token), your public ECDH keys and ciphertext payloads as described in section 6 — nothing else, and nothing at all when you never open Messages.</li>
+    <li><b>Chart engine (bundled open source):</b> the charting library inside the terminal is TradingView's open-source <b>Lightweight Charts</b> (Apache License 2.0 — a version modified by CoreX, disclosed in the <a href="terms.html">Terms of Service</a> §9 and on the <a href="transparency.html">transparency page</a>). It is served from the site itself and runs entirely in your browser: it makes <b>no third-party requests</b>, sends nothing anywhere, and holds nothing about you.</li>
+    <li><b>Hosting:</b> corex.site.je (and the hosts of the legacy chart editions) run on commercial shared hosting. Standard server infrastructure may keep operational logs outside CoreX's control; CoreX's own code adds nothing to them.</li>
+  </ul>
+  <p>These services receive your requests when you use the terminal — for prices, calendars and order execution — and are governed by their own policies. CoreX sends them nothing about you beyond what trading inherently requires.</p>
+
+  <h2>8. What CoreX deliberately does not do</h2>
+  <ul>
+    <li>No required accounts, no sign-up walls, no email lists. The only account is the optional CoreX Cloud account you create yourself (section 3).</li>
+    <li>No analytics, tracking pixels, ads or affiliate scripts — by default this site loads <b>zero third-party resources</b> (even fonts are local system fonts). Pip's optional Messages mode is the single, explicitly opt-in exception (section 6): one module from your own OS account's host, loaded only when you open Messages.</li>
+    <li>No selling, sharing or enriching of data — there is no data to sell.</li>
+    <li>No server-side storage of keys, secrets, MT5 passwords or trade history — <b>ever</b>. Drawings, alerts and watchlists leave your device only if you enable Cloud sync, and then only as ciphertext the relay cannot read.</li>
+  </ul>
+
+  <h2>9. Your controls</h2>
+  <ul>
+    <li><b>Erase everything:</b> clearing site data / localStorage in your browser removes all terminal data, including keys. Nothing remains server-side.</li>
+    <li><b>Revoke keys:</b> delete API keys at the exchange's website at any time; they become useless instantly everywhere.</li>
+    <li><b>Move data:</b> use Trade panel → Backup to export your setup and import it on another device.</li>
+    <li><b>Cloud account:</b> sign out from the Cloud menu to kill the session token — local data stays on the device. Deleting your cloud account erases the handle, the encrypted blob and every push registration for that account.</li>
+    <li><b>Push:</b> toggling “Push on this device” off removes that device's registry entry immediately; idle entries are pruned automatically after 180 days.</li>
+    <li><b>OS Messages:</b> sign out inside the panel to remove the stored <code>osk_</code> key and ECDH identity, or <b>“sign out & erase”</b> to also wipe every local message mirror and cursor. Revoking the key in OS → Settings → API access cuts access off instantly from the other side. Clearing site data does the same, locally.</li>
+    <li><b>Seat cookie:</b> clearing cookies removes it; a new random one is issued on your next visit.</li>
+  </ul>
+
+  <h2>10. Children &amp; changes</h2>
+  <p>CoreX is a trading tool and is not directed at children. If this policy changes, the updated version will be published on this page with a revised date; material changes to how data is handled will be summarised at the top of the page.</p>
+
+  <h2>11. Contact</h2>
+  <p>Questions about this policy, the presence system, the cloud relay or OS Messages can be sent to the founder: <b>Abdul Mateen</b> — via the contact channel published on the main site.</p>
+  <p style="color:var(--faint);font-size:13px">Last updated: December 14, 2026</p>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <img src="/assets/img/logo.png" alt="CoreX logo" width="38" height="38" decoding="async" loading="lazy">
+        <p><b>CoreX</b> — an open-source, privacy-first trading terminal by Abdul Mateen, part of the Aegis Ecosystem. Your keys, your data, your rules.</p>
+      </div>
+      <div class="foot-col">
+        <h5>Terminal</h5>
+        <a href="/chart/">Trading Terminal</a>
+        <a href="/screener/">Market Screener</a>
+        <a href="/app">Android app</a>
+        <a href="/index.html#features">Features</a>
+        <a href="/index.html#why">Why CoreX</a>
+      </div>
+      <div class="foot-col">
+        <h5>Resources</h5>
+        <a href="/docs/trading-guide.html">Trading guide</a>
+        <a href="/blog/">Blog</a>
+        <a href="/docs/security.html">Security explained</a>
+        <a href="/index.html#faq">FAQ</a>
+        <a href="/widgets/">Widgets</a>
+        <a href="/donate.html">Donate</a>
+      </div>
+      <div class="foot-col">
+        <h5>Legal</h5>
+        <a href="/transparency.html">Transparency &amp; open source</a>
+        <a href="/privacy.html">Privacy policy</a>
+        <a href="/terms.html">Terms of service</a>
+        <a href="/index.html#official">Official channels</a>
+        <a href="https://aegis-eco.pages.dev" target="_blank" rel="noopener">Aegis Ecosystem</a>
+        <a href="https://github.com/abdul-mateen-14" target="_blank" rel="noopener">Official GitHub</a>
+      </div>
+    </div>
+    <div class="foot-base">
+      <span>© <span id="yearNow">2026</span> CoreX by Abdul Mateen. All rights reserved.</span>
+      <span class="lock"><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>No trackers on this site — zero third-party requests by default.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/js/site.js?v=20261205a" defer></script>
+<script src="/assets/js/ai.js?v=20261109a" defer></script>
+<script src="/assets/js/fork-banner.js" defer></script>
+</body>
+</html>

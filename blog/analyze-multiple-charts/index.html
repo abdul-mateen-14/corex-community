@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Analyze Multiple Charts at the Same Time | CoreX Blog</title>
+<meta name="description" content="How to organize a multi-chart workspace: which layouts fit which questions, how to give every pane a role, and a routine for comparing markets at a glance.">
+<link rel="canonical" href="https://corex.site.je/blog/analyze-multiple-charts/">
+<meta property="og:title" content="How to Analyze Multiple Charts at the Same Time">
+<meta property="og:description" content="Which layouts fit which questions, how to give every pane a role, and a routine for comparing markets at a glance.">
+<meta property="og:type" content="article">
+<meta property="article:published_time" content="2026-10-18">
+<meta property="og:url" content="https://corex.site.je/blog/analyze-multiple-charts/">
+<meta name="author" content="Abdul Mateen">
+<meta property="og:image" content="https://corex.site.je/assets/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://corex.site.je/assets/img/og.jpg">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/img/favicon-48.png">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/css/site.css?v=20261021c">
+<link rel="stylesheet" href="/blog/blog.css?v=20261205a">
+<script>
+(function(){try{var t=localStorage.getItem('cx-site-theme');if(!t)t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"How to Analyze Multiple Charts at the Same Time","description":"Which layouts fit which questions, how to give every pane a role, and a routine for comparing markets at a glance.","datePublished":"2026-10-18","author":{"@type":"Person","name":"Abdul Mateen","url":"https://am.infy.uk"},"publisher":{"@type":"Organization","name":"CoreX","logo":{"@type":"ImageObject","url":"https://corex.site.je/assets/img/logo-96.png"}},"mainEntityOfPage":"https://corex.site.je/blog/analyze-multiple-charts/"}
+</script>
+  <script>if('serviceWorker' in navigator){try{addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}catch(e){}}</script>
+</head>
+<body>
+
+<header class="nav" id="siteNav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="/">
+      <img src="/assets/img/logo-96.png" alt="CoreX logo" width="30" height="30" decoding="async">
+      <span>CoreX&nbsp;<small>Terminal</small></span>
+    </a>
+    <nav class="nav-links" id="navLinks">
+      <a href="/#markets">Markets</a>
+      <a href="/screener/">Screener</a>
+      <a href="/heatmap/">Heatmap</a>
+      <a href="/blog/" aria-current="page">Blog</a>
+      <a href="/app/">App</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="icon-btn" id="themeBtn" aria-label="Switch theme">
+        <svg class="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M19.1 4.9l-1.7 1.7M6.6 17.4l-1.7 1.7"/></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" style="display:none"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a7 7 0 1 0 10.7 10.7z"/></svg>
+      </button>
+      <a class="btn btn-primary btn-sm" href="/chart/">Launch</a>
+      <button class="icon-btn burger" id="navBurger" aria-label="Menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<article data-slug="analyze-multiple-charts">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/blog/">Blog</a><span>/</span><b>Multiple charts</b></nav>
+    <header class="post-head">
+      <div class="bc-meta"><span class="bc-tag">Chart Analysis</span><span class="dot-sep"></span><time datetime="2026-10-18">Oct 18, 2026</time><span class="dot-sep"></span><span>8 min read</span></div>
+      <h1>How to Analyze Multiple Charts at the Same Time</h1>
+      <p class="lead">Tab-switching between markets is where good analysis goes to die. A multi-chart workspace answers one question at a glance — <b>if</b> every pane has a job. Here is how to build that setup.</p>
+      <div class="post-byline"><span class="avatar" aria-hidden="true">AM</span><span>By <b>Abdul Mateen</b></span><span class="dot-sep"></span><span>Founder, CoreX</span></div>
+    </header>
+  </div>
+
+  <div class="wrap">
+    <div class="post-hero cov-accent" aria-hidden="true"><svg viewBox="0 0 200 120" fill="none" xmlns="http://www.w3.org/2000/svg"><g stroke="currentColor" stroke-width="2.5"><rect x="40" y="14" width="54" height="42" rx="5" fill="currentColor" fill-opacity="0.30"/><rect x="106" y="14" width="54" height="42" rx="5" fill="currentColor" fill-opacity="0.10"/><rect x="40" y="64" width="54" height="42" rx="5" fill="currentColor" fill-opacity="0.10"/><rect x="106" y="64" width="54" height="42" rx="5" fill="currentColor" fill-opacity="0.10"/></g><g stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path class="c-up" d="M50 46 l9 -8 7 4 10 -11"/><path d="M116 45 l9 -11 7 5 10 -9"/><path d="M50 96 l10 -9 6 3 11 -10"/><path class="c-up" d="M116 90 l8 6 9 -13 10 7"/></g></svg></div>
+  </div>
+
+  <main class="wrap prose post-body">
+
+    <p>Every trader knows this loop. You are long from the 15-minute setup, so you check the 4-hour chart for context — then flip back and have already forgotten what the 4-hour said. You open a second market in another tab to see if it confirms, and by the time you return, your first chart has moved. The tabs multiply; the thinking does not.</p>
+    <p>Comparison is not a nice-to-have in market analysis. It is the analysis. Direction means little without context from a higher timeframe, and one market means little without its neighbors. A single-chart window makes every comparison expensive, so traders do it from memory — and memory is the least reliable indicator on any platform.</p>
+    <p>The fix is not more screens. It is a <b>multi-chart workspace with a structure</b>: a small set of charts laid out so that one glance answers one specific question.</p>
+
+    <h2>Why traders watch several charts at once</h2>
+    <p>Multi-chart setups earn their screen space in four situations. Knowing which one you are in tells you what to put in each pane.</p>
+    <ul>
+      <li><b>One market, different clocks.</b> Bias on the 4-hour, timing on the 15-minute. Checking them one after another from memory is how traders end up "sure" the higher timeframe agreed with them when it did not.</li>
+      <li><b>Correlated markets.</b> BTC and ETH. Gold and silver. EUR/USD and GBP/USD. When two related markets disagree — one makes a new high, the other refuses — that divergence is information neither chart shows on its own.</li>
+      <li><b>Leader and follower.</b> Majors tend to move before higher-beta alts; index futures often lead individual stocks. If you trade the follower, the leader belongs on your screen, not in another window you forgot to look at.</li>
+      <li><b>Watchlist triage.</b> Six candidate markets, one glance to see which single one deserves a proper deep-dive today. This is filtering, not analysis — and it needs a different layout than the other three.</li>
+    </ul>
+
+    <h2>Match the layout to the question</h2>
+    <p>Multi-chart layouts are tools, and each shape suits a different job:</p>
+    <table>
+      <thead><tr><th>Layout</th><th>Best for</th><th>Typical question</th></tr></thead>
+      <tbody>
+        <tr><td><b>Single</b></td><td>Deep work on one market</td><td>What is this chart telling me?</td></tr>
+        <tr><td><b>Two columns</b></td><td>Comparing two related markets</td><td>Is it confirming, or diverging?</td></tr>
+        <tr><td><b>Two rows</b></td><td>One market, two timeframes</td><td>Does the setup respect the trend?</td></tr>
+        <tr><td><b>Four grid (2×2)</b></td><td>The daily role board</td><td>Where is the opportunity right now?</td></tr>
+        <tr><td><b>Six grid (3×2)</b></td><td>Watchlist triage</td><td>Which of these deserves a closer look?</td></tr>
+      </tbody>
+    </table>
+    <p>The pattern: <b>comparison layouts are wide, context layouts are stacked, triage layouts are dense.</b> Bigger is not better — the right layout is the smallest one that answers your actual question, because every extra pane costs attention you will want later.</p>
+
+    <h2>Give every pane a job</h2>
+    <p>The difference between a workspace and a wall of charts is one sentence per pane. A four-grid that earns its space looks like this:</p>
+    <ul>
+      <li><b>Bias pane</b> — the higher timeframe that decides the only direction you are allowed to trade. You read it first and least often.</li>
+      <li><b>Trigger pane</b> — your execution timeframe, where entries and exits actually happen. It changes fastest; it gets the most attention.</li>
+      <li><b>Context pane</b> — the correlated leader or the driver of your market. When it moves and your instrument does not, you have learned something.</li>
+      <li><b>Free pane</b> — the next candidate on the watchlist, or a related market you might rotate into. Serves rotation, not distraction.</li>
+    </ul>
+    <p>The rule that keeps this honest: <b>if you cannot say in one sentence what a pane is for, close it.</b> An empty cell or a redundant chart is worse than no chart — it quietly splits your attention.</p>
+    <div class="card-note"><b>Worked example — a four-pane crypto routine:</b> pane one, BTC on the 4-hour (bias). Pane two, ETH on the 15-minute (the market you would actually trade). Pane three, a higher-beta alt on the 15-minute — if BTC breaks a level and this one barely reacts, the move has no breadth. Pane four, whatever is next on the screener. One sweep top-left to bottom-right answers: trade, wait, or rotate. That is a complete market opinion built from four glances.</div>
+
+    <h2>A five-step routine for any multi-chart session</h2>
+    <ol>
+      <li><b>Write the question first.</b> "Is the altcoin market confirming Bitcoin?" is a session. "Let me put up six charts" is decoration.</li>
+      <li><b>Pick the smallest layout that answers it.</b> Two markets and two timeframes does not need six panes.</li>
+      <li><b>Assign roles before reading anything.</b> Instrument and timeframe per pane, in one pass — before the first candle has your attention.</li>
+      <li><b>Sweep in a fixed order.</b> Same panes, same sequence, every session. The fixed order is what turns glancing into a routine instead of channel-surfing.</li>
+      <li><b>End with a decision.</b> Act, set an alert, or close the layout. A multi-chart board that ends in "hmm" was entertainment, not analysis.</li>
+    </ol>
+    <p>One habit worth adding: when a board looks interesting — alignment, divergence, a squeeze building — save a <b>snapshot</b> of the whole workspace. Future you will want the context around the decision, not just the single chart it came from.</p>
+
+    <h2>Common mistakes</h2>
+    <ul>
+      <li><b>Six charts, zero questions.</b> Pane count feels like productivity but measures nothing. Attention is the scarce resource; spend it on panes with jobs.</li>
+      <li><b>Wrong timeframe in a pane.</b> The classic silent error: you think you are watching the 4-hour and the pane is on the 15-minute. Check the timeframe chip before trusting a glance.</li>
+      <li><b>Rebuilding the board every session.</b> If your layout resets daily, you pay a setup tax every day and drift toward whatever was convenient last time. A good board persists.</li>
+      <li><b>Drawing on the wrong pane.</b> In most multi-chart setups only one pane is your real working chart. Know which one holds your drawings and indicators before you annotate.</li>
+      <li><b>Never re-reviewing the roles.</b> When your focus shifts from scalping to swinging, the board should follow. A layout is a tool, not furniture.</li>
+    </ul>
+
+    <h2>Where CoreX fits in</h2>
+    <p>This is the workflow CoreX's multi-chart mode was built around. The <b>Multi</b> button in the chart toolbar switches the terminal between single, two-column, two-row, four-grid and six-grid layouts. The extra panes are real charts: each holds its own instrument and its own timeframe from the chip menu on the pane — or you pick <b>"Follow main chart"</b> to have a pane track the global toolbar. Each pane also carries its own <b>fx chip</b> — SMA, EMA, WMA, Bollinger, VWAP, RSI, MACD, Stochastic or ATR per pane — overlays ride that pane's price scale, oscillators get their own sub-pane, and the studies persist per slot. Panes inherit your chart type and color palette, so the board always looks like your terminal, and the layout with all its assignments survives reloads — build the board once, get it back every session.</p>
+    <p>Pane one remains your full working chart: drawings, indicators, order flow, trading and <a href="/docs/trading-guide.html">everything else in the terminal</a> keep working there, while the other panes carry the context. The same multi-chart button is available on the market category pages — crypto, forex, commodities, stocks — and every pane draws from the same data pipeline as the main chart.</p>
+    <p>If you want the bias step of the routine handled for you, the <a href="/blog/multi-timeframe-trend-finder/">Trend Finder panel</a> rates every timeframe on one screen — a natural companion to a two-row or four-grid board. And when your trigger pane is an order-flow market, the <a href="/blog/reading-order-flow/">footprint routine</a> slots straight into pane two.</p>
+
+    <h2>Honest limits</h2>
+    <ul>
+      <li><b>More charts do not create more trades.</b> They answer questions you already have. If the question list is empty, the extra panes are wallpaper.</li>
+      <li><b>Laptop reality.</b> On a small screen, six panes are thumbnails. Use dense layouts for triage and switch to fewer panes for actual analysis.</li>
+      <li><b>Correlations change regimes.</b> The leader–follower map that held this month can decouple next month. Re-check that your context pane still leads.</li>
+      <li><b>A layout is organization, not edge.</b> Nothing in this article is a signal to buy or sell — it is a way to see what you already trade, faster and with less guesswork.</li>
+    </ul>
+    <p>Open the terminal, press Multi, and build the four-pane role board for one market you actually trade. Give each pane a one-sentence job, run the five-step sweep once, and you will feel the difference between looking at charts and analyzing them.</p>
+    <div class="card-note"><b>Not financial advice.</b> Everything here is education, not a recommendation to buy or sell. Markets can move against any setup; size every position so that being wrong is boring. See the <a href="/terms.html">risk disclosure</a> before trading real funds.</div>
+  </main>
+
+  <div class="wrap">
+    <div class="pager" id="cxPager" aria-label="Post navigation"></div>
+    <section class="related"><h2>Keep reading</h2><div class="bc-grid" id="cxRelated"></div></section>
+    <div class="post-cta">
+      <p><b>Every tool mentioned here ships free in CoreX.</b> One terminal, no subscription, no trackers — your keys never leave your device.</p>
+      <div class="cta-btns"><a class="btn btn-primary" href="/chart/">Open the live terminal</a></div>
+    </div>
+  </div>
+</article>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <img src="/assets/img/logo.png" alt="CoreX logo" width="38" height="38" decoding="async" loading="lazy">
+        <p><b>CoreX</b> — an open-source, privacy-first trading terminal by Abdul Mateen, part of the Aegis Ecosystem. Your keys, your data, your rules.</p>
+      </div>
+      <div class="foot-col">
+        <h5>Terminal</h5>
+        <a href="/chart/">Trading Terminal</a>
+        <a href="/screener/">Market Screener</a>
+        <a href="/app">Android app</a>
+        <a href="/index.html#features">Features</a>
+        <a href="/index.html#why">Why CoreX</a>
+      </div>
+      <div class="foot-col">
+        <h5>Resources</h5>
+        <a href="/docs/trading-guide.html">Trading guide</a>
+        <a href="/blog/">Blog</a>
+        <a href="/docs/security.html">Security explained</a>
+        <a href="/index.html#faq">FAQ</a>
+        <a href="/widgets/">Widgets</a>
+        <a href="/donate.html">Donate</a>
+      </div>
+      <div class="foot-col">
+        <h5>Legal</h5>
+        <a href="/transparency.html">Transparency &amp; open source</a>
+        <a href="/privacy.html">Privacy policy</a>
+        <a href="/terms.html">Terms of service</a>
+        <a href="/index.html#official">Official channels</a>
+        <a href="https://aegis-eco.pages.dev" target="_blank" rel="noopener">Aegis Ecosystem</a>
+        <a href="https://github.com/abdul-mateen-14" target="_blank" rel="noopener">Official GitHub</a>
+      </div>
+    </div>
+    <div class="foot-base">
+      <span>© <span id="yearNow">2026</span> CoreX by Abdul Mateen. All rights reserved.</span>
+      <span class="lock"><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>No trackers on this site — zero third-party requests by default.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="/blog/posts.js?v=20261205a" defer></script>
+<script src="/assets/js/site.js?v=20261205a" defer></script>
+<script src="/assets/js/ai.js?v=20261109a" defer></script>
+<script src="/assets/js/fork-banner.js" defer></script>
+</body>
+</html>

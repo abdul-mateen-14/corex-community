@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>CoreX Blog — Market Notes &amp; Trading Guides</title>
+    <link>https://corex.site.je/blog/</link>
+    <description>Practical trading guides on order flow, footprint charts, multi-timeframe trend analysis, position sizing and risk — written for the CoreX terminal.</description>
+    <language>en</language>
+    <lastBuildDate>Wed, 09 Dec 2026 09:00:00 +0000</lastBuildDate>
+    <atom:link href="https://corex.site.je/blog/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>Why CoreX Is the Best Free Terminal Right Now — and Why That Lead Is Hard to Copy</title>
+      <link>https://corex.site.je/blog/why-corex-is-the-best-free-terminal/</link>
+      <guid isPermaLink="true">https://corex.site.je/blog/why-corex-is-the-best-free-terminal/</guid>
+      <pubDate>Sat, 05 Dec 2026 09:00:00 +0000</pubDate>
+      <description>What $0 buys inside CoreX — trader labels, drawing templates and live shared charts included — the five traps 'free' normally hides, and the structural reason competitors cannot match the feature set for free without selling your privacy.</description>
+    </item>
+    <item>
+      <title>CoreX vs TradingView: What $0 Gets Here That a Subscription Doesn't</title>
+      <link>https://corex.site.je/blog/corex-vs-tradingview/</link>
+      <guid isPermaLink="true">https://corex.site.je/blog/corex-vs-tradingview/</guid>
+      <pubDate>Sat, 05 Dec 2026 09:00:00 +0000</pubDate>
+      <description>The fair fight: what the world's default charting platform does best, what CoreX ships at $0 that the free tier gates — live shared charts and trader labels included — and an honest list of what TradingView still wins.</description>
+    </item>
+    <item>
+      <title>CoreX vs DeepCharts: Live Terminal vs AI Chart Assistant</title>
+      <link>https://corex.site.je/blog/corex-vs-deepcharts/</link>
+      <guid isPermaLink="true">https://corex.site.je/blog/corex-vs-deepcharts/</guid>
+      <pubDate>Sat, 05 Dec 2026 09:00:00 +0000</pubDate>
+      <description>One product interprets a chart you hand it; the other hands you the live market, the tools to read it, and a live link that shares your annotated chart — not an upload. Where each wins — and the privacy price of shipping your charts to an AI service.</description>
+    </item>
+    <item>
+      <title>CoreX vs MetaTrader, Bookmap, TradingLite, ATAS and the Rest of the Field</title>
+      <link>https://corex.site.je/blog/corex-vs-metatrader-and-the-rest/</link>
+      <guid isPermaLink="true">https://corex.site.je/blog/corex-vs-metatrader-and-the-rest/</guid>
+      <pubDate>Sat, 05 Dec 2026 09:00:00 +0000</pubDate>
+      <description>Broker terminals, desktop order-flow suites and web flow platforms — what each does best, what they cost, and what changes when a free, open-source terminal enters the frame.</description>
+    </item>
+    <item>
+      <title>How to Use CoreX Cloud: Setup, Sync, and What It's Good For</title>
+      <link>https://corex.site.je/blog/how-to-use-corex-cloud/</link>
+      <guid isPermaLink="true">https://corex.site.je/blog/how-to-use-corex-cloud/</guid>
+      <pubDate>Thu, 29 Oct 2026 09:00:00 +0000</pubDate>
+      <description>The hands-on companion to the Cloud explainer: create the optional account in a minute, pull your workspace onto every device (deletions travel too), wire up push, and the everyday workflows sync makes possible — with the no-password-reset rule stated up front.</description>
+    </item>
+    <item>
+      <title>CoreX Cloud, Explained: Your Workspace on Every Device</title>
+      <link>https://corex.site.je/blog/corex-cloud-sync/</link>
+      <guid isPermaLink="true">https://corex.site.je/blog/corex-cloud-sync/</guid>
+      <pubDate>Thu, 29 Oct 2026 09:00:00 +0000</pubDate>
+      <description>The optional account behind the toolbar’s ☁ menu: your drawings, alerts and indicator layouts on every device — deletions included — end-to-end encrypted, and push that reaches phone and desktop at once.</description>
+    </item>
+    <item>
+      <title>Seven Chart-Analysis Mistakes That Quietly Cost You</title>
+      <link>https://corex.site.je/blog/common-chart-analysis-mistakes/</link>
+      <guid isPermaLink="true">https://corex.site.je/blog/common-chart-analysis-mistakes/</guid>
+      <pubDate>Sat, 17 Oct 2026 09:00:00 +0000</pubDate>
+      <description>From indicator stacking to single-timeframe certainty — the recurring ways chart reading goes wrong, and the small habit changes that fix each one.</description>
+    </item>
+    <item>
+      <title>Bar Replay: How to Practice Trading on Market History</title>
+      <link>https://corex.site.je/blog/bar-replay-practice-history/</link>
+      <guid isPermaLink="true">https://corex.site.je/blog/bar-replay-practice-history/</guid>
+      <pubDate>Thu, 15 Oct 2026 09:00:00 +0000</pubDate>
+      <description>Pick a bar in the past, step forward candle by candle, and decide without knowing what comes next — the closest thing to seat time a chart can give you.</description>
+    </item>
+    <item>
+      <title>What Is a Trading Screener? Finding Markets Worth Your Time</title>
+      <link>https://corex.site.je/blog/trading-screener-find-markets/</link>
+      <guid isPermaLink="true">https://corex.site.je/blog/trading-screener-find-markets/</guid>
+      <pubDate>Tue, 13 Oct 2026 09:00:00 +0000</pubDate>
+      <description>A screener does not find trades — it finds candidates. How filtering works, what the signal columns actually mean, and how to turn a scan into a short, honest watchlist.</description>
+    </item>
+    <item>
+      <title>Trend or Noise? Telling Direction from Short-Term Movement</title>
+      <link>https://corex.site.je/blog/trend-vs-short-term-noise/</link>
+      <guid isPermaLink="true">https://corex.site.je/blog/trend-vs-short-term-noise/</guid>
+      <pubDate>Sun, 11 Oct 2026 09:00:00 +0000</pubDate>
+      <description>Every chart is a trend on one clock and noise on another. How to define which is which before the market decides for you — and what that changes about your tactics.</description>
+    </item>
+    <item>
+      <title>Custom Indicators Without Coding: The Math Is the Code</title>
+      <link>https://corex.site.je/blog/custom-indicators-without-coding/</link>
+      <guid isPermaLink="true">https://corex.site.je/blog/custom-indicators-without-coding/</guid>
+      <pubDate>Thu, 08 Oct 2026 09:00:00 +0000</pubDate>
+      <description>Type ema(close,20) - ema(close,50) and the terminal draws it. How formula-based indicators work, what the small language can express, and where a JS study takes over.</description>
+    </item>
+    <item>
+      <title>Read This Before You Trust Another Indicator</title>
+      <link>https://corex.site.je/blog/before-using-technical-indicators/</link>
+      <guid isPermaLink="true">https://corex.site.je/blog/before-using-technical-indicators/</guid>
+      <pubDate>Tue, 06 Oct 2026 09:00:00 +0000</pubDate>
+      <description>Indicators re-arrange what is already on the chart — they do not add information. What lag, inputs and stacking actually do to your read, and a five-step test before trusting any tool.</description>
+    </item>
+    <item>
+      <title>The Case for a Boring, Repeatable Analysis Routine</title>
+      <link>https://corex.site.je/blog/repeatable-analysis-routine/</link>
+      <guid isPermaLink="true">https://corex.site.je/blog/repeatable-analysis-routine/</guid>
+      <pubDate>Sat, 03 Oct 2026 09:00:00 +0000</pubDate>
+      <description>Decisions get better when the process stays the same. How to build a daily and weekly market-analysis routine you will actually keep — in about twenty minutes a day.</description>
+    </item>
+    <item>
+      <title>A Chart Setup That Sticks — and Snapshots That Remember</title>
+      <link>https://corex.site.je/blog/chart-setup-snapshots/</link>
+      <guid isPermaLink="true">https://corex.site.je/blog/chart-setup-snapshots/</guid>
+      <pubDate>Thu, 01 Oct 2026 09:00:00 +0000</pubDate>
+      <description>Your layout, charts and indicators should survive the reload. Why persistence and snapshots are the quiet features that make consistent analysis — and honest reviews — possible.</description>
+    </item>
+    <item>
+      <title>How to Analyze Cryptocurrency Price Charts</title>
+      <link>https://corex.site.je/blog/analyze-crypto-price-charts/</link>
+      <guid isPermaLink="true">https://corex.site.je/blog/analyze-crypto-price-charts/</guid>
+      <pubDate>Mon, 28 Sep 2026 09:00:00 +0000</pubDate>
+      <description>Markets that never close, perpetual futures, thin weekends and a tide called Bitcoin — what actually changes when the chart you trade has no closing bell.</description>
+    </item>
+    <item>
+      <title>News, Events and Volatility: Trading the Calendar, Not the Headline</title>
+      <link>https://corex.site.je/blog/news-events-volatility/</link>
+      <guid isPermaLink="true">https://corex.site.je/blog/news-events-volatility/</guid>
+      <pubDate>Thu, 24 Sep 2026 09:00:00 +0000</pubDate>
+      <description>Scheduled releases and surprise headlines end the same way — a volatility burst. How to prepare for the moments your chart cannot predict, and trade the structure that follows.</description>
+    </item>
+    <item>
+      <title>What to Look for in a Free Market Terminal</title>
+      <link>https://corex.site.je/blog/free-market-terminal-checklist/</link>
+      <guid isPermaLink="true">https://corex.site.je/blog/free-market-terminal-checklist/</guid>
+      <pubDate>Mon, 21 Sep 2026 09:00:00 +0000</pubDate>
+      <description>Free should still mean serious. A checklist for judging a market terminal before it becomes part of your daily routine — data, tools, privacy, costs and the exit door.</description>
+    </item>
+    <item>
+      <title>How to Analyze Multiple Charts at the Same Time</title>
+      <link>https://corex.site.je/blog/analyze-multiple-charts/</link>
+      <guid isPermaLink="true">https://corex.site.je/blog/analyze-multiple-charts/</guid>
+      <pubDate>Sun, 18 Oct 2026 12:00:00 +0000</pubDate>
+      <description>Which layouts fit which questions, how to give every pane a role, and a routine for comparing markets at a glance.</description>
+    </item>
+    <item>
+      <title>Reading Order Flow: A Practical Guide to Footprint Charts</title>
+      <link>https://corex.site.je/blog/reading-order-flow/</link>
+      <guid isPermaLink="true">https://corex.site.je/blog/reading-order-flow/</guid>
+      <pubDate>Sun, 18 Oct 2026 09:00:00 +0000</pubDate>
+      <description>What the colored cells inside a footprint candle actually mean, how delta and imbalance are computed, and a repeatable routine for spotting absorption and exhaustion.</description>
+    </item>
+    <item>
+      <title>Imbalance Candles: Seeing Exhaustion Before the Reversal</title>
+      <link>https://corex.site.je/blog/imbalance-candles-exhaustion/</link>
+      <guid isPermaLink="true">https://corex.site.je/blog/imbalance-candles-exhaustion/</guid>
+      <pubDate>Wed, 14 Oct 2026 09:00:00 +0000</pubDate>
+      <description>How diagonal bid/ask imbalance turns ordinary candles into a map of aggressive orders, and how to trade stacked imbalances without chasing every flare-up.</description>
+    </item>
+    <item>
+      <title>The Multi-Timeframe Trend Finder: Read the Whole Board First</title>
+      <link>https://corex.site.je/blog/multi-timeframe-trend-finder/</link>
+      <guid isPermaLink="true">https://corex.site.je/blog/multi-timeframe-trend-finder/</guid>
+      <pubDate>Fri, 09 Oct 2026 09:00:00 +0000</pubDate>
+      <description>Nine timeframes, one rating per row. How the Trend Finder scores trend quality, why cross-timeframe agreement beats any single signal, and how to turn it into an execution plan.</description>
+    </item>
+    <item>
+      <title>Position Sizing: The One Formula That Keeps You in the Game</title>
+      <link>https://corex.site.je/blog/position-sizing-risk/</link>
+      <guid isPermaLink="true">https://corex.site.je/blog/position-sizing-risk/</guid>
+      <pubDate>Sun, 04 Oct 2026 09:00:00 +0000</pubDate>
+      <description>Risk per trade, stop distance and contract value — the three numbers behind every position, worked through with forex, crypto and gold examples you can copy.</description>
+    </item>
+    <item>
+      <title>Set Alerts, Not Alarms: Watching Less, Catching More</title>
+      <link>https://corex.site.je/blog/alerts-without-screen-burn/</link>
+      <guid isPermaLink="true">https://corex.site.je/blog/alerts-without-screen-burn/</guid>
+      <pubDate>Wed, 30 Sep 2026 09:00:00 +0000</pubDate>
+      <description>A layered price-alert framework that watches the market so you do not have to, and how to chain alerts into a calm, repeatable execution routine.</description>
+    </item>
+    <item>
+      <title>Your First Day With CoreX: Launch to Paper Trade in 15 Minutes</title>
+      <link>https://corex.site.je/blog/first-day-with-corex/</link>
+      <guid isPermaLink="true">https://corex.site.je/blog/first-day-with-corex/</guid>
+      <pubDate>Sat, 26 Sep 2026 09:00:00 +0000</pubDate>
+      <description>A guided tour from picking an edition to your first paper trade — connecting an account safely, wiring up the footprint panel, and the four tools worth pinning first.</description>
+    </item>
+  </channel>
+</rss>

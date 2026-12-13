@@ -1,0 +1,80 @@
+# =====================================================================
+# CoreX — root directory defaults (v52.5, TASK 79 hardening)
+# =====================================================================
+# Styled error pages for everything that falls through to the web root
+# (bad links, removed pages, direct hits on data/ folders that the
+# per-directory .htaccess files deny with 403).
+ErrorDocument 404 /404.html
+ErrorDocument 403 /403.html
+
+# Never serve dotfiles (.git, .env, .well-known leftovers, this file).
+<FilesMatch "^\.">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
+# ---------------------------------------------------------------------
+# Security headers (v52.5). Every directive is IfModule-guarded so a
+# host without the module degrades to the previous behaviour instead
+# of 500-ing the site.
+#   - nosniff: never let the browser MIME-guess an asset
+#   - SAMEORIGIN framing for the whole site, EXCEPT the deliberate
+#     embed surfaces (chart/embed.html + the four widget pages), which
+#     are designed to be iframed by third parties.
+#   - referrer policy + minimal permissions
+# ---------------------------------------------------------------------
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  # deliberate embed surfaces — allow third-party framing again
+  <FilesMatch "(^embed\.html$|^ticker\.html$|^card\.html$|^tape\.html$|^calendar\.html$)">
+    Header always unset X-Frame-Options
+  </FilesMatch>
+</IfModule>
+
+# ---------------------------------------------------------------------
+# Live shared charts ("Active analyzed charts") — pretty share URLs.
+# v59.3: the light/dark edition trees are GONE — the terminal is single
+# theme. Legacy links are pure 302 redirects now, handled here instead of
+# by stub files:
+#   /chart/{light|dark}/{handle}-{asset}  ->  /chart/?share={slug}
+#     (the owner's theme travels inside the share payload)
+#   /chart/{light|dark}/                  ->  /chart/?theme={light|dark}
+# The slug is the public share id: {handle}-{asset} joined by a DASH
+# (handle a-z0-9_ + asset a-z0-9._). Everything else passes through
+# untouched; the rules are IfModule-guarded so a host without mod_rewrite
+# serves the site exactly as before (old links then 404 gracefully — the
+# share worker on corex-share.pages.dev also redirects them).
+# ---------------------------------------------------------------------
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^chart/(light|dark)/([a-z0-9_.-]{1,64})/?$ /chart/?share=$2 [R=302,L,QSA]
+  RewriteRule ^chart/(light|dark)/?$ /chart/?theme=$1 [R=302,L,QSA]
+</IfModule>
+
+# ---------------------------------------------------------------------
+# Compression + cache TTLs. ?v= stamped assets are the real freshness
+# mechanism (HTML is never cached), so the TTLs below only reduce
+# repeat-download waste of images/CSS/JS between deploys.
+# ---------------------------------------------------------------------
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain text/css text/xml application/javascript application/json image/svg+xml application/xml
+</IfModule>
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType image/png "access plus 30 days"
+  ExpiresByType image/jpeg "access plus 30 days"
+  ExpiresByType image/gif "access plus 30 days"
+  ExpiresByType image/svg+xml "access plus 30 days"
+  ExpiresByType image/x-icon "access plus 30 days"
+  ExpiresByType text/css "access plus 1 day"
+  ExpiresByType application/javascript "access plus 1 day"
+  ExpiresByType text/html "access plus 0 seconds"
+</IfModule>

@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Imbalance Candles: Seeing Exhaustion Before the Reversal — CoreX Blog</title>
+<meta name="description" content="How diagonal bid/ask imbalance turns ordinary candles into a map of aggressive orders, and how to trade stacked imbalances without chasing every flare-up.">
+<link rel="canonical" href="https://corex.site.je/blog/imbalance-candles-exhaustion/">
+<meta property="og:title" content="Imbalance Candles: Seeing Exhaustion Before the Reversal">
+<meta property="og:description" content="How diagonal bid/ask imbalance turns ordinary candles into a map of aggressive orders, and how to trade stacked imbalances without chasing every flare-up.">
+<meta property="og:type" content="article">
+<meta property="article:published_time" content="2026-10-14">
+<meta property="og:url" content="https://corex.site.je/blog/imbalance-candles-exhaustion/">
+<meta name="author" content="Abdul Mateen">
+<meta property="og:image" content="https://corex.site.je/assets/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://corex.site.je/assets/img/og.jpg">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/img/favicon-48.png">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/css/site.css?v=20261021c">
+<link rel="stylesheet" href="/blog/blog.css?v=20261205a">
+<script>
+(function(){try{var t=localStorage.getItem('cx-site-theme');if(!t)t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"Imbalance Candles: Seeing Exhaustion Before the Reversal","description":"How diagonal bid/ask imbalance turns ordinary candles into a map of aggressive orders, and how to trade stacked imbalances without chasing every flare-up.","datePublished":"2026-10-14","author":{"@type":"Person","name":"Abdul Mateen","url":"https://am.infy.uk"},"publisher":{"@type":"Organization","name":"CoreX","logo":{"@type":"ImageObject","url":"https://corex.site.je/assets/img/logo-96.png"}},"mainEntityOfPage":"https://corex.site.je/blog/imbalance-candles-exhaustion/"}
+</script>
+  <script>if('serviceWorker' in navigator){try{addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}catch(e){}}</script>
+</head>
+<body>
+
+<header class="nav" id="siteNav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="/">
+      <img src="/assets/img/logo-96.png" alt="CoreX logo" width="30" height="30" decoding="async">
+      <span>CoreX&nbsp;<small>Terminal</small></span>
+    </a>
+    <nav class="nav-links" id="navLinks">
+      <a href="/#markets">Markets</a>
+      <a href="/screener/">Screener</a>
+      <a href="/heatmap/">Heatmap</a>
+      <a href="/blog/" aria-current="page">Blog</a>
+      <a href="/app/">App</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="icon-btn" id="themeBtn" aria-label="Switch theme">
+        <svg class="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M19.1 4.9l-1.7 1.7M6.6 17.4l-1.7 1.7"/></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" style="display:none"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a7 7 0 1 0 10.7 10.7z"/></svg>
+      </button>
+      <a class="btn btn-primary btn-sm" href="/chart/">Launch</a>
+      <button class="icon-btn burger" id="navBurger" aria-label="Menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<article data-slug="imbalance-candles-exhaustion">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/blog/">Blog</a><span>/</span><b>Imbalance candles</b></nav>
+    <header class="post-head">
+      <div class="bc-meta"><span class="bc-tag">Order Flow</span><span class="dot-sep"></span><time datetime="2026-10-14">Oct 14, 2026</time><span class="dot-sep"></span><span>7 min read</span></div>
+      <h1>Imbalance Candles: Seeing Exhaustion Before the Reversal</h1>
+      <p class="lead">A footprint cell compares two numbers <b>at</b> a price. Imbalance compares them <b>across</b> prices — and that diagonal view is what turns a stack of highlighted candles into a map of where aggressive money got stuck.</p>
+      <div class="post-byline"><span class="avatar" aria-hidden="true">AM</span><span>By <b>Abdul Mateen</b></span><span class="dot-sep"></span><span>Founder, CoreX</span></div>
+    </header>
+  </div>
+
+  <div class="wrap">
+    <div class="post-hero cov-down" aria-hidden="true"><svg viewBox="0 0 200 120" fill="none" xmlns="http://www.w3.org/2000/svg"><g stroke-width="2.5"><line x1="100" y1="8" x2="100" y2="112" stroke="currentColor" stroke-opacity="0.9"/><rect x="84" y="40" width="32" height="40" rx="3" stroke="currentColor" fill="currentColor" fill-opacity="0.16"/><g class="c-up" stroke="currentColor"><rect x="126" y="30" width="28" height="9" rx="2" fill="currentColor" fill-opacity="0.30"/><rect x="136" y="45" width="28" height="9" rx="2" fill="currentColor" fill-opacity="0.55"/><rect x="146" y="60" width="28" height="9" rx="2" fill="currentColor" fill-opacity="0.80"/></g><g class="c-down" stroke="currentColor"><rect x="46" y="51" width="28" height="9" rx="2" fill="currentColor" fill-opacity="0.25"/><rect x="36" y="66" width="28" height="9" rx="2" fill="currentColor" fill-opacity="0.50"/><rect x="26" y="81" width="28" height="9" rx="2" fill="currentColor" fill-opacity="0.75"/></g></g></svg></div>
+  </div>
+
+  <main class="wrap prose post-body">
+
+    <p>Candlesticks summarize; they don't testify. Two candles can close at the same price with completely different stories behind them — one on steady two-way trade, one on a violent sweep that ran out of buyers. <b>Imbalance analysis</b> is how footprint readers hear that difference, and CoreX can highlight imbalance directly on the chart so you don't have to stare at cells all day.</p>
+
+    <h2>The diagonal trick, in plain words</h2>
+    <p>Inside a candle, each price row shows aggressive sells into the bid and aggressive buys at the ask. The <b>diagonal comparison</b> takes the buying on one row and weighs it against the selling one tick higher — because that is precisely how a marketable order behaves: it lifts the offer at one price, then the next, then the next, walking up the book.</p>
+    <p>So when the ask volume at a price is, say, three times the bid volume one tick above it, buyers didn't just trade — they <b>overwhelmed the next level before it was even contested</b>. That's a buy imbalance. Mirror it for sellers. In CoreX the footprint settings let you choose the ratio that counts (2:1 is twitchy, 3:1 is the classic, 4:1 is heavy artillery) and highlight the candles where imbalances stack up — those are the <b>imbalance candles</b>.</p>
+    <blockquote>A single imbalanced row is a burst of urgency. Three or more stacked in a row is urgency with a plan — usually someone working a sizeable order.</blockquote>
+
+    <h2>Stacks mean nothing without location</h2>
+    <p>The most expensive mistake in imbalance reading is treating every stack as a signal. Location decides meaning:</p>
+    <ul>
+      <li><b>Stacks driving through fresh territory</b> — breakout fuel. The aggressor is winning and there is nothing to absorb them yet. Trade with them or stand aside.</li>
+      <li><b>Stacks slamming into a level that refuses to move</b> — absorption. Buy imbalances piling up under a high that won't break means resting sellers are eating market orders. The stacks are the <em>evidence of the attempt</em>; the unbroken level is the <em>evidence of the failure</em>.</li>
+      <li><b>Stacks at the extreme of an extended move</b> — exhaustion candidates. The last wave of aggression arrives after most of the move is done. Late buyers, thin follow-through.</li>
+      <li><b>Counter-trend stacks mid-range</b> — usually noise, or a scalp at best.</li>
+    </ul>
+
+    <h2>The exhaustion play, step by step</h2>
+    <ul>
+      <li><b>Context first.</b> Higher-timeframe bias from the <a href="/blog/multi-timeframe-trend-finder/">Trend Finder</a>, a marked level, and a move that has already travelled. Fresh trends kill early fade traders.</li>
+      <li><b>Watch the stacks arrive.</b> Price presses into the level and stacked buy imbalances print — the aggressive side is trying hard.</li>
+      <li><b>Check progress, not aggression.</b> Candle ranges shrink, closes back off the extreme, delta fades while effort stays high. The engine revs; the wheels spin.</li>
+      <li><b>Wait for the flip.</b> The confirmation is the <em>failure cascade</em>: a sell stack against the prior buys, or a lower high on rising sell delta. Fading the first stack in a strong move is how accounts die politely.</li>
+      <li><b>Execute with a written stop</b> beyond the extreme, sized by the <a href="/blog/position-sizing-risk/">formula</a> — and accept that some exhaustion plays simply fail.</li>
+    </ul>
+
+    <h2>Filters that keep you honest</h2>
+    <ul>
+      <li><b>Liquidity.</b> Imbalances on thin symbols are one participant waving at you. Stick to liquid pairs; check the <a href="/screener/">screener</a> for where volume lives.</li>
+      <li><b>Session.</b> fx imbalances mean something in London and New York hours; in the Asian lunch break they mean someone spilled coffee on the offer.</li>
+      <li><b>News candles.</b> During releases the spread breathes and prints lie. Let the candle close before reading anything into it.</li>
+      <li><b>Ratio discipline.</b> If you raise sensitivity, you buy more signals and more noise. When in doubt, back to 3:1.</li>
+    </ul>
+    <div class="card-note"><b>Not financial advice.</b> Everything here is education, not a recommendation to buy or sell. Markets can move against any setup; size every position so that being wrong is boring. See the <a href="/terms.html">risk disclosure</a> before trading real funds.</div>
+  </main>
+
+  <div class="wrap">
+    <div class="pager" id="cxPager" aria-label="Post navigation"></div>
+    <section class="related"><h2>Keep reading</h2><div class="bc-grid" id="cxRelated"></div></section>
+    <div class="post-cta">
+      <p><b>Every tool mentioned here ships free in CoreX.</b> One terminal, no subscription, no trackers — your keys never leave your device.</p>
+      <div class="cta-btns"><a class="btn btn-primary" href="/chart/">Open the live terminal</a></div>
+    </div>
+  </div>
+</article>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <img src="/assets/img/logo.png" alt="CoreX logo" width="38" height="38" decoding="async" loading="lazy">
+        <p><b>CoreX</b> — an open-source, privacy-first trading terminal by Abdul Mateen, part of the Aegis Ecosystem. Your keys, your data, your rules.</p>
+      </div>
+      <div class="foot-col">
+        <h5>Terminal</h5>
+        <a href="/chart/">Trading Terminal</a>
+        <a href="/screener/">Market Screener</a>
+        <a href="/app">Android app</a>
+        <a href="/index.html#features">Features</a>
+        <a href="/index.html#why">Why CoreX</a>
+      </div>
+      <div class="foot-col">
+        <h5>Resources</h5>
+        <a href="/docs/trading-guide.html">Trading guide</a>
+        <a href="/blog/">Blog</a>
+        <a href="/docs/security.html">Security explained</a>
+        <a href="/index.html#faq">FAQ</a>
+        <a href="/widgets/">Widgets</a>
+        <a href="/donate.html">Donate</a>
+      </div>
+      <div class="foot-col">
+        <h5>Legal</h5>
+        <a href="/transparency.html">Transparency &amp; open source</a>
+        <a href="/privacy.html">Privacy policy</a>
+        <a href="/terms.html">Terms of service</a>
+        <a href="/index.html#official">Official channels</a>
+        <a href="https://aegis-eco.pages.dev" target="_blank" rel="noopener">Aegis Ecosystem</a>
+        <a href="https://github.com/abdul-mateen-14" target="_blank" rel="noopener">Official GitHub</a>
+      </div>
+    </div>
+    <div class="foot-base">
+      <span>© <span id="yearNow">2026</span> CoreX by Abdul Mateen. All rights reserved.</span>
+      <span class="lock"><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>No trackers on this site — zero third-party requests by default.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="/blog/posts.js?v=20261205a" defer></script>
+<script src="/assets/js/site.js?v=20261205a" defer></script>
+<script src="/assets/js/ai.js?v=20261109a" defer></script>
+<script src="/assets/js/fork-banner.js" defer></script>
+</body>
+</html>

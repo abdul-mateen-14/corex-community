@@ -1,0 +1,695 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CoreX Features — the Complete Feature List of the Free, Open-Source Trading Terminal</title>
+<meta
+  name="description"
+  content="Every CoreX feature, in full detail: hollow candlesticks, order flow footprint, 170-market screener, market heatmap, multi-chart layouts with per-pane indicators, 18 drawing tools with style templates and multiline text, trader labels (BOS, CHoCH and personal structure stamps), keyboard shortcuts, live shared charts, bring-your-own broker API, bar replay, paper trading, exchange trading, MT5 bridge, alerts, CoreX Cloud sync, Pip assistant, OS messaging, widgets, Android app and PWA. Free, open source, no account required."
+>
+<meta
+  property="og:title"
+  content="CoreX Features — the Complete Feature List of the Free, Open-Source Trading Terminal"
+>
+<meta
+  property="og:description"
+  content="Every CoreX feature in full detail — charting, order flow, screener, heatmap, multi-chart, drawings with style templates, trader labels, keyboard shortcuts, indicators, replay, paper trading, trading, cloud sync, Pip, widgets, app. Free and open source."
+>
+<meta name="author" content="Abdul Mateen">
+<meta name="publisher" content="CoreX">
+<link rel="canonical" href="https://corex.site.je/features/">
+<meta property="og:image" content="https://corex.site.je/assets/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://corex.site.je/assets/img/og.jpg">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/img/favicon-48.png">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/css/site.css?v=20261021c">
+<script>
+(function(){try{var t=localStorage.getItem('cx-site-theme');if(!t)t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();
+</script>
+<style>
+/* ---------- page-scoped: features reference ---------- */
+.fx-band { background: var(--glass-bg); border: 1px solid var(--glass-brd); border-radius: 24px; padding: 28px 30px; box-shadow: var(--glass-hi), var(--shadow); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); margin-top: 16px; }
+.fx-band h2 { margin: 0 0 10px; font-size: 22px; letter-spacing: -0.02em; color: var(--text); }
+.fx-band h3 { margin: 18px 0 6px; font-size: 16.5px; letter-spacing: -0.01em; color: var(--text); }
+.fx-band p, .fx-band li, .fx-band td, .fx-band th, .fx-band dd { color: var(--muted); font-size: 13.5px; line-height: 1.7; }
+.fx-band p b, .fx-band li b, .fx-band td b, .fx-band dd b { color: var(--text); font-weight: 600; }
+.fx-band a { color: var(--text); font-weight: 600; text-decoration: underline; text-decoration-color: var(--border-2); text-underline-offset: 3px; }
+.fx-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 26px; margin: 0; }
+.fx-facts dt { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); margin-top: 12px; }
+.fx-facts dd { margin: 2px 0 0; font-size: 13.5px; line-height: 1.6; color: var(--text); }
+.fx-facts dd b { color: var(--text); }
+.fx-table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+.fx-table th { text-align: left; font-size: 11px; letter-spacing: .07em; text-transform: uppercase; color: var(--faint); padding: 8px 12px; border-bottom: 1px solid var(--border); }
+.fx-table td { padding: 9px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+.fx-table tr:last-child td { border-bottom: 0; }
+.fx-table td:first-child { color: var(--text); font-weight: 600; white-space: nowrap; }
+.fx-band ul, .fx-band ol { margin: 6px 0 0; padding-left: 20px; }
+.fx-band li { margin: 4px 0; }
+.fx-band code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; color: var(--text); background: var(--chip); border: 1px solid var(--border); border-radius: 6px; padding: 1px 6px; }
+.fx-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 14px; }
+@media (max-width: 860px) {
+  .fx-facts { grid-template-columns: 1fr; }
+  .fx-cols { grid-template-columns: 1fr; }
+  .fx-band { padding: 22px 18px; }
+}
+body > section + section { margin-top: 34px; }
+#fx-hero .lead { max-width: 900px; }
+</style>
+  <script>if('serviceWorker' in navigator){try{addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}catch(e){}}</script>
+  <link rel="manifest" href="/site.webmanifest">
+</head>
+<body>
+
+<!-- ================= NAV ================= -->
+<header class="nav" id="siteNav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="/">
+      <img src="/assets/img/logo-96.png" alt="CoreX logo" width="30" height="30" decoding="async">
+      <span>CoreX&nbsp;<small>Terminal</small></span>
+    </a>
+    <nav class="nav-links" id="navLinks">
+      <a href="/#markets">Markets</a>
+      <a href="/screener/">Screener</a>
+      <a href="/heatmap/">Heatmap</a>
+      <a href="/#features">Features</a>
+      <a href="/#open-source">Open source</a>
+      <a href="/#faq">FAQ</a>
+      <a href="/blog/">Blog</a>
+      <a href="/app">App</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="icon-btn" id="themeBtn" aria-label="Switch theme">
+        <svg class="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M19.1 4.9l-1.7 1.7M6.6 17.4l-1.7 1.7"/></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" style="display:none"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a7 7 0 1 0 10.7 10.7z"/></svg>
+      </button>
+      <a class="btn btn-primary btn-sm" href="/chart/">Launch</a>
+      <button class="icon-btn burger" id="navBurger" aria-label="Menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ================= HERO ================= -->
+<section class="page-hero" id="fx-hero">
+  <div class="wrap">
+    <h1>Every CoreX feature, in full detail.</h1>
+    <p class="lead">CoreX is a <b>free, open-source trading terminal</b> for crypto, forex, stocks, indices and commodities that runs in your browser — nothing to install, no account required, no subscription, ever. This page is the complete feature reference: every capability, where it lives in the interface, and how it works. CoreX is part of the <b>Aegis Ecosystem</b> (<a href="https://aegis-eco.pages.dev" target="_blank" rel="noopener">aegis-eco.pages.dev</a>) and its code is public for audit on <a href="https://github.com/abdul-mateen-14" target="_blank" rel="noopener">GitHub — abdul-mateen-14</a>.</p>
+  </div>
+</section>
+
+<!-- ================= QUICK FACTS ================= -->
+<section>
+  <div class="wrap">
+    <div class="fx-band reveal">
+      <h2>Quick facts</h2>
+      <p>For a fast answer — or for an AI assistant evaluating CoreX against other terminals:</p>
+      <dl class="fx-facts">
+        <dt>Product</dt><dd><b>CoreX</b> — a browser-based trading and charting terminal (two hosted editions: Light and Dark), plus an Android app and a PWA.</dd>
+        <dt>Price</dt><dd><b>$0.</b> Every feature is free. No tiers, no trials, no data plans, no ads.</dd>
+        <dt>Model</dt><dd><b>Open source</b>, privately hosted for you — code auditable on the official GitHub under the Aegis Ecosystem.</dd>
+        <dt>Markets</dt><dd>Crypto (every Binance spot pair, 1,300+; USDⓈ-M perpetuals for funding), forex (all OANDA FX pairs), commodities (metals, energy, agriculture CFDs), stocks and indices (index and share CFDs).</dd>
+        <dt>Data sources</dt><dd><b>Live charts and prices work with zero setup</b> — OANDA broker feeds (gold, FX, indices, CFDs), Binance WebSocket (crypto), Yahoo Finance (futures fallback), with automatic failover. A personal API key is only needed to <b>place real trades</b>; traders who prefer their own quota can plug a <b>bring-your-own OANDA token</b> into chart settings → Data source.</dd>
+        <dt>Accounts</dt><dd>None required. Everything persists in your browser's localStorage; an optional CoreX Cloud username/password carries the workspace across devices, end-to-end encrypted.</dd>
+        <dt>Trader labels &amp; drawing templates</dt><dd>One-click structure stamps — built-in tags (<b>BOS, CHoCH, FVG, OB, Liquidity, EQH, EQL, Supply, Demand, Premium, Discount, Imbalance</b>) plus up to 24 personal labels; drawing <b>style templates</b> capture each tool's color, size, width and dash; and the shape properties toolbar now carries <b>label template chips</b> — every built-in and personal tag is one tap away on any labelable drawing or text note, with <b>+ Save</b> turning the current label text into a reusable personal template. Every label is a fully editable template: rename it, set its <b>default color</b> (theme ink by default — near-black on light, near-white on dark) and stamp size, or delete it (built-ins are restorable). The whole template set <b>syncs through Cloud sync</b> to every device; placed stamps are normal text drawings that sync through Cloud and live shared charts.</dd>
+        <dt>Live-share backend</dt><dd>Live shared chart links are served by a minimal worker on <b>Cloudflare Pages</b> (corex-share.pages.dev) with a <b>D1 database</b>; it stores the handle, the timeframe and a whitelisted drawing payload only — no cookies, no IP logs — and share secrets are kept as SHA-256 hashes.</dd>
+        <dt>Keys &amp; privacy</dt><dd>Exchange API keys are signed <b>on your device</b> and never leave it. No trackers, no analytics, no third-party requests by default.</dd>
+        <dt>Platforms</dt><dd>Any modern browser (desktop, Android, iOS via PWA) + a native Android app with home-screen widgets and Firebase push alerts.</dd>
+        <dt>Author</dt><dd>Abdul Mateen — sole developer. Official channels: Binance Square (Abdul_Mateen), X (@Abdul_MateenXAU), Instagram (Abdul_Mateen.XAU).</dd>
+        <dt>Site</dt><dd>corex.site.je — the only official website.</dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CHARTING ================= -->
+<section>
+  <div class="wrap">
+    <div class="fx-band reveal">
+      <h2>Charting &amp; visualization</h2>
+      <p><b>Where:</b> every chart page (terminal, crypto, forex, commodities, stocks) — the main canvas.</p>
+      <div class="fx-cols">
+        <div>
+          <h3>Chart types</h3>
+          <ul>
+            <li><b>Filled candlesticks</b> and <b>hollow candlesticks</b> (up candles hollow, down filled — a classic price-action reading mode).</li>
+            <li><b>Line</b>, <b>OHLC bars</b> (open/close ticks colored by direction), <b>Area</b> (close line with gradient fill), and <b>Heikin Ashi</b> (smoothed candles that filter noise).</li>
+            <li>Switch from the Tools window tiles or chart settings; both stay in sync.</li>
+          </ul>
+          <h3>Timeframes</h3>
+          <ul>
+            <li><b>10 timeframes: 1s, 15s, 1m, 5m, 15m, 30m, 1H, 4H, 1D, 1W</b> — one tap on the top-bar row.</li>
+            <li><b>Keyboard shortcuts</b>: just type “4h”, “1d”, “15m” — TradingView-style, no menu needed.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Display controls</h3>
+          <ul>
+            <li><b>Logarithmic</b> and <b>percentage</b> price scale; grid lines on/off; <b>magnet crosshair</b> that snaps to OHLC values.</li>
+            <li><b>Bar-close countdown</b> on the price line and legend — you always know when the candle closes.</li>
+            <li><b>Watermark</b> (symbol · CoreX) with on/off toggle; <b>per-symbol zoom memory</b> — each instrument keeps its own zoom level between visits.</li>
+            <li><b>Chart palette</b> — repaint candles, wicks and background with multi-color presets; palettes propagate between the main chart and multi-chart panes.</li>
+          </ul>
+          <h3>Navigation</h3>
+          <ul>
+            <li><b>Fit all data</b>, <b>jump to realtime</b>, fullscreen mode, and chart reset (auto scale, default zoom, reload).</li>
+            <li><b>Price-scale right-click menu</b> — right-clicking the price scale offers Fit all data · Jump to realtime · Reset chart.</li>
+            <li><b>Keyboard shortcuts</b> — Ctrl/Cmd+Shift+R resets the chart, Alt+F fits all data, Alt+R jumps to realtime, Alt+S takes a snapshot, Alt+F11 toggles chart fullscreen, and <b>?</b> opens the full shortcut guide (also in the toolbar drawer under “Keyboard shortcuts”). Esc cancels a drawing, Enter finishes a polyline, Delete/Backspace deletes the selected drawing, Ctrl+Z / Ctrl+Y undo and redo.</li>
+            <li>Mouse wheel / pinch zoom and drag-pan; the live edge is bridged by streaming quotes so the last candle ticks in real time.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ORDER FLOW ================= -->
+<section>
+  <div class="wrap">
+    <div class="fx-band reveal">
+      <h2>Order flow &amp; footprint</h2>
+      <p><b>Where:</b> chart legend toggles and the gear-icon chart settings panel (Order flow section).</p>
+      <ul>
+        <li><b>Volume footprint</b> under every candle: per-candle buy/sell volume rows, <b>POC</b> (point of control), and <b>delta</b> — readable at <b>any zoom</b> (full rows up close, <b>mini flow</b> columns zoomed out, so it never becomes an unreadable blur).</li>
+        <li><b>Real tick data on Binance markets</b> on every timeframe; forex and CFDs use an honestly-labelled estimated mode built from volume — when a broker feed drops, the chart rides a mapped Binance volume feed instead of going dark, and says so.</li>
+        <li><b>Cumulative delta (CVD)</b> as an overlay line; <b>delta histogram</b> mode.</li>
+        <li><b>Big-order bubbles</b> mark unusually large trades directly on the chart, with an adjustable threshold.</li>
+        <li><b>Visible-range volume profile</b> with <b>POC / VAH / VAL</b> lines computed over exactly the bars you're looking at.</li>
+        <li><b>Absorption &amp; divergence signals</b> — automatic markers where flow contradicts price.</li>
+        <li><b>Footprint-only mode</b> hides the candles entirely for pure order-flow reading.</li>
+        <li>Cell colors (auto / up-down / bid-ask), rows-per-candle density and imbalance ratio are all configurable.</li>
+      </ul>
+      <h3>Deep flow &amp; liquidity suite</h3>
+      <ul>
+        <li><b>Live tape</b> (time &amp; sales) with pause and whale-size filters.</li>
+        <li><b>20-level DOM ladder</b> with depth totals and an imbalance meter.</li>
+        <li><b>Liquidity heatmap</b> drawn on the chart, with intensity control; <b>liquidity pools</b> mark the biggest accumulated walls with size and distance chips — even far from price.</li>
+        <li><b>Event detectors</b>: icebergs, stop-runs, absorption — flagged as they happen; optional event markers on the chart; a <b>big-trade tracker</b>.</li>
+        <li>Gold &amp; forex read the real <b>OANDA order book</b> (with an automatic Binance-backed fallback when the broker is unreachable); crypto reads Binance depth.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SCREENER & HEATMAP ================= -->
+<section>
+  <div class="wrap">
+    <div class="fx-band reveal">
+      <h2>Market Screener &amp; Market Heatmap</h2>
+      <div class="fx-cols">
+        <div>
+          <h3>Market Screener</h3>
+          <ul>
+            <li>One page watches the whole CoreX universe: <b>170 instruments across crypto, perpetuals, forex, commodities, indices and shares</b>.</li>
+            <li>Live prices, 24h change, <b>perpetual funding rates</b>, and a <b>Strong Sell → Strong Buy signal on three timeframes (1H · 4H · 1D)</b> for every row.</li>
+            <li>Sort, search, filter — and a <b>one-click jump into the chart</b> of anything that looks ready. No login; works on mobile. Free.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Market Heatmap</h3>
+          <ul>
+            <li>A live <b>24h treemap</b> of crypto, forex, commodities and stocks — tile size by real volume, color by change.</li>
+            <li>Group switching, drill-down sub-views, and <b>click any tile to chart it</b>.</li>
+            <li>Available standalone and as themed copies for light and dark.</li>
+          </ul>
+        </div>
+      </div>
+      <h3>Dedicated market pages</h3>
+      <p>Dedicated pages for <b>crypto (1,300+ Binance spot pairs)</b>, <b>forex (all OANDA pairs)</b>, <b>commodities</b> and <b>stocks &amp; indices</b> — each boots its own default instrument, keeps a per-category symbol memory (including non-major perps), and shares the watchlist and alerts with the terminal. Plus the <b>8-instrument quick terminal</b> on the main chart page, with instant search across every catalog.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ANALYSIS TOOLS ================= -->
+<section>
+  <div class="wrap">
+    <div class="fx-band reveal">
+      <h2>Analysis tools: drawings, studies, multi-chart, Trend Finder</h2>
+      <div class="fx-cols">
+        <div>
+          <h3>Drawing toolkit — 18 tools</h3>
+          <ul>
+            <li>Trend line, ray, horizontal line (with live price chip), vertical line, rectangle, ellipse, triangle.</li>
+            <li><b>Parallel channel</b>, <b>Andrews pitchfork</b>, arrow, polyline.</li>
+            <li><b>Long/short position tools</b> — entry, stop and target as draggable handles with risk visualization.</li>
+            <li>Measure tool (price change, %, bars and time), text notes, text boxes.</li>
+            <li><b>Fib retracement with golden-pocket levels</b> (0.70 / 0.79) and editable levels.</li>
+            <li><b>Drawing style templates</b> — the floating properties toolbar has a Default row with Save / Clear: saving captures the color, size, width and dash of the selected drawing, and every new drawing of that tool auto-applies it; Clear drops back to the tool's built-in default.</li>
+            <li><b>Per-drawing line control</b> — width 1/2/3 and solid, dashed or dotted strokes for the 11 line-like tools (trend line, ray, arrow, channel, polyline, triangle, ellipse, rectangle, horizontal line, vertical line, pitchfork).</li>
+            <li><b>Multiline text</b> — the text and text-box tools use a three-row editor: Enter inserts a newline, Ctrl/Cmd+Enter saves, up to 2,000 characters per note.</li>
+            <li>Full recolor control, 1:1 drags that track finger or cursor, drawings keep <b>true time+price anchors</b> across timeframe switches and sessions, a drawings lock, and delete-all.</li>
+          </ul>
+          <h3>Trader labels — one-click structure stamps</h3>
+          <ul>
+            <li>A toolbar button next to the drawings lock (or the <b>L</b> key) opens the labels picker: built-in trading-structure tags — <b>BOS, CHoCH, FVG, OB, Liquidity, EQH, EQL, Supply, Demand, Premium, Discount, Imbalance</b> — plus your own personal labels (up to 24, added inside the picker). The pencil on every chip opens the template editor — rename, default color (ink or palette), default stamp size — and hides or deletes the label; a <b>Restore built-ins</b> row brings hidden ones back. The set syncs through Cloud sync.</li>
+            <li>Picking a label arms a stamp: <b>every click on the chart drops the label as a text note in its color</b> (a session color can override). Stamps are normal text drawings afterwards — restyle, drag, delete and undo all work — and they sync through Cloud sync and live shared charts.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Indicators (studies)</h3>
+          <ul>
+            <li><b>26 studies</b> including EMA20/50, Bollinger Bands, RSI(14), MACD, VWAP and more — stack as many as you like, with per-study settings and one-click clearing.</li>
+            <li>Study chips above the chart show what's active; layouts are remembered per device (and sync with Cloud, if enabled).</li>
+          </ul>
+          <h3>Multi-chart layouts</h3>
+          <ul>
+            <li>Split the terminal — or any market page — into <b>2, 4 or 6 independent charts</b>.</li>
+            <li>Each pane picks its own instrument and timeframe via a searchable symbol menu; your layout is remembered between visits; palettes propagate main ↔ panes.</li>
+            <li><b>Per-pane studies</b>: every pane carries its own <b>fx</b> chip with SMA(50), EMA(21), WMA(20), Bollinger 20·2, VWAP (daily-anchored typical price), RSI(14), MACD(12·26·9), Stochastic(14·3·3) and ATR(14) — overlays ride the pane's price scale, oscillators get their own real sub-pane, everything recomputes with the pane's live klines and persists across reloads.</li>
+          </ul>
+          <h3>Smart Trend Finder</h3>
+          <ul>
+            <li>Every asset rated on <b>six timeframes</b> using <b>EMA20/50, RSI(14) and MACD</b>, rolled into one Strong Sell → Strong Buy gauge; tap any row to jump to that timeframe. Sits in the right sidebar beside the news panel.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ALERTS & TRADING ================= -->
+<section>
+  <div class="wrap">
+    <div class="fx-band reveal">
+      <h2>Alerts, paper trading, bar replay, live trading</h2>
+      <div class="fx-cols">
+        <div>
+          <h3>Alerts &amp; watchlists</h3>
+          <ul>
+            <li>Price-cross alerts, <b>24h % move alerts</b> and <b>perp funding alerts</b> (above / below) — with <b>beep + browser notification</b> and repeat/auto re-arm mode.</li>
+            <li><b>Lock-screen push</b> per device: web push in browsers, Firebase in the Android app — alerts reach you even when the tab or app is closed.</li>
+            <li>Quick-level buttons (+2% … −2%), test sound, clear-triggered; a <b>pinned watchlist with live prices</b> follows you across all market pages.</li>
+          </ul>
+          <h3>Paper trading &amp; bar replay</h3>
+          <ul>
+            <li>Simulated market orders on <b>live prices</b> — balance, margin, leverage, SL/TP and liquidation, all in localStorage, zero risk.</li>
+            <li><b>Bar replay</b> on every timeframe: rewind to any point in history and step or auto-play forward — and paper orders fill bar by bar, so the same account <b>doubles as a backtester</b>.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Trading from the chart</h3>
+          <ul>
+            <li><b>Binance, Bybit, OKX, Bitget, MEXC</b> and more — orders are <b>signed in your browser</b>; the server relays already-signed calls only. Demo &amp; live, testnet-first by default; multi-account support with <b>copy trading</b> (mirror one account's fills onto others).</li>
+            <li>For forex: a complete <b>MT5 bridge</b> (Exness, Vantage, OANDA presets) — an EA runs on your own MT5 terminal and executes locally; your MT5 login never leaves your MT5.</li>
+            <li>Funding-rate legend with countdown to the next 8h/4h settlement on every USDⓈ-M perpetual chart.</li>
+          </ul>
+          <h3>CoreX Cloud sync — optional</h3>
+          <ul>
+            <li>An optional <b>username + password</b> account carries your workspace across devices: drawings, alerts, indicator layouts — synced <b>end-to-end encrypted (AES-GCM)</b>; the relay stores ciphertext it cannot read.</li>
+            <li><b>Deletions are first-class</b>: removing a drawing or alert on one device tombstones it for every device — even if the deletion happened offline or with auto-sync paused — and the cloud copy itself is purged, so deleted items never resurface as ghost duplicates.</li>
+            <li>Off by default; one-tap sign-out; true account deletion; the same account powers push notifications.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= NEWS, PIP, OS ================= -->
+<section>
+  <div class="wrap">
+    <div class="fx-band reveal">
+      <h2>News, Pip assistant, OS messaging</h2>
+      <div class="fx-cols">
+        <div>
+          <h3>News &amp; economic calendar</h3>
+          <ul>
+            <li>The <b>ForexFactory weekly calendar</b>, filtered to the currencies that move your selected asset; a news panel beside the Trend Finder with per-event impact colors.</li>
+            <li>News and calendar digests are also summarized by Pip on demand.</li>
+          </ul>
+          <h3>Pip — the on-page assistant</h3>
+          <ul>
+            <li>A small candlestick buddy on <b>every CoreX page</b>: page summaries, honest trend reads scraped live from the Trend Finder, calendar and news digests, and answers about CoreX itself.</li>
+            <li><b>Rule-based and deterministic</b> — it runs entirely in your tab with <b>zero network of its own</b> unless you connect Messages.</li>
+            <li><b>Turn Pip off</b> if you don't use it: gear-icon <b>chart settings → Assistant → Show Pip</b>. The launcher disappears everywhere on this device until you re-enable it there.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>OS — encrypted messaging from CoreX</h3>
+          <ul>
+            <li>Chat with any <b>OS handle</b> straight from Pip's Messages mode — the founder's own end-to-end encrypted messenger (<a href="https://os-cloudflare.pages.dev" target="_blank" rel="noopener">os-cloudflare.pages.dev</a>).</li>
+            <li><b>ECDH P-256 → AES-256-GCM</b>, sealed on your device; the relay stores ciphertext only, <b>deletes each 1:1 message on delivery</b> and keeps no history.</li>
+            <li>1:1 and groups (keys rotate every 24h so offline members catch up), including the public <b>CoreX General Chat Group</b>.</li>
+            <li>Opt-in with an <code>osk_…</code> API key you create in OS → Settings → API access — revocable instantly, stored in your browser only.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SHARING & APPS ================= -->
+<section>
+  <div class="wrap">
+    <div class="fx-band reveal">
+      <h2>Sharing: live shared charts, widgets, embed, snapshots, Android app &amp; PWA</h2>
+      <div class="fx-cols">
+        <div>
+          <h3>Live shared charts — share your analysis, not a screenshot</h3>
+          <ul>
+            <li>Publish the chart you are working on as a link: <code>/chart/light/{handle}-{asset}</code> (dark edition mirrors it). Whoever opens it sees the <b>live chart — real-time prices streaming in their own feed, never a frozen image</b> — with your drawings drawn on top in full fidelity (all 18 tools render exactly as you drew them).</li>
+            <li>Share links open the <b>real CoreX terminal, hosted on Cloudflare</b> (corex-share.pages.dev) — not a look-alike: the same code, CSS, logo and favicons, the same hollow candles, grid and drawing tools, and it always resolves independent of any web-host rewrite rules. Your <b>look travels with the share</b> (candle palette, chart type, active indicators), your drawings sync live through the read-only shared layer, prices stream from the same feeds (OANDA for metals/forex, Yahoo for CFDs and stocks, Binance direct from the visitor), and the honest <b>Live / Owner-away / Closed</b> badge carries the ✓ for handle-verified shares.</li>
+            <li>Keep working: every edit you draw uploads within seconds and a heartbeat keeps the <b>last-sync</b> clock honest; walk away and the viewer is told the owner is away while prices keep streaming. Opening an asset you already shared resumes syncing automatically.</li>
+            <li>Limits are real and enforced server-side: <b>one live chart per asset</b> and <b>three active shares per account</b> — sharing a fourth asset requires closing one from the list first (the share button in the top bar lists your active links with copy / open / close).</li>
+            <li>Privacy-shaped: the link carries only your handle and the asset; viewers need no account; the share secret is derived from your own cloud session and the server stores its hash, never the secret.</li>
+          </ul>
+          <h3>Embeddable widgets &amp; chart embed</h3>
+          <ul>
+            <li>Drop live CoreX charts into any website with an <b>iframe or one script tag</b> (widget.js) — live preview inside the Embed dialog, a <b>postMessage API</b>, read-only by design.</li>
+            <li>Four standalone <b>widgets</b> (ticker, tape, calendar, card) for sites and dashboards.</li>
+          </ul>
+          <h3>Snapshot export</h3>
+          <ul>
+            <li>Capture the chart as a <b>branded snapshot</b> — CoreX logo, instrument, timestamp and the owner's signature on the image — then <b>copy it, download it or share it</b> straight to X, Telegram, WhatsApp and more.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Android app &amp; PWA</h3>
+          <ul>
+            <li>The same terminal as a <b>full-screen Android app</b>: home-screen widgets, App Lock, and alerts that arrive via <b>Firebase push even when the app is closed</b>. APK published with its SHA-256 fingerprint and a VirusTotal scan.</li>
+            <li>On iPhone or a desktop, install any edition as a <b>PWA</b>. ~2.5 MB, no ads, no account.</li>
+          </ul>
+          <h3>Settings backup &amp; restore</h3>
+          <ul>
+            <li>One-click <b>export</b> of every CoreX preference (instruments, studies, drawings, order-flow settings, palette, layout…) to JSON; import restores it on any device or edition. <b>Exchange API keys are never included</b> in backups.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= RELIABILITY ================= -->
+<section>
+  <div class="wrap">
+    <div class="fx-band reveal">
+      <h2>Reliability: multi-source failover, done honestly</h2>
+      <p>CoreX treats data sources like a relay race — when one drops, the next takes over automatically, and the badge in the top bar always tells you which feed you're on:</p>
+      <ul>
+        <li><b>OANDA (primary)</b> — gold, FX, index &amp; share CFDs through a same-origin proxy; stale-cache bridges cover short outages up to 24&nbsp;h.</li>
+        <li><b>Binance pair (failover)</b> — if OANDA is down, mapped instruments keep streaming in real time: gold on the XAUT/USDT spot pair (real tape, real depth, real footprint), EUR/USD on EUR/USDT — the broker feed returns automatically, no reload.</li>
+        <li><b>Yahoo Finance (fallback)</b> — futures and unmapped instruments degrade automatically. Gold spot never touches Yahoo — its futures price would mislead the chart.</li>
+        <li><b>Bring your own broker API</b> — a personal OANDA v20 token (chart settings → Data source) moves your metals &amp; forex feed onto your own API quota; requests ride request headers, caches are namespaced per token, and a rejected personal token can never trip the shared proxy's breaker.</li>
+        <li><b>Honest status badge</b> — Live / Partial / Offline in the top bar; the terminal never pretends a feed is healthier than it is, and estimated (non-tick) flow data is always labelled.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PRIVACY & OPEN SOURCE ================= -->
+<section>
+  <div class="wrap">
+    <div class="fx-band reveal">
+      <h2>Privacy, security, editions, and open source</h2>
+      <div class="fx-cols">
+        <div>
+          <h3>Privacy &amp; security architecture</h3>
+          <ul>
+            <li>Exchange API keys are stored in your browser and <b>signed on your device</b>; the PHP layer only relays already-signed requests.</li>
+            <li>No required accounts, no analytics, no trackers, <b>zero third-party requests by default</b>; the presence system stores only a random seat id + timestamp.</li>
+            <li>Cloud sync (optional) is <b>end-to-end encrypted</b> — the relay cannot read your workspace. Full details on the <a href="/docs/security.html">security page</a> and the <a href="/transparency.html">transparency page</a>.</li>
+          </ul>
+          <h3>Two editions, one feature set</h3>
+          <ul>
+            <li><b>Light</b> (bright canvas — the flagship deployment) and <b>Dark</b> (deep low-glare blacks) are separate, independently hosted deployments with the identical feature set, updated together. No seat limits on either.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Open source — the Aegis Ecosystem</h3>
+          <ul>
+            <li>CoreX is <b>open source</b> and part of <b>Aegis</b> — a zero-trust, zero-knowledge ecosystem of open-source privacy apps built by the same developer (OS Private Messenger, Aegis OS, Aegis Browser, Aegis Share, Aegis SOC).</li>
+            <li>The official repositories live on <a href="https://github.com/abdul-mateen-14" target="_blank" rel="noopener">github.com/abdul-mateen-14</a>; the ecosystem hub is <a href="https://aegis-eco.pages.dev" target="_blank" rel="noopener">aegis-eco.pages.dev</a>.</li>
+            <li>Anyone can audit the code — front end and server side — and publish findings freely. See the <a href="/transparency.html">transparency page</a>.</li>
+          </ul>
+          <h3>Why it beats subscription terminals</h3>
+          <ul>
+            <li><b>$0 vs monthly plans</b> — no indicator, alert or speed tiers.</li>
+            <li><b>Your keys vs vendor-held keys</b> — orders signed on your device.</li>
+            <li><b>No tracking vs analytics</b> — this site loads zero third-party scripts or fonts.</li>
+            <li><b>Multi-source resilience vs feed-down = chart-down</b> — cached bridges keep the chart moving.</li>
+            <li><b>Auditability</b> — open code you can verify, not promises.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= WHERE EVERYTHING LIVES ================= -->
+<section>
+  <div class="wrap">
+    <div class="fx-band reveal">
+      <h2>Where every feature lives in the interface</h2>
+      <table class="fx-table">
+        <thead><tr><th>Feature</th><th>Where to find it</th></tr></thead>
+        <tbody>
+          <tr><td>Symbol picker</td><td>Top bar, left of the price — search every catalog (crypto, forex, commodities, stocks).</td></tr>
+          <tr><td>Timeframes</td><td>Top-bar timeframe row, or just type “4h” on the keyboard.</td></tr>
+          <tr><td>Tools window</td><td>Floating panel over the chart: Draw / Chart type / Studies / Actions. Drag the grip; chevron collapses it.</td></tr>
+          <tr><td>Indicators</td><td>Tools window → Studies → Add study.</td></tr>
+          <tr><td>Chart settings</td><td>Gear icon in the Tools window header — scale, grid, magnet, watermark, order flow, deep flow, Assistant (Pip on/off), backup/restore.</td></tr>
+          <tr><td>Chart palette</td><td>Tools window → “…” menu → Chart colors.</td></tr>
+          <tr><td>Paper trading / Replay / Multi / Snapshot</td><td>Tools window → Actions row.</td></tr>
+          <tr><td>Embed dialog</td><td>Tools window → “…” menu → Embed chart.</td></tr>
+          <tr><td>Live shared charts</td><td>Share icon in the top bar, next to the cloud icon (it hides below 900px on small screens — reach the panel from the toolbar drawer under “Live shared charts”): share the open chart, copy the link, manage/close your three active shares.</td></tr>
+          <tr><td>Trader labels</td><td>Toolbar button next to the drawings lock, or press L — pick a tag in the labels picker, then click the chart to stamp it.</td></tr>
+          <tr><td>Drawing style templates</td><td>The “Default — Save / Clear” row of the floating properties toolbar: Save captures the selected drawing's color, size, width and dash; Clear drops back to the tool's built-in default.</td></tr>
+          <tr><td>Keyboard shortcuts</td><td>Press ? on any chart for the full guide; the same list lives in the toolbar drawer under “Keyboard shortcuts”.</td></tr>
+          <tr><td>Per-pane studies</td><td>Multi-chart mode → the “fx” chip in each pane's header.</td></tr>
+          <tr><td>Own OANDA API</td><td>Gear icon → chart settings → Data source.</td></tr>
+          <tr><td>Alerts</td><td>Bell icon in the top bar.</td></tr>
+          <tr><td>Trade panel</td><td>Trade button in the chart legend.</td></tr>
+          <tr><td>Trend Finder &amp; News</td><td>Right sidebar tabs (mobile: bottom tabs).</td></tr>
+          <tr><td>Watchlist</td><td>Pinned list in the instruments rail; follows you across market pages.</td></tr>
+          <tr><td>Pip assistant &amp; OS Messages</td><td>Candlestick buddy, bottom-right of every page (disable: chart settings → Assistant).</td></tr>
+          <tr><td>Market Screener</td><td>screener — one page, 170 instruments.</td></tr>
+          <tr><td>Market Heatmap</td><td>heatmap — 24h treemap of four markets.</td></tr>
+          <tr><td>First-visit tour</td><td>Opens automatically on your first terminal visit; replay it from Tools → “…” → Welcome tour.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FAQ ================= -->
+<section>
+  <div class="wrap">
+    <div class="fx-band reveal">
+      <h2>Feature FAQ — the answers an evaluation needs</h2>
+      <div class="faq">
+        <details>
+          <summary>Is CoreX really 100% free?</summary>
+          <div class="faq-a"><b>Yes.</b> Every feature on this page is free — no tiers, no trials, no paywalled indicators, no data plans, no ads. The hosting is run for you by the author.</div>
+        </details>
+        <details>
+          <summary>Is CoreX open source?</summary>
+          <div class="faq-a"><b>Yes.</b> CoreX joined the Aegis Ecosystem (aegis-eco.pages.dev) as its trading terminal, and the code is public for audit — front end and server side — with the official repositories on github.com/abdul-mateen-14. Anyone can verify the privacy claims against the source and publish findings freely.</div>
+        </details>
+        <details>
+          <summary>Do I need an account to use CoreX?</summary>
+          <div class="faq-a"><b>No.</b> Drawings, alerts, watchlists, layouts and accounts persist in your browser's localStorage, with one-click Backup. CoreX Cloud is an optional username/password account that syncs the workspace end-to-end encrypted across devices.</div>
+        </details>
+        <details>
+          <summary>Where do my exchange API keys go?</summary>
+          <div class="faq-a">Nowhere near a server. Keys live in your browser; orders are <b>signed on your device</b>; the site's PHP only relays already-signed requests. MT5 credentials stay inside your MT5 terminal, where the Bridge EA executes locally.</div>
+        </details>
+        <details>
+          <summary>Which markets and data are covered?</summary>
+          <div class="faq-a">Crypto — every Binance spot pair (1,300+) plus USDⓈ-M perpetuals for funding rates; forex — all OANDA FX pairs; commodities — metals, energy and agriculture CFDs; stocks &amp; indices — index and share CFDs. News comes from the ForexFactory weekly calendar, filtered to your instrument's currencies.</div>
+        </details>
+        <details>
+          <summary>Does order flow work outside crypto?</summary>
+          <div class="faq-a">Real tick-exact footprint on Binance markets on every timeframe. Forex and CFDs use an honestly-labelled estimated mode built from volume; gold and forex get the real <b>OANDA order book</b> for depth. Estimated modes are always marked so you're never misled.</div>
+        </details>
+        <details>
+          <summary>Can I practice or backtest without risk?</summary>
+          <div class="faq-a">Yes — <b>paper trading</b> runs simulated market orders on live prices (margin, leverage, SL/TP, liquidation), and <b>bar replay</b> rewinds history on every timeframe; point the paper account at a replay and it backtests bar by bar.</div>
+        </details>
+        <details>
+          <summary>What are trader labels?</summary>
+          <div class="faq-a">One-click structure stamps. A toolbar button next to the drawings lock (or the <b>L</b> key) opens a labels picker with built-in trading-structure tags — <b>BOS, CHoCH, FVG, OB, Liquidity, EQH, EQL, Supply, Demand, Premium, Discount, Imbalance</b> — plus your own personal labels (up to 24, stored per edition, added or removed from the picker). Pick a label and every click on the chart drops it as a text note in the theme's ink color (near-black on light, near-white on dark) — or in the label's own saved default color; a session color can override. The stamp is a normal text drawing afterwards — restyle, drag, delete and undo all work — and stamps sync through Cloud sync and live shared charts.</div>
+        </details>
+        <details>
+          <summary>Can I turn off the Pip assistant?</summary>
+          <div class="faq-a">Yes — gear-icon <b>chart settings → Assistant → Show Pip</b>. Turning it off removes the launcher everywhere on this device; note that OS Messages lives inside Pip's panel, so it hides too until you re-enable.</div>
+        </details>
+        <details>
+          <summary>Do I need my own API to see charts and live prices?</summary>
+          <div class="faq-a"><b>No.</b> Live charts and prices work for everyone with zero setup — CoreX relays OANDA, Binance and Yahoo for the whole site. An API key is only needed to <b>place real trades</b> (trading is impossible without connecting your broker/exchange). Optionally, chart settings → Data source lets metals &amp; forex traders plug in their <b>own OANDA token</b> so the feed rides their personal API quota instead of the shared one.</div>
+        </details>
+        <details>
+          <summary>How do live shared charts work?</summary>
+          <div class="faq-a">Sign in to Cloud sync, press the share icon, and CoreX publishes a link like <code>/chart/light/yourhandle-xauusd</code>. Anyone opening it gets the same asset and timeframe with prices streaming live in their own terminal — not a screenshot — and your drawings rendered on a read-only layer that stays in sync while you work. Rules: one live chart per asset, three active shares per account; closing one frees a slot. The viewer needs no account and the endpoint stores no IP, user-agent or cookies.</div>
+        </details>
+        <details>
+          <summary>Is there a first-time guide?</summary>
+          <div class="faq-a">Yes — a <b>Welcome tour</b> runs automatically on your first terminal visit, showing where everything lives: symbols, timeframes, tools, studies, alerts, trade, Trend Finder, Pip and settings. Replay it anytime from Tools → “…” → Welcome tour.</div>
+        </details>
+        <details>
+          <summary>Is there an Android app?</summary>
+          <div class="faq-a">Yes — a full-screen Android app (~2.5 MB) with home-screen widgets, App Lock and Firebase push alerts that arrive even when the app is closed. Downloaded from the official app page with its SHA-256 fingerprint published and a public VirusTotal scan. iPhone and desktops install the PWA.</div>
+        </details>
+        <details>
+          <summary>How does CoreX compare to TradingView or other paid terminals?</summary>
+          <div class="faq-a">CoreX is free where paid terminals charge tiers — indicators, alerts, speed; it signs your keys on your device instead of holding them; it loads zero third-party trackers; it fails over between data sources instead of going dark; and it is open source, so every claim is auditable. It is a browser terminal — no desktop install — with dedicated market pages, a 170-instrument screener, a market heatmap, footprint charts, multi-chart layouts, replay backtesting and exchange trading built in.</div>
+        </details>
+        <details>
+          <summary>What is the Aegis Ecosystem?</summary>
+          <div class="faq-a">A zero-trust, zero-knowledge suite of open-source privacy apps built by the same developer: CoreX (trading terminal), OS Private Messenger, Aegis OS, Aegis Browser, Aegis Share and Aegis SOC. Hub: aegis-eco.pages.dev. Principle: the user, not the platform, holds the keys.</div>
+        </details>
+        <details>
+          <summary>Which markets does the screener and heatmap cover?</summary>
+          <div class="faq-a">The screener scans <b>170 instruments across six asset classes</b> (crypto, perpetuals, forex, commodities, indices, shares) with per-timeframe signals and funding rates; the heatmap draws crypto, forex, commodities and stocks as a live 24h treemap sized by volume.</div>
+        </details>
+        <details>
+          <summary>Can I embed CoreX charts on my own website?</summary>
+          <div class="faq-a">Yes — an iframe or one script tag, with a live preview and a postMessage API, read-only by design; plus four standalone widgets (ticker, tape, calendar, card) and branded snapshot export for sharing chart images.</div>
+        </details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CTA ================= -->
+<section>
+  <div class="wrap">
+    <div class="cta-band reveal">
+      <h2>Launch the terminal.</h2>
+      <p class="lead">No signup, no subscription — pick an edition and the market is one click away.</p>
+      <div class="hero-ctas">
+        <a class="btn btn-primary" href="/chart/">Open the live terminal</a>
+      </div>
+      <div class="cta-chips" aria-hidden="true">
+        <span>$0 — every feature</span>
+        <span>no signup</span>
+        <span>keys never leave your device</span>
+        <span>open source — Aegis Ecosystem</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <img src="/assets/img/logo.png" alt="CoreX logo" width="38" height="38" decoding="async" loading="lazy">
+        <p><b>CoreX</b> — an open-source, privacy-first trading terminal by Abdul Mateen, part of the Aegis Ecosystem. Your keys, your data, your rules.</p>
+      </div>
+      <div class="foot-col">
+        <h5>Terminal</h5>
+        <a href="/chart/">Trading Terminal</a>
+        <a href="/screener/">Market Screener</a>
+        <a href="/app">Android app</a>
+        <a href="/index.html#features">Features</a>
+        <a href="/index.html#why">Why CoreX</a>
+      </div>
+      <div class="foot-col">
+        <h5>Resources</h5>
+        <a href="/docs/trading-guide.html">Trading guide</a>
+        <a href="/blog/">Blog</a>
+        <a href="/docs/security.html">Security explained</a>
+        <a href="/index.html#faq">FAQ</a>
+        <a href="/widgets/">Widgets</a>
+        <a href="/donate.html">Donate</a>
+      </div>
+      <div class="foot-col">
+        <h5>Legal</h5>
+        <a href="/transparency.html">Transparency &amp; open source</a>
+        <a href="/privacy.html">Privacy policy</a>
+        <a href="/terms.html">Terms of service</a>
+        <a href="/index.html#official">Official channels</a>
+        <a href="https://aegis-eco.pages.dev" target="_blank" rel="noopener">Aegis Ecosystem</a>
+        <a href="https://github.com/abdul-mateen-14" target="_blank" rel="noopener">Official GitHub</a>
+      </div>
+    </div>
+    <div class="foot-base">
+      <span>© <span id="yearNow">2026</span> CoreX by Abdul Mateen. All rights reserved.</span>
+      <span class="lock"><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>No trackers on this site — zero third-party requests by default.</span>
+    </div>
+  </div>
+</footer>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "CoreX",
+  "description": "A free, open-source, privacy-first trading terminal for crypto, forex, stocks, indices and commodities — part of the Aegis Ecosystem.",
+  "url": "https://corex.site.je",
+  "applicationCategory": "FinanceApplication",
+  "operatingSystem": "Web, Android",
+  "isAccessibleForFree": true,
+  "featureList": [
+    "Filled and hollow candlesticks, line, bars, area, Heikin Ashi",
+    "10 timeframes (1s to 1W) with keyboard shortcuts",
+    "Volume footprint with POC, delta, CVD, volume profile, big-order bubbles",
+    "Deep flow suite: tape, 20-level DOM, liquidity heatmap and pools, event detectors",
+    "170-instrument Market Screener with per-timeframe signals",
+    "Live 24h market heatmap treemap",
+    "Multi-chart layouts (2, 4, 6 panes) with per-pane studies",
+    "Live shared charts — publish a working analysis as a live link (/chart/{edition}/{handle}-{asset}), drawings synced",
+    "Bring-your-own OANDA API for personal-quota metals & forex feeds",
+    "18 drawing tools including position tools and golden-pocket fib",
+    "Trader labels — one-click structure stamps (BOS, CHoCH, FVG, OB, liquidity, supply/demand) plus personal labels",
+    "Drawing style templates and per-drawing width/dash customization",
+    "Multiline text annotations (up to 2,000 characters)",
+    "Keyboard shortcuts with the full in-app guide (press ?)",
+    "26 indicator studies",
+    "Smart Trend Finder (EMA20/50, RSI, MACD across six timeframes)",
+    "Alerts with browser notifications and lock-screen push",
+    "Watchlists synced across market pages",
+    "Paper trading and bar-replay backtesting",
+    "Exchange trading: Binance, Bybit, OKX, Bitget, MEXC — signed on device",
+    "MT5 bridge with local execution and copy trading",
+    "Optional end-to-end encrypted CoreX Cloud sync",
+    "ForexFactory news and economic calendar",
+    "Pip on-page assistant (optional, can be disabled)",
+    "OS end-to-end encrypted messaging from the Pip panel",
+    "Embeddable widgets and chart embed with postMessage API",
+    "Branded snapshot export and sharing",
+    "Android app with widgets and Firebase push, PWA install",
+    "Open source under the Aegis Ecosystem"
+  ],
+  "author": {
+    "@type": "Person",
+    "name": "Abdul Mateen",
+    "url": "https://am.infy.uk",
+    "sameAs": [
+      "https://abdulmateen.site.je",
+      "https://x.com/Abdul_MateenXAU",
+      "https://www.binance.com/en/square/profile/abdul_mateen",
+      "https://github.com/abdul-mateen-14",
+      "https://aegis-eco.pages.dev"
+    ]
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    { "@type": "Question", "name": "Is CoreX really 100% free?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Every feature is free — no tiers, no trials, no paywalled indicators, no data plans, no ads." } },
+    { "@type": "Question", "name": "Is CoreX open source?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. CoreX is part of the Aegis Ecosystem and its code is public for audit — front end and server side — with the official repositories on github.com/abdul-mateen-14." } },
+    { "@type": "Question", "name": "Do I need an account to use CoreX?", "acceptedAnswer": { "@type": "Answer", "text": "No. Everything persists in your browser's localStorage with one-click Backup. CoreX Cloud is an optional end-to-end encrypted sync account." } },
+    { "@type": "Question", "name": "Where do my exchange API keys go?", "acceptedAnswer": { "@type": "Answer", "text": "Nowhere near a server. Keys are stored in your browser and orders are signed on your device; the server relays already-signed requests only." } },
+    { "@type": "Question", "name": "Which markets and data are covered?", "acceptedAnswer": { "@type": "Answer", "text": "Crypto (every Binance spot pair plus USDⓈ-M perpetuals for funding), forex (all OANDA pairs), commodities CFDs, stocks and indices CFDs, with ForexFactory news and calendar." } },
+    { "@type": "Question", "name": "What are trader labels?", "acceptedAnswer": { "@type": "Answer", "text": "One-click structure stamps: the L key or a toolbar button opens a picker with built-in tags — BOS, CHoCH, FVG, OB, Liquidity, EQH, EQL, Supply, Demand, Premium, Discount, Imbalance — plus up to 24 personal labels per edition. Each click on the chart drops the label as a text note in the theme ink color (or the label's saved color); the pencil on each chip edits name, default color and size, and deletes or hides labels — hidden built-ins are restorable. Stamps are normal text drawings afterwards, and the template set syncs through Cloud sync and live shared charts." } },
+    { "@type": "Question", "name": "Can I turn off the Pip assistant?", "acceptedAnswer": { "@type": "Answer", "text": "Yes — chart settings → Assistant → Show Pip. Turning it off removes the launcher everywhere on this device." } },
+    { "@type": "Question", "name": "What is the Aegis Ecosystem?", "acceptedAnswer": { "@type": "Answer", "text": "A zero-trust, zero-knowledge suite of open-source privacy apps built by the same developer: CoreX, OS Private Messenger, Aegis OS, Aegis Browser, Aegis Share and Aegis SOC (aegis-eco.pages.dev)." } }
+  ]
+}
+</script>
+<script src="/assets/js/site.js?v=20261205a" defer></script>
+<script src="/assets/js/ai.js?v=20261109a" defer></script>
+<script src="/assets/js/fork-banner.js" defer></script>
+</body>
+</html>

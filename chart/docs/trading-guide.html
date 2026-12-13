@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Trading Tutorial — how to add &amp; manage accounts | CoreX</title>
+<meta name="description" content="Step-by-step guide: connect Binance, Bybit, OKX, Bitget, MEXC or MetaTrader 5 (Exness, Vantage, OANDA) accounts to the CoreX chart, place market orders, set SL/TP and close positions." />
+      <link rel="icon" type="image/x-icon" href="../assets/favicon.ico?v=20260924c" />
+  <meta property="og:image" content="https://corex.site.je/assets/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://corex.site.je/assets/img/og.jpg">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon-32.png?v=20260924c" />
+  <link rel="icon" type="image/png" sizes="16x16" href="../assets/favicon-16.png?v=20260924c" />
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png?v=20260924c" />
+    <style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: #f6f7fb; color: #1a1f2e;
+    font: 15px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    overflow-wrap: break-word;
+  }
+  header.top {
+    background: #ffffff; border-bottom: 1px solid #e3e6ee;
+    position: sticky; top: 0; z-index: 10;
+  }
+  .top-in {
+    max-width: 880px; margin: 0 auto; padding: 12px 20px;
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 16px; }
+  .brand .dot { width: 22px; height: 22px; border-radius: 6px; object-fit: cover; display: block;
+    box-shadow: 0 1px 2px rgba(20,25,40,.06); }
+  .brand img.dot { background: transparent; }
+  .crumb { color: #6b7280; font-size: 13px; }
+  .back { margin-left: auto; color: #2962ff; font-weight: 600; font-size: 13px; text-decoration: none; }
+  .back:hover { text-decoration: underline; }
+  main { max-width: 880px; margin: 0 auto; padding: 28px 20px 64px; }
+  h1 { font-size: 26px; margin: 6px 0 4px; letter-spacing: -.3px; }
+  .lede { color: #6b7280; margin: 0 0 26px; font-size: 15.5px; }
+  section {
+    background: #ffffff; border: 1px solid #e3e6ee; border-radius: 14px;
+    padding: 20px 22px; margin: 0 0 18px; box-shadow: 0 1px 2px rgba(20,25,40,.06);
+  }
+  h2 { font-size: 17.5px; margin: 0 0 10px; display: flex; align-items: center; gap: 10px; }
+  h2 .n {
+    flex: 0 0 auto; width: 24px; height: 24px; border-radius: 8px; background: #eef3ff;
+    color: #2962ff; font-size: 12.5px; font-weight: 800;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  h3 { font-size: 14.5px; margin: 16px 0 6px; }
+  p { margin: 8px 0; }
+  p.muted, li.muted { color: #6b7280; }
+  ol, ul { margin: 8px 0; padding-left: 22px; }
+  li { margin: 5px 0; }
+  code {
+    background: #f0f2f8; border: 1px solid #e3e6ee; border-radius: 6px;
+    padding: 1px 6px; font: 12.5px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    overflow-wrap: anywhere; word-break: break-word;
+  }
+  .kbd { max-width: 100%; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 13.5px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #e3e6ee; vertical-align: top; overflow-wrap: anywhere; }
+  th { color: #6b7280; font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: .4px; }
+  tr:last-child td { border-bottom: 0; }
+  .tag { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
+  .tag.up { background: rgba(8,153,129,.14); color: #089981; }
+  .tag.down { background: rgba(242,54,69,.14); color: #f23645; }
+  .tag.acc { background: #eef3ff; color: #2962ff; }
+  .note {
+    border-left: 3px solid #2962ff; background: #eef3ff;
+    border-radius: 0 10px 10px 0; padding: 10px 14px; margin: 12px 0; font-size: 14px;
+  }
+  .warn { border-left-color: #f23645; }
+  .flow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 10px 0; font-size: 13px; font-weight: 600; }
+  .flow span { background: #f0f2f8; border: 1px solid #e3e6ee; border-radius: 8px; padding: 5px 10px; }
+  .flow i { color: #6b7280; font-style: normal; }
+  footer { max-width: 880px; margin: 0 auto; padding: 0 20px 40px; color: #6b7280; font-size: 12.5px; }
+  a { color: #2962ff; }
+  @media (max-width: 640px) {
+    section { padding: 14px 14px; border-radius: 12px; }
+    h1 { font-size: 20px; }
+    .lede { font-size: 14.5px; margin-bottom: 18px; }
+    main { padding: 18px 12px 48px; }
+    .top-in { padding: 10px 12px; }
+    h2 { font-size: 15.5px; }
+    table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    th, td { padding: 7px 8px; font-size: 12.5px; }
+    ol, ul { padding-left: 18px; }
+    .flow span { padding: 4px 8px; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <span class="brand"><img class="dot" src="../assets/logo.png" alt="CoreX" width="22" height="22" />CoreX</span>
+    <span class="crumb">Trading Tutorial</span>
+    <nav style="margin-left:auto; display:flex; gap:16px;">
+      <a class="back" href="security.html">Security &amp; Data</a>
+      <a class="back" href="../index.html">&#8592; Back to chart</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <h1>How to add &amp; manage trading accounts</h1>
+  <p class="lede">Everything about the <b>Trade</b> panel: connecting Binance, Bybit, OKX, Bitget, MEXC or MetaTrader&nbsp;5,
+  placing market orders, stop-loss / take-profit, closing positions and fixing common problems.</p>
+
+  <section>
+    <h2><span class="n">1</span>What is the Trade panel?</h2>
+    <p>The small blue <b>Trade</b> button sits inside the chart legend, right after the symbol
+    name and timeframe (for example <span class="kbd">XAUUSD&nbsp;&middot;&nbsp;1h&nbsp;&middot;&nbsp;Trade</span>).
+    Clicking it opens a panel attached to the chart where you can place market
+    <b>Buy&nbsp;/&nbsp;Sell</b> orders, watch balance, equity and open positions, close positions
+    with one tap and read a live execution log.</p>
+    <p>The panel works with two kinds of connections, and you can keep several accounts at once:</p>
+    <table>
+      <tr><th>Connection</th><th>How orders travel</th><th>Best for</th></tr>
+      <tr><td><b>Binance Spot / Futures &middot; Bybit &middot; OKX &middot; Bitget &middot; MEXC</b></td>
+          <td>Signed directly in your browser with your API key. Your keys are stored
+          <b>only in this browser</b> and are sent to the exchange and nowhere else.</td>
+          <td>Crypto trading without any server setup.</td></tr>
+      <tr><td><b>MetaTrader&nbsp;5 (via bridge) &mdash; Exness, Vantage, OANDA, any broker</b></td>
+          <td>Orders go to the bridge running on <b>this website&rsquo;s server</b>; the
+          <b>Bridge EA</b> running in your MT5 terminal picks them up and executes them
+          on your broker account.</td>
+          <td>Gold, forex, stocks/indices and CFDs on any MT5 broker.</td></tr>
+    </table>
+    <p class="muted">Where the <b>chart prices</b> come from (trading itself is separate): crypto
+    streams from <b>Binance</b>; forex, metals and commodity/stock CFDs come from <b>OANDA</b>
+    (broker-grade data via the site&rsquo;s <code>api/oanda.php</code>) with Binance&rsquo;s
+    tokenized stock and FX markets as the real-time fallback; Yahoo Finance is only the last
+    resort when both are unreachable. The terminal is therefore <b>not tied to a single
+    exchange</b> &mdash; and the Trade panel can route orders to whichever venue your account
+    lives on.</p>
+  </section>
+
+  <section>
+    <h2><span class="n">2</span>Adding a Binance account (Spot or Futures)</h2>
+    <ol>
+      <li>On Binance open <b>Profile &#8594; API Management</b> and create an <b>API key</b>
+          (system generated, HMAC type).</li>
+      <li>Enable <b>Enable Reading</b> and <b>Enable Spot &amp; Margin Trading</b>
+          (for futures accounts also enable <b>Enable Futures</b>).
+          <b>Never enable withdrawals</b> &mdash; the panel never needs that permission.</li>
+      <li>In CoreX open <b>Trade &#8594; + Add</b>, choose <b>Binance Spot</b> or
+          <b>Binance Futures</b>, pick the <b>Environment</b> (<b>Real</b> for live funds,
+          <b>Demo</b> or <b>Testnet</b> for practice &mdash; see below), give the account a
+          name and paste the <b>API Key</b> and <b>Secret</b>.</li>
+      <li>Press <b>Save</b> &mdash; the account appears in the dropdown and starts polling
+          balance and positions every few seconds.</li>
+    </ol>
+    <div class="note">Your keys never leave your device: they are kept in the browser&rsquo;s local
+    storage on this computer and are only used to sign requests directly to Binance. Clearing
+    site data removes them, so keep a copy in a safe place.</div>
+    <h3>Practising on demo or testnet</h3>
+    <p>Practice accounts never touch live money and carry a badge in the panel
+    (<span class="tag acc">DEMO</span> / <span class="tag acc">TESTNET</span>). Pick the matching
+    <b>Environment</b> when adding the account &mdash; the keys are <b>not interchangeable</b>:</p>
+    <table>
+      <tr><th>Environment</th><th>API base the panel uses</th><th>Where the keys come from</th></tr>
+      <tr><td><b>Demo / Testnet</b></td>
+          <td><code>testnet.binance.vision</code> (spot) /
+              <code>testnet.binancefuture.com</code> (futures)</td>
+          <td>Create free testnet keys at <code>testnet.binance.vision</code> /
+              <code>testnet.binancefuture.com</code>. Binance&rsquo;s old
+              <code>demo-api.binance.com</code> portal is region-blocked for many
+              visitors (&ldquo;Failed to fetch&rdquo;), so the panel now runs practice
+              accounts on the globally reachable testnet.</td></tr>
+    </table>
+    <p>Orders, prices and balances on the testnet are simulated. Added an account
+    before this change? It keeps working &mdash; the panel remembers each account&rsquo;s
+    environment, and old demo accounts now route to the same testnet automatically.</p>
+  </section>
+
+  <section>
+    <h2><span class="n">3</span>Adding Bybit, OKX, Bitget or MEXC (futures)</h2>
+    <p>All four exchanges trade <b>USDT-margined perpetual futures</b> and work exactly like
+    Binance: the panel signs every request <b>in your browser</b> with your API key. Market
+    orders, balance, positions, one-tap close and SL&nbsp;/&nbsp;TP are supported (see
+    section&nbsp;7 for the SL&nbsp;/&nbsp;TP differences). Bybit and OKX answer browsers
+    directly; when a direct call is blocked the panel automatically relays the already-signed
+    request through this site (see Troubleshooting).</p>
+    <table>
+      <tr><th>Exchange</th><th>Where to create the key</th><th>Notes</th></tr>
+      <tr><td><b>Bybit</b></td>
+          <td>Bybit &#9656; avatar &#9656; <b>API keys</b> &mdash; create a key with
+              <b>Contract</b> (Unified Trading Account) permission.</td>
+          <td>Testnet keys (<code>testnet.bybit.com</code>) work with the practice checkbox;
+              those accounts show a <span class="tag acc">DEMO</span> badge.</td></tr>
+      <tr><td><b>OKX</b></td>
+          <td>OKX &#9656; profile &#9656; <b>API</b> &mdash; create a key and enable
+              <b>Trade</b>.</td>
+          <td>You must also re-enter the <b>passphrase</b> you set for the key. Demo-trading
+              keys work with the practice checkbox.</td></tr>
+      <tr><td><b>Bitget</b></td>
+          <td>Bitget &#9656; profile &#9656; <b>API keys</b> &mdash; enable <b>Futures</b>.</td>
+          <td>Also needs the <b>passphrase</b> you set. Demo-trading keys work with the
+              practice checkbox.</td></tr>
+      <tr><td><b>MEXC</b></td>
+          <td>MEXC &#9656; profile &#9656; <b>API management</b> &mdash; enable
+              <b>Futures</b> trading.</td>
+          <td>No passphrase and no demo environment; market orders cannot attach
+              SL&nbsp;/&nbsp;TP (manage trigger orders in the MEXC app).</td></tr>
+    </table>
+    <ol>
+      <li>Open <b>Trade &#8594; + Add</b> and pick the exchange in the <b>Crypto exchanges</b>
+          group.</li>
+      <li>Paste the <b>API key</b>, <b>secret</b> (plus the <b>passphrase</b> for OKX /
+          Bitget), tick the practice box only for demo / testnet keys, and press
+          <b>Save account</b>. Keep <b>withdrawals disabled</b> on the key.</li>
+      <li>The market field follows the chart symbol automatically: on the Crypto page
+          <span class="kbd">BTCUSDT</span> maps to <span class="kbd">BTCUSDT</span>
+          (Bybit&nbsp;/&nbsp;Bitget), <span class="kbd">BTC-USDT-SWAP</span> (OKX) or
+          <span class="kbd">BTC_USDT</span> (MEXC) &mdash; type over it to trade a different
+          perp.</li>
+    </ol>
+    <div class="note">Gold, FX and stock CFDs are not perpetual futures &mdash; on the Forex /
+    Commodities / Stocks pages connect an <b>MT5 broker account</b> (next section) instead; the
+    exchanges reject symbols they do not list. A few FX pairs exist as perps
+    (e.g. <span class="kbd">EURUSDT</span>) and trade fine.</div>
+  </section>
+
+  <section>
+    <h2><span class="n">4</span>Adding a MetaTrader&nbsp;5 account (bridge + EA)</h2>
+    <p>The MT5 bridge runs on <b>this website&rsquo;s server</b> &mdash; there is nothing to host
+    on your side. On your computer you only need the <b>MetaTrader&nbsp;5 terminal</b> from your
+    broker and the small <b>Bridge EA</b>. Data flows like this:</p>
+    <div class="flow"><span>CoreX panel</span><i>&#8594;</i><span>bridge (this site)</span><i>&#8594;</i><span>Bridge EA (MT5 terminal)</span><i>&#8594;</i><span>your broker</span></div>
+    <ol>
+      <li><b>Register the account.</b> In the panel: <b>Trade &#8594; + Add &#8594; MetaTrader&nbsp;5</b>,
+          enter a name and press <b>Register</b>. The panel shows the three values you need
+          &mdash; <code>BridgeURL</code>, <code>AccountID</code> and <code>AccessKey</code> &mdash;
+          and automatically tests the bridge (a green <b>Bridge reachable</b> line appears
+          when the server answers).</li>
+      <li><b>Install the EA.</b> <a href="../api/trade/mt5-bridge-ea.mq5" download>Download
+          mt5-bridge-ea.mq5</a> (v1.13), copy it into the terminal&rsquo;s <code>MQL5\Experts</code>
+          folder (MT5: <b>File &#8594; Open Data Folder</b>) and compile it in MetaEditor (F7).
+          Updating from an older version? Re-download, recompile and re-attach &mdash; v1.13 adds
+          the Entry / SL / TP chart lines and closed-trade P/L reporting.</li>
+      <li><b>Allow the connection.</b> In MT5 open <b>Tools &#8594; Options &#8594; Expert
+          Advisors</b>, tick <b>Allow WebRequest for listed URL</b> and add the
+          <code>BridgeURL</code> address exactly as the panel shows it (same protocol and
+          domain).</li>
+      <li><b>Attach the EA</b> to any chart and paste the three values into its inputs
+          (<code>BridgeURL</code>, <code>AccountID</code>, <code>AccessKey</code>). Make sure
+          <b>Algo Trading</b> is enabled in the toolbar.</li>
+      <li>Within a few seconds the account turns <span class="tag up">ONLINE</span> in the panel
+          and shows balance, equity and positions.</li>
+    </ol>
+    <p>Repeat the steps for as many MT5 accounts as you like &mdash; each registration creates its
+    own ID and key. Orders you send while the terminal is closed stay in a queue (up to 10) and
+    are executed automatically when the EA reconnects.</p>
+
+    <h3>Brokers &amp; symbol suffixes (Exness, Vantage, OANDA&hellip;)</h3>
+    <p>The add form&rsquo;s <b>Broker</b> select presets the symbol suffix the panel appends when
+    it converts chart symbols to broker names: <b>Exness</b> standard accounts use
+    <span class="kbd">m</span> (<span class="kbd">EURUSDm</span>, <span class="kbd">BTCUSDm</span>),
+    <b>Vantage</b> and <b>OANDA</b> usually need none. The conversion is automatic &mdash;
+    <span class="kbd">EUR_USD</span> on the Forex page becomes <span class="kbd">EURUSDm</span>,
+    the Crypto page&rsquo;s <span class="kbd">BTCUSDT</span> becomes <span class="kbd">BTCUSDm</span>.
+    Pick <b>Other broker</b> and type your own suffix if yours differs (for example
+    <span class="kbd">.m</span> or <span class="kbd">-m</span>). Position matching is
+    name-tolerant, so broker variants like <span class="kbd">XAUUSD.m</span> still draw their
+    entry / SL / TP lines on matching charts.</p>
+
+    <h3>How many MT5 accounts can I connect?</h3>
+    <p>As many as you like &mdash; the panel has no software limit. Every registration creates its
+    own <code>AccountID</code> / <code>AccessKey</code> pair, and all accounts appear in the
+    dropdown at the top of the panel, each with its own balance, positions, queue and log.
+    On your side remember that <b>one MT5 terminal holds one login at a time</b>, so each
+    connected account needs its own running terminal with the Bridge EA attached. A second,
+    third, &hellip; terminal can be installed side by side on the same computer or on a VPS
+    (each terminal takes roughly 200&ndash;400&nbsp;MB of RAM, so a small VPS comfortably runs
+    3&ndash;5). Demo and real accounts work exactly the same way &mdash; demo accounts show a
+    <span class="tag acc">DEMO</span> badge in the panel.</p>
+
+    <h3>Account permissions &amp; flags (why an order can be rejected)</h3>
+    <p>An MT5 account carries several permission switches. The Bridge EA (v1.12+) reports them
+    with every poll &mdash; when something blocks trading, the account card shows a red
+    <b>Trading blocked&hellip;</b> line naming exactly what to switch on, and the MT5 Experts
+    log prints a matching warning when the EA starts.</p>
+    <table>
+      <tr><th>Flag</th><th>Meaning</th><th>Fix when it blocks trading</th></tr>
+      <tr><td><b>Trade mode</b></td><td>Demo, contest or real account.</td><td>Informational &mdash; demo accounts simply get the <span class="tag acc">DEMO</span> badge.</td></tr>
+      <tr><td><b>Account trading</b></td><td>Broker-level permission to trade the account (some brokers disable it pending verification, or set accounts to close-only).</td><td>Contact the broker / complete account verification.</td></tr>
+      <tr><td><b>Expert trading</b></td><td>Broker-level permission to run EAs on the account (a few account types disallow algo trading).</td><td>Ask the broker to enable EA trading or switch account type.</td></tr>
+      <tr><td><b>AutoTrading button</b></td><td>The terminal-wide <span class="kbd">&#9654; Algo Trading</span> switch in the MT5 toolbar.</td><td>Click the <b>Algo Trading</b> toolbar button so it turns green.</td></tr>
+      <tr><td><b>Allow Algo Trading (per EA)</b></td><td>Checkbox in the <b>Common</b> tab of the EA attach dialog.</td><td>Re-attach the EA with <i>Allow Algo Trading</i> ticked.</td></tr>
+      <tr><td><b>Investor password</b></td><td>Logging in with the investor (read-only) password allows watching but not trading.</td><td>Log in with the master password instead.</td></tr>
+      <tr><td><b>Netting / hedging</b></td><td>Netting accounts merge positions per symbol; hedging keeps them separate.</td><td>Informational &mdash; affects how positions are listed.</td></tr>
+      <tr><td><b>Copy trading</b></td><td>The bridge acts as a normal EA, so copiers/signal tools keep working; a few brokers prohibit third-party EAs in their terms.</td><td>Check your broker&rsquo;s terms if in doubt.</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2><span class="n">5</span>Managing your accounts</h2>
+    <ul>
+      <li><b>Switch</b> &mdash; the dropdown at the top of the panel selects the active account;
+          balance, positions and the log are tracked per account.</li>
+      <li><b>Remove</b> &mdash; the trash icon next to the dropdown deletes the account from the
+          panel. For Binance that erases the stored keys from this browser; for MT5 it removes
+          the local entry only &mdash; detach the EA from the chart when you stop using it.</li>
+      <li><b>Copy trades (experimental)</b> &mdash; with two or more MT5 accounts connected, the
+          main view shows a <b>Copy trades</b> row on MT5 accounts. Pick a <b>leader</b> account
+          and this account mirrors its opens &amp; closes at <b>lots × multiplier</b> (for example
+          0.5 copies half the size). Works while the page is open; the leader&rsquo;s SL / TP prices
+          are copied too. Requirements: both brokers must use the <b>same symbol names</b>
+          (<code>XAUUSD</code> on both), and pre-existing leader positions are never copied
+          retroactively &mdash; only trades opened after you switch copying on.</li>
+      <li><b>Nothing is synced.</b> Accounts exist only on the device where you added them
+          &mdash; there is no server-side account system, so other browsers start empty.</li>
+      <li><b>Backup &amp; restore</b> &mdash; at the bottom of the panel, <b>Backup accounts</b>
+          downloads a small JSON file containing every saved account (names, IDs and keys).
+          <b>Restore</b> re-imports it later &mdash; after clearing site data, after a browser
+          reinstall, or to copy your accounts to another device. Import merges: accounts with
+          the same ID are replaced, others are kept.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="n">6</span>Placing a market order</h2>
+    <ol>
+      <li>The <b>market field</b> is pre-filled from the chart symbol: MT5 accounts convert it
+          to the broker&rsquo;s name (<span class="kbd">XAUUSD</span>, or
+          <span class="kbd">EURUSDm</span> with an Exness suffix); exchange accounts get their
+          own perp format (<span class="kbd">BTCUSDT</span>, <span class="kbd">BTC-USDT-SWAP</span>,
+          <span class="kbd">BTC_USDT</span> or <span class="kbd">PAXGUSDT</span> for gold) &mdash;
+          if there is no automatic match, simply type one, e.g. <span class="kbd">SOLUSDT</span>.</li>
+      <li>Set the <b>size</b>: lots for MT5, base quantity for the exchanges (OKX counts
+          <b>contracts</b> &mdash; the field is marked <span class="kbd">ct</span>). The &minus; /
+          + buttons step the value.</li>
+      <li>Optionally fill <b>Stop loss</b> and <b>Take profit</b> prices (see section&nbsp;7).</li>
+      <li>Press <b>Buy</b> or <b>Sell</b>. The first press arms the button (it pulses); the second
+          press within 3.5&nbsp;seconds confirms and sends the order. This two-tap confirm prevents
+          accidental clicks.</li>
+    </ol>
+    <h3>Sizing by risk instead of lots</h3>
+    <p>Next to the SL / TP fields there is a sizing selector with three modes:
+    <b>Lots</b> (default &mdash; you type the size), <b>% Balance</b> and <b>$ Risk</b>. In the risk
+    modes you enter either a percent of your balance (use equity for MT5) or a fixed dollar amount,
+    set a <b>Stop loss</b> price, and the panel computes the order size so that hitting the stop
+    costs roughly that amount: <code>size = risk / distance-to-stop</code> (MT5 lots use standard
+    contract-size estimates &mdash; gold 100&nbsp;oz/lot, FX 100&nbsp;000 units/lot &mdash; so treat
+    the result as a close approximation; the computed value is filled into the size field and you
+    can still fine-tune it before sending).</p>
+    <p>Every order is logged with a reference like <code>queued (ref t&hellip;)</code>; execution
+    results appear in the log as they arrive (section&nbsp;9).</p>
+  </section>
+
+  <section>
+    <h2><span class="n">7</span>Stop loss &amp; take profit</h2>
+    <table>
+      <tr><th>Account</th><th>How SL / TP works</th></tr>
+      <tr><td><b>MT5</b></td><td>Sent with the market order; the broker attaches them to the new
+          position. The broker&rsquo;s minimum stop distance applies.</td></tr>
+      <tr><td><b>Binance Futures</b></td><td>After the entry fills, the panel places
+          <code>STOP_MARKET</code> / <code>TAKE_PROFIT_MARKET</code> <i>close-position</i> orders on
+          mark price, rounded to the symbol&rsquo;s tick size. Cancel or manage them any time from
+          your Binance account.</td></tr>
+      <tr><td><b>Binance Spot</b></td><td>Not available &mdash; spot has no native stop orders for
+          this panel; the fields are hidden.</td></tr>
+      <tr><td><b>Bybit &middot; Bitget</b></td><td>Sent <i>with</i> the market order as native
+          stop-loss / take-profit prices &mdash; one request, attached by the exchange.</td></tr>
+      <tr><td><b>OKX</b></td><td>Sent as an <i>attached algo order</i> with the entry &mdash;
+          trigger prices become market orders when hit.</td></tr>
+      <tr><td><b>MEXC</b></td><td>Not supported for market orders &mdash; the fields are hidden;
+          manage trigger orders in the MEXC app.</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2><span class="n">8</span>Closing positions</h2>
+    <p>Every position row in the panel has a <b>&times;</b> button on the right. One tap closes it:</p>
+    <ul>
+      <li><b>MT5</b> &mdash; a close command is queued and the EA closes the exact ticket.</li>
+      <li><b>Binance Futures</b> &mdash; a reduce-only market order of the same size is sent
+          immediately.</li>
+      <li><b>Bybit / Bitget</b> &mdash; a reduce-only market order closes the size you specify;
+          <b>OKX</b> uses the native close-position endpoint (closes the whole position);
+          <b>MEXC</b> closes by position ID. The estimated P/L is logged and recorded in Stats.</li>
+      <li><b>Binance Spot</b> &mdash; spot balances have no position rows; sell manually with a
+          market order.</li>
+    </ul>
+    <p>Closing a futures position does <b>not</b> cancel its SL / TP orders automatically &mdash;
+    cancel the leftover close-position orders from your Binance account if needed.</p>
+    <h3>Your trades on the chart</h3>
+    <p>Open positions of the active account are drawn on the chart itself: a solid
+    <b>Entry line</b> (green for long, red for short) with the size, entry price and live P/L in
+    its label, plus dashed <b>SL</b> / <b>TP</b> lines for MT5 positions. The lines follow the
+    chart when you switch symbols or timeframes and disappear when the position is closed. To see
+    them, open the Trade panel once after loading the page (the lines come from the account
+    snapshot) &mdash; MT5 positions need EA v1.13+ for the SL / TP lines.</p>
+  </section>
+
+  <section>
+    <h2><span class="n">9</span>Trade log &amp; performance</h2>
+    <ul>
+      <li><span class="kbd">BUY 0.10 XAUUSD +SL/TP queued (ref t&hellip;)</span> &mdash; the order
+          was accepted by the bridge / Binance.</li>
+      <li><span class="tag up">Executed</span> <span class="kbd">Executed t&hellip; &mdash; ticket 901001 @ 4,311.24</span>
+          &mdash; the EA (or Binance) filled the order; MT5 reports the ticket and price.</li>
+      <li><span class="tag down">Failed</span> <span class="kbd">Failed t&hellip; &mdash; Invalid stops</span>
+          &mdash; the broker rejected the order; the reason is shown in red.</li>
+      <li><span class="kbd">CLOSED ticket 901001 &mdash; P/L +12.40</span> &mdash; a closed MT5
+          position with its realized result (needs EA v1.13+).</li>
+    </ul>
+    <p>The session log keeps the last 30 events. Beyond it, the <b>Stats</b> view (button at the
+    bottom of the panel) tracks your <b>closed-trade history per account</b> in this browser:
+    closed trades, win rate, wins / losses, total / best / worst P&amp;L, a per-symbol breakdown
+    and an equity curve built from closed results. Every position you close (manually or via
+    SL / TP) is recorded automatically; Binance Futures uses fill prices, MT5 uses the realized
+    profit reported by EA v1.13+.</p>
+  </section>
+
+  <section>
+    <h2><span class="n">10</span>Troubleshooting</h2>
+    <table>
+      <tr><th>Symptom</th><th>Fix</th></tr>
+      <tr><td>MT5 account stays <span class="tag down">OFFLINE</span></td>
+          <td>Terminal closed, EA not attached, <b>Algo Trading</b> off, wrong
+          <code>BridgeURL</code>/<code>AccountID</code>/<code>AccessKey</code>, or the WebRequest
+          permission for the bridge domain is missing.</td></tr>
+      <tr><td>EA log: &ldquo;WebRequest failed&rdquo;</td>
+          <td>The exact bridge URL is not allowed in <b>Tools &#8594; Options &#8594; Expert
+          Advisors &#8594; Allow WebRequest</b>, or the protocol differs (https vs http).
+          Add the same <code>BridgeURL</code> the panel shows.</td></tr>
+      <tr><td>Binance / Bybit / OKX / Bitget / MEXC &ldquo;invalid key&rdquo; errors</td>
+          <td>Key/secret typo, missing trading (futures / contract) permission, live key used with
+          the <b>environment</b> set to demo/testnet (or the reverse), or an IP restriction on the key.
+          OKX / Bitget additionally need the exact <b>passphrase</b> of the key. The exact upstream
+          codes now surface in the account line: Binance <b>-2014/-2015</b>, Bybit <b>10003/10006</b>
+          (key invalid / expired), OKX <b>50111/50113</b>, Bitget <b>40037</b> (&ldquo;apikey does not
+          exist&rdquo;), MEXC <b>60011/700003</b>. Mind the expiries: <b>Bybit testnet keys expire
+          every 30 days</b>, OKX demo keys and Bitget keys can expire or be revoked too &mdash; recreate
+          the key and re-add the account (remove the old one first).</td></tr>
+      <tr><td><b>HTTP 401</b> &mdash; &ldquo;rejected the credentials&rdquo; (Bybit / Binance)</td>
+          <td>The request reached the exchange and it refused the key. Bybit answers an <i>empty</i>
+          401 body at gateway level, so the panel prints the explanation itself. Check: key re-pasted
+          exactly, correct environment (practice/demo vs real), trading permission enabled, no IP
+          whitelist on the key. The account line shows the <b>stored key fingerprint</b>
+          (<code>abcd&hellip;wxyz</code>) &mdash; compare it with the key you created: if it differs, the
+          terminal is still using the old key. Press <b>Update keys</b> next to the error (or remove and
+          re-add the account) to store the new one. After 3 consecutive auth failures the panel pauses
+          polling for 5 minutes and shows a <b>Retry now</b> button &mdash; fix the key, press Retry. This
+          keeps the browser console clean instead of printing a 401 every 6 seconds.</td></tr>
+      <tr><td>MEXC always fails &mdash; &ldquo;bot protection (HTTP 403)&rdquo; / &ldquo;Access Denied&rdquo;</td>
+          <td>MEXC&rsquo;s contract API sits behind aggressive bot protection (Akamai) that blocks
+          many server/datacenter IPs &mdash; including those of free hosts, so the same-origin relay
+          cannot reach it either; direct browser calls die earlier in the CORS preflight. This is
+          not fixable inside the terminal. Use Bybit / OKX / Binance / Bitget for exchange trading,
+          or an MT5 broker account for gold / FX / stock CFDs.</td></tr>
+      <tr><td>&ldquo;Failed to fetch&rdquo; on Binance / Bitget / MEXC</td>
+          <td>Those exchanges send no CORS headers for signed browser requests, so a direct
+          call is always refused. For Binance the panel therefore sends signed requests
+          straight through this site&rsquo;s relay <code>api/trade/forward.php</code> &mdash; make
+          sure that file is uploaded and PHP runs there (open it in the browser: a JSON error
+          answer means it works; a protection page means the host is intercepting). Your keys
+          still never leave the browser &mdash; the relay only forwards what the browser
+          already signed.</td></tr>
+      <tr><td>Binance shows <b>HTTP 401</b> on /account (balance shows an error)</td>
+          <td>The request reached Binance and Binance rejected the key &mdash; the account line
+          now prints the exact code: <b>-2014</b> = key mistyped/incomplete (re-paste it),
+          <b>-2015</b> = key invalid, IP-restricted or missing permission &mdash; Demo/Testnet
+          keys must be created at <code>testnet.binance.vision</code>, live keys at
+          <code>binance.com</code> (a demo-portal key does NOT work on the testnet);
+          <b>-1022</b> = reload and re-enter the secret; <b>-1021</b> = your device clock is
+          off, sync it and reload.</td></tr>
+      <tr><td>Order queued but never executes</td>
+          <td>The MT5 queue only drains while the EA polls the bridge &mdash; keep the terminal
+          running and connected.</td></tr>
+      <tr><td>SL / TP rejected (MT5)</td>
+          <td>The price violates the broker&rsquo;s minimum stop distance for that symbol; move it
+          further from the market.</td></tr>
+      <tr><td>&ldquo;auth failed&rdquo; in the MT5 Experts log</td>
+          <td><code>AccountID</code> / <code>AccessKey</code> do not match the registration
+          &mdash; re-copy them from the panel&rsquo;s Bridge setup view.</td></tr>
+      <tr><td>Removed the account but the terminal keeps polling</td>
+          <td>Detach the Bridge EA from the chart (right-click the chart &#8594; Expert List
+          &#8594; Remove) or close the terminal.</td></tr>
+      <tr><td>Copy orders rejected on the follower</td>
+          <td>The follower broker does not know the leader&rsquo;s symbol name (e.g. leader sends
+          <code>XAUUSD</code>, follower expects <code>GOLD</code>) or the size violates its
+          minimum. Rename the symbol via the account&rsquo;s symbol override or raise the
+          multiplier above the broker minimum.</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2><span class="n">11</span>Security checklist</h2>
+    <ul>
+      <li>Never enable <b>withdrawals</b> on an exchange API key; prefer a dedicated
+          sub-account or a keys-only-for-trading setup.</li>
+      <li>Exchange keys live only in your browser &mdash; never in any server, log or backup.</li>
+      <li>Each MT5 registration gets a private <code>AccessKey</code> &mdash; treat it like a
+          password: anyone who has it can send orders to that account.</li>
+      <li>The bridge is operated by this website and keeps each account&rsquo;s key in a
+          protected server folder that is not reachable from the browser.</li>
+      <li>When you stop using an account, remove it from the panel and detach the EA.</li>
+      <li>The account backup file contains live access keys &mdash; store it in a password
+          manager or an encrypted folder, never in a shared drive.</li>
+    </ul>
+  </section>
+</main>
+
+<footer>CoreX &mdash; Trading &amp; Analytics Platform &middot; <a href="../index.html">Open the chart</a></footer>
+<script src="/assets/js/fork-banner.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Terms of Service — CoreX</title>
+<meta name="description" content="CoreX terms of service: what CoreX is (and is not), trading risk disclosure, your responsibility for API keys, fair use of the capacity system, the open-source Apache 2.0 notice for the TradingView Lightweight Charts engine, availability and warranty disclaimer.">
+<meta property="og:image" content="https://corex.site.je/assets/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://corex.site.je/assets/img/og.jpg">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="assets/img/favicon-48.png">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/css/site.css?v=20261021c">
+<script>
+(function(){try{var t=localStorage.getItem('cx-site-theme');if(!t)t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();
+</script>
+  <script>if('serviceWorker' in navigator){try{addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}catch(e){}}</script>
+</head>
+<body>
+
+<header class="nav" id="siteNav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="index.html">
+      <img src="assets/img/logo-96.png" alt="CoreX logo" width="30" height="30" decoding="async">
+      <span>CoreX&nbsp;<small>Terminal</small></span>
+    </a>
+    <nav class="nav-links" id="navLinks">
+      <a href="index.html#features">Features</a>
+      <a href="index.html#editions">Editions</a>
+      <a href="index.html#vision">Vision</a>
+      <a href="index.html#faq">FAQ</a>
+      <a href="/blog/">Blog</a>
+      <a href="/app">App</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="terms.html">Terms</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="icon-btn" id="themeBtn" aria-label="Switch theme">
+        <svg class="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M19.1 4.9l-1.7 1.7M6.6 17.4l-1.7 1.7"/></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" style="display:none"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a7 7 0 1 0 10.7 10.7z"/></svg>
+      </button>
+      <a class="btn btn-primary btn-sm" href="/chart/">Launch</a>
+      <button class="icon-btn burger" id="navBurger" aria-label="Menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<section class="page-hero">
+  <div class="wrap">
+    <h1>Terms of Service</h1>
+    <p class="lead">Plain-language terms for using the CoreX website and terminal. By launching an edition you agree to them — please read the risk section with care.</p>
+    <div class="card-note" style="margin-top:14px"><b>Updated December 14, 2026:</b> added section 9 — the open-source notice for the <b>TradingView Lightweight Charts</b> engine CoreX builds on (Apache License 2.0); former sections 9–10 were renumbered to 10–11. Nothing else changed.</div>
+  </div>
+</section>
+
+<main class="wrap prose">
+  <h2>1. What CoreX is</h2>
+  <p>CoreX is a <b>privately hosted software tool</b>, served ready to run by its author: a browser-based charting and trading terminal that connects to market-data providers and to <b>your own</b> brokerage and exchange accounts. CoreX is not a broker, not an exchange, not a fund manager and not an investment adviser. It never holds your money, never executes anything on its own initiative, and never receives your credentials server-side.</p>
+
+  <h2>2. Risk disclosure — read this part</h2>
+  <div class="card-note"><b>Trading involves substantial risk of loss.</b> Crypto, forex, commodity, index and share instruments can move sharply against a position; leverage can multiply losses beyond your deposit. Nothing in CoreX — charts, indicators, trend ratings, news or any other output — is financial, investment, legal or tax advice. You alone decide what to trade, and you alone bear the outcomes.</div>
+  <p>Market data shown in CoreX may be delayed, incomplete or wrong, and feeds can fail without notice (the terminal is built to degrade gracefully, but <b>always verify critical prices against your broker or exchange before acting</b>). Test every new setup in a demo or testnet environment first — the terminal's trade environments exist for exactly that purpose.</p>
+
+  <h2>3. Your accounts and API keys</h2>
+  <ul>
+    <li>You are responsible for the API keys, secrets and MT5 access you configure, and for keeping your device and browser secure.</li>
+    <li>Create keys with the <b>minimum permissions</b> that work for you (never withdrawal permission), and prefer demo/testnet keys while learning.</li>
+    <li>You must comply with the terms of service of every exchange, broker and data provider you connect to through CoreX. CoreX is a client; their rules govern your accounts.</li>
+    <li>Copy trading between your own MT5 accounts is experimental software. Watch it, size it sensibly, and never enable it on accounts you cannot monitor.</li>
+    <li>If you enable <b>CoreX Cloud sync</b>, use a strong, unique password — it derives the key that encrypts your workspace, and there is <b>no password reset</b>: the relay stores only a hash and cannot recover your data.</li>
+    <li>If you connect <b>OS Messages</b> (section 5), your <code>osk_</code> API key speaks for your OS account — treat it like a password. It is shown once at creation, stored only as a hash by OS, and can be revoked at any time in OS → Settings → API access.</li>
+  </ul>
+
+  <h2>4. Fair use of the capacity system</h2>
+  <p>The chart terminal (<code>/chart/</code>) is shared, free infrastructure with <b>no seat limits</b>. An anonymous, automatic presence system counts active visitors (random seat id + timestamp only — see the <a href="privacy.html">Privacy Policy</a>) purely to show a live number on the landing page; nobody is ever turned away, bounced or queued.</p>
+  <ul>
+    <li>Don't attempt to circumvent, automate or distort the capacity system, and don't build automated access on top of the public slots.</li>
+    <li>Don't hammer the site's PHP endpoints or the CoreX relay APIs (cloud sync, push notifications), and don't use them as a general-purpose proxy or API for third-party software.</li>
+    <li>CoreX is open source — the code is published for audit under the Aegis Ecosystem (aegis-eco.pages.dev) with the official repositories on github.com/abdul-mateen-14. The hosted terminal on corex.site.je is run for you as a service; the CoreX name, brand and hosted deployment remain the author's. Hosting capacity is designed to grow with demand.</li>
+  </ul>
+
+  <h2>5. OS Messages — conduct and expectations</h2>
+  <p>Pip's Messages mode connects <b>your</b> OS account to CoreX. It is provided as a convenience on top of the OS messenger (<a href="https://os-cloudflare.pages.dev" rel="noopener">os-cloudflare.pages.dev</a>), which is a separate service run by the same author, on its own infrastructure, under its own rules.</p>
+  <ul>
+    <li><b>Your account, your responsibility.</b> You use your own OS account and API key. CoreX never creates, hosts or recovers OS accounts, and cannot restore revoked keys or deleted conversations.</li>
+    <li><b>Message delivery is best-effort by design.</b> The 1:1 relay is deliver-once: undelivered messages expire after one hour and the server keeps no history. Pip mirrors decoded messages on your device, but if you never open the chat within the relay window, the message is gone — by OS's design, not by malfunction.</li>
+    <li><b>Groups use server-issued keys</b> that rotate every 24 hours; new members never see earlier history. For conversations that must have zero server custody of keys, use 1:1 chats.</li>
+    <li><b>Conduct.</b> You are the sender of everything you post — including in groups. OS's own rules govern your OS account; do not use Messages for anything unlawful, and remember group members can copy anything you write.</li>
+    <li><b>One client at a time.</b> Like two OS tabs, Pip and the OS web app share one encryption slot per chat; running both simultaneously can make messages undecodable on one side. That limitation is inherent to OS's design.</li>
+    <li><b>Availability.</b> Messaging depends on the OS service being up; if OS is unreachable, the rest of CoreX keeps working exactly as before.</li>
+  </ul>
+
+  <h2>6. Availability — provided “as is”</h2>
+  <p>CoreX is provided free of charge, <b>without any warranty</b>, express or implied, including fitness for a particular purpose. It depends on free/shared hosting, third-party data sources and public exchange APIs — any of them may be slow, wrong, rate-limited or down. Maintenance may interrupt a slot without notice. Optional CoreX Cloud sync, push notifications and OS Messages are extras, provided on a <b>best-effort</b> basis — keep a local Backup, never treat push as your only alert channel, and mirror anything that matters (Pip's message mirror is local; see section 5).</p>
+
+  <h2>7. Limitation of liability</h2>
+  <p>To the maximum extent permitted by law, the author (Abdul Mateen) is not liable for any trading losses, missed opportunities, data loss, downtime, undelivered or undecodable messages, or damages arising from the use or inability to use CoreX, its data feeds or the OS messaging feature. Use the software at your own discretion and risk.</p>
+
+  <h2>8. Third-party trademarks</h2>
+  <p>TradingView, Binance, Bybit, OKX, Bitget, MEXC, MetaTrader 5, OANDA, Yahoo, Forex Factory and Exness/Vantage are trademarks of their respective owners. They are referenced on this site only to describe compatibility and data sources; no partnership or endorsement is implied. Comparisons with “typical SaaS terminals” are descriptive generalisations, not statements about any specific vendor.</p>
+
+  <h2>9. Open-source software — Apache 2.0 notice</h2>
+  <p>CoreX is built on open source and discloses it. The chart engine inside the terminal is <b>TradingView Lightweight Charts™ v5.2.1</b>, Copyright (c) 2026 TradingView, Inc. — an open-source library published by TradingView, Inc. under the <a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener">Apache License 2.0</a> (upstream project: <a href="https://github.com/tradingview/lightweight-charts" target="_blank" rel="noopener">github.com/tradingview/lightweight-charts</a>).</p>
+  <ul>
+    <li><b>CoreX ships a modified version of the library.</b> The upstream source has been adapted and extended for CoreX — theming, multi-pane layouts, the drawing toolkit, indicators and the rest of the terminal integrate against it. The library's original license header is kept intact in the shipped source, and this notice is given under the Apache License 2.0.</li>
+    <li><b>The library remains TradingView's.</b> “Lightweight Charts” and the TradingView name are property of TradingView, Inc.; CoreX is an independent project, is not affiliated with TradingView, and TradingView does not sponsor or endorse CoreX (see section 8 on trademarks).</li>
+    <li><b>You can verify all of it.</b> The vendored library ships with its license header intact at <code>chart/vendor/lightweight-charts.standalone.production.js</code> in the public repositories, and everything CoreX adds around it is equally open source under the Aegis Ecosystem (section 4). The transparency page documents the same disclosure.</li>
+  </ul>
+
+  <h2>10. Changes</h2>
+  <p>These terms may be updated as CoreX evolves; the current version always lives on this page. Continued use of the site after a change means you accept the updated terms.</p>
+
+  <h2>11. Contact</h2>
+  <p>Questions about these terms: <b>Abdul Mateen</b> — via the contact channel published on the main site.</p>
+  <p style="color:var(--faint);font-size:13px">Last updated: December 14, 2026</p>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <img src="/assets/img/logo.png" alt="CoreX logo" width="38" height="38" decoding="async" loading="lazy">
+        <p><b>CoreX</b> — an open-source, privacy-first trading terminal by Abdul Mateen, part of the Aegis Ecosystem. Your keys, your data, your rules.</p>
+      </div>
+      <div class="foot-col">
+        <h5>Terminal</h5>
+        <a href="/chart/">Trading Terminal</a>
+        <a href="/screener/">Market Screener</a>
+        <a href="/app">Android app</a>
+        <a href="/index.html#features">Features</a>
+        <a href="/index.html#why">Why CoreX</a>
+      </div>
+      <div class="foot-col">
+        <h5>Resources</h5>
+        <a href="/docs/trading-guide.html">Trading guide</a>
+        <a href="/blog/">Blog</a>
+        <a href="/docs/security.html">Security explained</a>
+        <a href="/index.html#faq">FAQ</a>
+        <a href="/widgets/">Widgets</a>
+        <a href="/donate.html">Donate</a>
+      </div>
+      <div class="foot-col">
+        <h5>Legal</h5>
+        <a href="/transparency.html">Transparency &amp; open source</a>
+        <a href="/privacy.html">Privacy policy</a>
+        <a href="/terms.html">Terms of service</a>
+        <a href="/index.html#official">Official channels</a>
+        <a href="https://aegis-eco.pages.dev" target="_blank" rel="noopener">Aegis Ecosystem</a>
+        <a href="https://github.com/abdul-mateen-14" target="_blank" rel="noopener">Official GitHub</a>
+      </div>
+    </div>
+    <div class="foot-base">
+      <span>© <span id="yearNow">2026</span> CoreX by Abdul Mateen. All rights reserved.</span>
+      <span class="lock"><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>No trackers on this site — zero third-party requests by default.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/js/site.js?v=20261205a" defer></script>
+<script src="/assets/js/ai.js?v=20261109a" defer></script>
+<script src="/assets/js/fork-banner.js" defer></script>
+</body>
+</html>
