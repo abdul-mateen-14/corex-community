@@ -18,18 +18,59 @@ Transparency. Every privacy claim CoreX makes — *keys stay on your device, the
 server never sees your workspace, no trackers* — is checkable against this source.
 Don't trust the words: read the code, then audit the running site against it.
 
+## Where your API keys live — the proof
+
+This is the claim most worth auditing, so here is the exact map:
+
+1. **Storage — your browser only.** Exchange API keys (Binance, Bybit, OKX,
+   Bitget, MEXC) are entered in the trade panel and saved to your browser's
+   `localStorage` (`chart/js/trade.js`). No panel code, no page, no proxy ever
+   uploads them anywhere.
+2. **Signing — inside your browser.** Every order is signed client-side with
+   WebCrypto HMAC-SHA256 (`chart/js/trade.js`). Your API **secret never leaves
+   the device** — only the public key and the request signature travel.
+3. **The forwarder — stateless by construction.** Restricted networks sometimes
+   block direct browser-to-exchange calls; when that happens the identical
+   signed request is retried through `chart/api/trade/forward.php`. Read the
+   file: a fixed exchange-host whitelist, a fixed auth-header whitelist,
+   byte-for-byte forwarding — and **no database, no store of request data, no
+   logging**. It never receives your secret (which stays in the signature) and
+   has nowhere to put anything even if it did. Its only disk touch is a
+   per-IP rate-limit bucket of hashed IPs so the relay can't be abused.
+4. **MT5 — your broker credentials never touch any server.** The MetaTrader
+   side runs an Expert Advisor inside *your own* MT5 terminal
+   (`chart/api/trade/mt5-bridge-ea.mq5`); `chart/api/trade/bridge.php` is only
+   a per-account order mailbox locked by a random access key your own panel
+   generated. No broker login, no exchange key, nothing else stored.
+5. **Cloud sync — end-to-end encrypted.** The cloud password never leaves the
+   browser (PBKDF2-SHA256 → HKDF in `chart/js/cloud.js`); uploads are
+   AES-256-GCM ciphertext the relay cannot read — and the entire client is
+   shipped in this repository.
+
+Grep it yourself: `grep -n "localStorage" chart/js/trade.js` shows where keys
+live, and `grep -nE "file_put_contents|INSERT|UPDATE" chart/api/trade/forward.php`
+shows the forwarder has nothing to write request data to. The code that serves
+the official site is this code.
+
 ## What is in here — and what is not
 
 | Included | Not included (hosted-only services) |
 | --- | --- |
-| Complete site + terminal front end (plain HTML/CSS/JS) | Cloud sync relay (Cloudflare Worker, E2E-encrypted blobs) |
-| Chart engine integration (modified **TradingView Lightweight Charts v5.2.1**, Apache-2.0, header intact in `chart/vendor/`) | Live shared charts backend (`corex-share.pages.dev` worker + D1) |
-| Same-origin PHP data proxies (`chart/api/`, `api/`, `screener/api/`) — keyless public feeds (Binance, Yahoo, Forex Factory) | Exchange order forwarder (`chart/api/trade/forward.php` ships as a stub) |
-| MT5 bridge endpoint (`chart/api/trade/bridge.php` — you configure your own EA key) | Push-notification registry (first-party relay) |
+| Complete site + terminal front end (plain HTML/CSS/JS) | Cloud sync relay (Cloudflare Worker + D1 on the author's account) |
+| Chart engine integration (modified **TradingView Lightweight Charts v5.2.1**, Apache-2.0, header intact in `chart/vendor/`) | Live shared charts backend + hosted viewer (`corex-share.pages.dev` worker + D1) |
+| Same-origin PHP data proxies (`chart/api/`, `api/`, `screener/api/`) — keyless public feeds (Binance, Yahoo, Forex Factory) | Push-notification registry (first-party relay) |
+| **Exchange order forwarder** (`chart/api/trade/forward.php`) — the stateless relay for already-signed requests described above | |
+| **MT5 bridge + EA source** (`chart/api/trade/bridge.php`, `mt5-bridge-ea.mq5` — you configure your own EA key) | |
+| **Share backend (PHP fallback)** (`api/share.php`) — the self-hostable, same-contract fallback that mirrors the hosted worker | |
 
-**Why the split?** The front end must stay auditable — that is the whole point.
-The relay services keep the hosted deployment an edge and are audited by
-behavior (every request is visible in your browser's Network tab), not by source.
+**Why the split?** Everything that runs on the web host — every page, script,
+proxy and PHP endpoint the terminal calls — ships here, unminified. The only
+unpublished code is the small set of Cloudflare Workers running on the
+author's own Cloudflare account. They are the hosted *service* itself (not
+site code), they never shipped in any site download either, and nothing that
+touches your keys runs in them — keys are handled entirely by the device-side
+code mapped above. Their network behavior is auditable any time from your
+browser's Network tab.
 
 ## Self-hosting
 
@@ -70,10 +111,10 @@ official channels and it will be rotated and removed immediately.
 ## The official deployment
 
 Self-hosted copies are for auditing and learning. The maintained, hosted
-terminal — with cloud sync, live shared charts, push notifications and the
-order forwarder — is served at **https://corex.site.je**, by the author, under
-the terms on that site. Nothing in this repository creates a partnership
-between a fork and the CoreX author, and no fork is endorsed or maintained here.
+terminal — with cloud sync, live shared charts and push notifications — is
+served at **https://corex.site.je**, by the author, under the terms on that
+site. Nothing in this repository creates a partnership between a fork and the
+CoreX author, and no fork is endorsed or maintained here.
 
 ## Risk disclaimer
 

@@ -50,7 +50,13 @@ endorse or affiliate with CoreX or any fork of it.
 --------------------------------------------------------------------------------
 3. Hosted-only services (not part of this repository)
 --------------------------------------------------------------------------------
-Cloud sync, live shared charts and the order-request forwarder run as
-separate first-party services on the author's infrastructure. Their server
-code is intentionally unpublished; this repository contains the complete
-browser front end and the same-origin PHP data/screener proxies it needs.
+The cloud sync relay, the live-shared-charts backend with its hosted viewer
+and the push-notification registry run as separate first-party services on
+the author's Cloudflare account. Their worker code is not part of this
+repository and never shipped in any site download either; they are the
+hosted service, not site code, and nothing that touches exchange API keys
+runs in them. This repository contains the complete browser front end and
+every same-origin PHP endpoint the terminal calls — including the order
+forwarder (chart/api/trade/forward.php) and the share fallback backend
+(api/share.php) — so the device-only key-handling and privacy claims are
+fully auditable from source.

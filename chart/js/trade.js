@@ -588,7 +588,9 @@
     h += '<div class="trade-msg">Step-by-step guide: <a class="trade-help-link" href="/docs/trading-guide.html" target="_blank" rel="noopener">MT5 bridge + EA setup tutorial</a></div>';
     h += '<div class="trade-msg">Install <b>api/trade/mt5-bridge-ea.mq5</b> in your MT5 terminal (MQL5\\Experts, compile in MetaEditor), allow this site under Tools&nbsp;▸&nbsp;Options&nbsp;▸&nbsp;Expert Advisors ▸ Allow WebRequest, then attach the EA to any chart with these inputs:</div>';
     h += '<div class="trade-form">' +
-      setupRow('BridgeURL', 'https://mt5-bridge-light.abdmat.workers.dev') +
+      // community build: the EA polls THIS deployment's own bridge — the
+      // official site prefills its hosted bridge-relay worker here instead
+      setupRow('BridgeURL', url) +
       setupRow('AccountID', a.id) +
       setupRow('AccessKey', a.key) +
       '</div>';
