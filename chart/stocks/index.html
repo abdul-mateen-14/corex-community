@@ -80,7 +80,7 @@
     } catch (e) { /* keep light default */ }
   })();
   </script>
-  <link rel="stylesheet" href="css/style.css?v=20261213a" />
+  <link rel="stylesheet" href="css/style.css?v=20261215a" />
 
   <!-- Critical boot wave (defer, executed in order at DOMContentLoaded):
        vendor + app + catalog + data + venues + chart + ui. On category
@@ -97,14 +97,14 @@
   <script src="js/data.js?v=20261207a" defer></script>
   <script src="js/venues.js?v=20261106d" defer></script>
   <script src="js/chart.js?v=20261211a" defer></script>
-  <script src="js/ui.js?v=20261214a" defer></script>
+  <script src="js/ui.js?v=20261215a" defer></script>
   <script src="js/share.js?v=20261214a" defer></script>
 
   <link rel="preload" as="script" href="js/footprint.js?v=20261030b">
   <link rel="preload" as="script" href="js/flowdata.js?v=20261106d">
   <link rel="preload" as="script" href="js/flowui.js?v=20261021a">
   <link rel="preload" as="script" href="js/indicators.js?v=20261021a">
-  <link rel="preload" as="script" href="js/drawings.js?v=20261214a">
+  <link rel="preload" as="script" href="js/drawings.js?v=20261215a">
   <link rel="preload" as="script" href="js/alerts.js?v=20261108b">
   <link rel="preload" as="script" href="js/cloud.js?v=20261214a">
   <link rel="preload" as="script" href="js/share.js?v=20261214a">
@@ -129,7 +129,7 @@
      self-initialises from live state (verified per-file) and re-heals via
      the streaming bus, so subscribing after boot is safe. */
   (function () {
-    var u = ['js/footprint.js?v=20261030b', 'js/flowdata.js?v=20261106d', 'js/flowui.js?v=20261021a', 'js/indicators.js?v=20261021a', 'js/drawings.js?v=20261214a', 'js/alerts.js?v=20261108b', 'js/cloud.js?v=20261214a', 'js/trend.js?v=20261106d', 'js/news.js?v=20261107a', 'js/watchlist.js?v=20261016h', 'js/exchanges.js?v=20261016h', 'js/trade.js?v=20261021e', 'js/replay.js?v=20261016h', 'js/paper.js?v=20261107a', 'js/multichart.js?v=20261207a', 'js/category.js?v=20261213a', '/assets/js/ai.js?v=20261109a', '/assets/js/tour.js?v=20261109a'];
+    var u = ['js/footprint.js?v=20261030b', 'js/flowdata.js?v=20261106d', 'js/flowui.js?v=20261021a', 'js/indicators.js?v=20261021a', 'js/drawings.js?v=20261215a', 'js/alerts.js?v=20261108b', 'js/cloud.js?v=20261214a', 'js/trend.js?v=20261106d', 'js/news.js?v=20261107a', 'js/watchlist.js?v=20261016h', 'js/exchanges.js?v=20261016h', 'js/trade.js?v=20261021e', 'js/replay.js?v=20261016h', 'js/paper.js?v=20261107a', 'js/multichart.js?v=20261207a', 'js/category.js?v=20261213a', '/assets/js/ai.js?v=20261109a', '/assets/js/tour.js?v=20261109a'];
     function kick() {
       for (var i = 0; i < u.length; i++) {
         var s = document.createElement('script');

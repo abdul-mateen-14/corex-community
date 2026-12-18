@@ -1274,6 +1274,15 @@
     lockBtn.title = locked
       ? 'Drawings locked — click to unlock (move / resize again)'
       : 'Lock drawings — freeze all positions (no move / resize)';
+    // v59.9 — the drawing tools hub carries a mirror of the lock button;
+    // keep its icon / pressed state in step with the original
+    const hubLock = document.querySelector('#draw-hub [data-hub-role="lock"]');
+    if (hubLock) {
+      hubLock.innerHTML = lockBtn.innerHTML;
+      hubLock.classList.toggle('active', locked);
+      hubLock.setAttribute('aria-pressed', locked ? 'true' : 'false');
+      hubLock.title = lockBtn.title;
+    }
   }
   if (lockBtn) {
     lockBtn.addEventListener('click', () => {
@@ -1364,6 +1373,10 @@
   function syncLabelsBtn() {
     if (!labelsBtn) return;
     labelsBtn.classList.toggle('active', C.state.tool === 'labels');
+    // v59.9 — the hub clone of the labels button must light up too (it has
+    // no data-tool, so selectTool's blanket .tool-btn sweep skips it)
+    const hubLabels = document.querySelector('#draw-hub [data-hub-role="labels"]');
+    if (hubLabels) hubLabels.classList.toggle('active', C.state.tool === 'labels');
   }
 
   function lpEl(tag, cls, text) {
@@ -1750,37 +1763,58 @@
   toolbar.id = 'draw-toolbar';
   toolbar.className = 'draw-toolbar';
   toolbar.hidden = true;
+  /* v59.9 — capsule layout: one row of small ICON TABS (color · label ·
+   * style · templates · default · levels) + the delete action at the end.
+   * Tapping a tab expands that category's complete options underneath —
+   * one section at a time, so the dock stays a slim capsule over the
+   * candles instead of stacking every row (the old Templates collapse
+   * pattern, generalized to the whole menu). */
   toolbar.innerHTML =
-    '<div class="dt-colors">' +
+    '<div class="dt-tabs" role="tablist" aria-label="Drawing properties">' +
+      '<button type="button" class="dt-tab" data-tab="color" title="Color" aria-expanded="false">' +
+        '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M12 3.5s6 6.3 6 10.3a6 6 0 11-12 0C6 9.8 12 3.5 12 3.5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>' +
+      '</button>' +
+      '<button type="button" class="dt-tab" data-tab="text" title="Label &amp; position" aria-expanded="false">' +
+        '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 01-2.8 0L3 13V3h10l7.6 7.6a2 2 0 010 2.8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="7.6" cy="7.6" r="1.5" fill="currentColor"/></svg>' +
+      '</button>' +
+      '<button type="button" class="dt-tab" data-tab="style" title="Size &amp; line style" aria-expanded="false">' +
+        '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7.3 12.8L10.4 5h1.7l3.1 7.8M8.6 10.4h4.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M4.5 18.5h15" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>' +
+      '</button>' +
+      '<button type="button" class="dt-tab" data-tab="ltpl" title="Label templates" aria-expanded="false">' +
+        '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 3.5h10a1 1 0 011 1V21l-6-4.2L6 21V4.5a1 1 0 011-1z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>' +
+      '</button>' +
+      '<button type="button" class="dt-tab" data-tab="tpl" title="Default style — save / clear" aria-expanded="false">' +
+        '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M6 3h9l4 4v14H6z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 3v4h6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 13h6M9 16.5h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>' +
+      '</button>' +
+      '<button type="button" class="dt-tab" data-tab="fib" title="Fib levels" aria-expanded="false">' +
+        '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M4 5h16M4 10h16M4 14h16M4 19h16" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M5 19L19 5" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 2"/></svg>' +
+      '</button>' +
+      '<button type="button" class="dt-delete" title="Delete drawing">' +
+        '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M4 7h16M9 7V5h6v2M7 7l1 13h8l1-13M10 11v6M14 11v6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+      '</button>' +
+    '</div>' +
+    '<div class="dt-colors" hidden>' +
       '<button type="button" class="dt-swatch dt-auto" data-color="" title="Default color">A</button>' +
       PALETTE.map((c) =>
         '<button type="button" class="dt-swatch" data-color="' + c + '" style="background:' + c + '" title="' + c + '"></button>'
       ).join('') +
-      '<button type="button" class="dt-delete" title="Delete drawing">' +
-        '<svg viewBox="0 0 24 24" width="14" height="14"><path d="M4 7h16M9 7V5h6v2M7 7l1 13h8l1-13M10 11v6M14 11v6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
-      '</button>' +
     '</div>' +
-    '<div class="dt-label-row">' +
+    '<div class="dt-label-row" hidden>' +
       '<input type="text" class="dt-label-input" maxlength="80" placeholder="Add label…" />' +
       '<div class="dt-grid" title="Label position">' +
         POS9.map((p) => '<button type="button" class="dt-cell" data-pos="' + p + '"></button>').join('') +
       '</div>' +
     '</div>' +
-    '<div class="dt-row dt-row-ltpl" data-row="ltpl">' +
-      '<button type="button" class="dt-ltpl-head" data-ltpl-toggle aria-expanded="false" aria-controls="dt-ltpl-list">' +
-        '<span class="dt-lab">Templates</span>' +
-        '<span class="dt-ltpl-n"></span>' +
-        '<svg class="dt-ltpl-chev" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
-      '</button>' +
+    '<div class="dt-row dt-row-ltpl" data-row="ltpl" hidden>' +
       '<div class="dt-chips dt-ltpl-list" id="dt-ltpl-list"></div>' +
     '</div>' +
-    '<div class="dt-row" data-row="size">' +
+    '<div class="dt-row" data-row="size" hidden>' +
       '<span class="dt-lab">Size</span>' +
       '<div class="dt-sizes">' +
         ['s', 'm', 'l', 'xl'].map((s) => '<button type="button" class="dt-size" data-size="' + s + '" title="Label / text size">' + s.toUpperCase() + '</button>').join('') +
       '</div>' +
     '</div>' +
-    '<div class="dt-row" data-row="width">' +
+    '<div class="dt-row" data-row="width" hidden>' +
       '<span class="dt-lab">Line</span>' +
       '<div class="dt-sizes">' +
         [1, 2, 3].map((w) =>
@@ -1791,14 +1825,14 @@
         '<button type="button" class="dt-dash" data-dash="dotted" title="Dotted"><svg viewBox="0 0 24 24" width="15" height="15"><path d="M3 12.5h18" stroke="currentColor" stroke-width="2.2" stroke-dasharray="0.1 3.6" stroke-linecap="round"/></svg></button>' +
       '</div>' +
     '</div>' +
-    '<div class="dt-row" data-row="tpl">' +
+    '<div class="dt-row" data-row="tpl" hidden>' +
       '<span class="dt-lab">Default</span>' +
       '<div class="dt-sizes">' +
         '<button type="button" class="dt-tpl" data-tpl="save"><svg viewBox="0 0 24 24" width="14" height="14"><path d="M6 3h9l4 4v14H6z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 3v4h6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 13h6M9 16.5h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg> Save</button>' +
         '<button type="button" class="dt-tpl" data-tpl="clear"><svg viewBox="0 0 24 24" width="14" height="14"><path d="M3.5 12a8.5 8.5 0 108.5-8.5A8.72 8.72 0 005.6 6.6L3.5 8.7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.5 3.5v5.2h5.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg> Clear</button>' +
       '</div>' +
     '</div>' +
-    '<div class="dt-row" data-row="fib">' +
+    '<div class="dt-row" data-row="fib" hidden>' +
       '<span class="dt-lab">Levels</span>' +
       '<input type="text" class="dt-fib-in" spellcheck="false" placeholder="0, 0.382, 0.5, 0.618, 1" title="Fib levels — comma separated. Saved as the default for new fibs." />' +
     '</div>';
@@ -1841,28 +1875,200 @@
     for (const d of drawings) persistedJson[d.id] = JSON.stringify(d);
   }
 
-  /* v57.3 — the Templates row starts COLLAPSED: the header ("TEMPLATES (n) ▾")
-   * toggles a scrollable chip list, so the toolbar stops eating the chart on
-   * phones (the wrapped chips used to add ~5 rows of chrome over the candles).
-   * The choice persists per edition next to the other drawing prefs. */
-  const LTPL_OPEN_KEY = STORE_KEY + '_ltpl_open';
-  let ltplOpen = false;
-  try { ltplOpen = localStorage.getItem(LTPL_OPEN_KEY) === '1'; } catch (e) { /* private mode */ }
-  function applyLtplOpen() {
-    const row = toolbar.querySelector('[data-row="ltpl"]');
-    if (!row) return;
-    row.classList.toggle('open', ltplOpen);
-    const head = row.querySelector('.dt-ltpl-head');
-    if (head) head.setAttribute('aria-expanded', ltplOpen ? 'true' : 'false');
-    const list = row.querySelector('.dt-ltpl-list');
-    if (list) list.hidden = !ltplOpen;
+  // ------------------------------------------------------------------
+  // v59.9 — DRAWING TOOLS HUB: a SECOND toolbar, horizontal, holding
+  // every drawing tool in one strip. Buttons are cloned 1:1 from the
+  // Tools window grid (same icons, same titles, same data-tool), so
+  // selectTool() keeps both sets' active state in sync for free. The
+  // strip scrolls sideways when the icons overflow the screen (touch
+  // swipe natively, wheel vertically); drag the grip to move the hub
+  // anywhere over the chart; tap the grip (or the chevron) to pocket it
+  // into a small FAB — tap the FAB to bring it back. Position + pocketed
+  // state persist per device ('cx.draw.hub' / 'cx.draw.hubpos').
+  // ------------------------------------------------------------------
+  const hub = document.createElement('div');
+  hub.id = 'draw-hub';
+  hub.className = 'draw-hub';
+  hub.setAttribute('role', 'toolbar');
+  hub.setAttribute('aria-label', 'Drawing tools hub');
+  const hubStrip = document.createElement('div');
+  hubStrip.className = 'hub-strip';
+  const twGrid = document.querySelector('#tools-window .tw-grid');
+  if (twGrid) {
+    twGrid.querySelectorAll('.tool-btn').forEach((b) => {
+      const c = b.cloneNode(true);
+      c.removeAttribute('id');
+      c.classList.add('hub-btn');
+      const role = b.id === 'drawings-lock' ? 'lock' : (b.id === 'labels-btn' ? 'labels' : '');
+      if (role) c.dataset.hubRole = role;
+      if (c.dataset.tool) {
+        c.addEventListener('click', () => selectTool(c.dataset.tool));
+        c.classList.toggle('active', c.dataset.tool === (C.state.tool || 'cursor'));
+      } else if (role === 'labels') {
+        c.addEventListener('click', (e) => {
+          e.stopPropagation();        // the label picker's document click-away
+          labelsBtn.click();          // must not instantly re-hide the popover
+        });
+      } else if (role === 'lock') {
+        c.addEventListener('click', () => lockBtn.click());
+      }
+      hubStrip.appendChild(c);
+    });
   }
-  function setLtplOpen(v) {
-    ltplOpen = !!v;
-    try { localStorage.setItem(LTPL_OPEN_KEY, ltplOpen ? '1' : '0'); } catch (e2) { /* ignore */ }
-    applyLtplOpen();
+  const hubGrip = document.createElement('button');
+  hubGrip.type = 'button';
+  hubGrip.className = 'hub-grip';
+  hubGrip.title = 'Drag to move — tap to pocket';
+  hubGrip.setAttribute('aria-label', 'Move or pocket the drawing tools hub');
+  hubGrip.innerHTML =
+    '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M8 5h.01M8 12h.01M8 19h.01M16 5h.01M16 12h.01M16 19h.01" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
+  const hubChev = document.createElement('button');
+  hubChev.type = 'button';
+  hubChev.className = 'hub-chev';
+  hubChev.title = 'Pocket the drawing tools';
+  hubChev.setAttribute('aria-label', 'Pocket the drawing tools hub');
+  hubChev.setAttribute('aria-expanded', 'true');
+  hubChev.innerHTML =
+    '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  hub.appendChild(hubGrip);
+  hub.appendChild(hubStrip);
+  hub.appendChild(hubChev);
+  area.appendChild(hub);
+
+  const hubPill = document.createElement('button');
+  hubPill.type = 'button';
+  hubPill.id = 'draw-hub-pill';
+  hubPill.className = 'draw-hub-pill';
+  hubPill.title = 'Drawing tools — tap to open';
+  hubPill.setAttribute('aria-label', 'Open the drawing tools hub');
+  hubPill.hidden = true;
+  hubPill.innerHTML =
+    '<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M5 3l14 8-6 1.5L16 19l-2.5 1-3-6.5L5 17z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+  area.appendChild(hubPill);
+
+  const HUB_KEY = 'cx.draw.hub';            // '0' = pocketed, '1' = open
+  const HUB_POS_KEY = 'cx.draw.hubpos';
+  let hubPocketed = false;
+  try { hubPocketed = localStorage.getItem(HUB_KEY) === '0'; } catch (e) { /* private mode */ }
+  try {
+    const hp = JSON.parse(localStorage.getItem(HUB_POS_KEY) || 'null');
+    if (hp && hp.l && hp.t) {
+      hub.style.left = hp.l; hub.style.top = hp.t;
+      hub.style.bottom = 'auto'; hub.style.transform = 'none';
+    }
+  } catch (e) { /* ignore */ }
+  function syncPillPos() {
+    if (hub.style.left || hub.style.top) {
+      hubPill.style.left = hub.style.left;
+      hubPill.style.top = hub.style.top;
+      hubPill.style.bottom = 'auto';
+      hubPill.style.transform = 'none';
+    } else {
+      hubPill.style.left = ''; hubPill.style.top = '';
+      hubPill.style.bottom = ''; hubPill.style.transform = '';
+    }
+  }
+  function hubClamp() {
+    const l = parseFloat(hub.style.left), t = parseFloat(hub.style.top);
+    if (!Number.isFinite(l) && !Number.isFinite(t)) return;   // CSS default placement
+    const w = hub.offsetWidth, h = hub.offsetHeight;
+    const cl = Math.max(4, Math.min(area.clientWidth - w - 4, Number.isFinite(l) ? l : 0));
+    const ct = Math.max(6, Math.min(area.clientHeight - h - 6, Number.isFinite(t) ? t : 0));
+    if (cl !== l || ct !== t) { hub.style.left = cl + 'px'; hub.style.top = ct + 'px'; }
+    if (hubPocketed) syncPillPos();
+  }
+  function applyHubPocket() {
+    hub.hidden = hubPocketed;
+    hubPill.hidden = !hubPocketed;
+    hubChev.setAttribute('aria-expanded', hubPocketed ? 'false' : 'true');
+    if (hubPocketed) syncPillPos();
+    else hubClamp();
+  }
+  function setHubPocketed(v) {
+    hubPocketed = !!v;
+    try { localStorage.setItem(HUB_KEY, hubPocketed ? '0' : '1'); } catch (e2) { /* ignore */ }
+    applyHubPocket();
+  }
+  hubChev.addEventListener('click', (e) => { e.stopPropagation(); setHubPocketed(true); });
+  hubPill.addEventListener('click', (e) => {
+    e.stopPropagation();
+    setHubPocketed(false);
+  });
+  // drag by the grip (dedicated handle — the strip keeps its native swipe);
+  // a quick tap (< 5 px, < 450 ms) pockets / restores instead
+  let hDown = false, hDrag = false, hMoved = false, hSX = 0, hSY = 0, hOL = 0, hOT = 0, hT0 = 0;
+  let hubHinted = false;
+  try { hubHinted = !!localStorage.getItem('cx.draw.hubhint'); } catch (e) { /* ignore */ }
+  hubGrip.addEventListener('pointerdown', (e) => {
+    if (e.button !== undefined && e.button !== 0) return;
+    const br = hub.getBoundingClientRect(), ar = area.getBoundingClientRect();
+    hSX = e.clientX; hSY = e.clientY; hT0 = Date.now();
+    hOL = br.left - ar.left; hOT = br.top - ar.top;
+    hDown = true; hDrag = false; hMoved = false;
+    try { hubGrip.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+  });
+  hubGrip.addEventListener('pointermove', (e) => {
+    if (!hDown) return;
+    if (!hDrag) {
+      if (Math.abs(e.clientX - hSX) > 5 || Math.abs(e.clientY - hSY) > 5) {
+        hDrag = true; hMoved = true;
+        hub.classList.add('dragging');
+        if (!hub.style.left && !hub.style.top) {
+          // first move converts the CSS-centered default into real inline
+          // coordinates (hOL/hOT already carry the transform offset)
+          hub.style.left = hOL + 'px'; hub.style.top = hOT + 'px';
+          hub.style.bottom = 'auto'; hub.style.transform = 'none';
+        }
+        if (!hubHinted) {
+          hubHinted = true;
+          try { localStorage.setItem('cx.draw.hubhint', '1'); } catch (err) { /* ignore */ }
+          toast('Tip: drag the handle to move — tap it to pocket', 2200);
+        }
+      }
+    }
+    if (!hDrag) return;
+    e.preventDefault();
+    const mob = window.matchMedia && window.matchMedia('(max-width: 900px)').matches;
+    const maxT = area.clientHeight - hub.offsetHeight - (mob ? 88 : 6);  // phones: clear the nav dock
+    const l = hOL + (e.clientX - hSX);
+    const t = hOT + (e.clientY - hSY);
+    hub.style.left = Math.max(4, Math.min(area.clientWidth - hub.offsetWidth - 4, l)) + 'px';
+    hub.style.top = Math.max(6, Math.min(Math.max(6, maxT), t)) + 'px';
+  });
+  function hubEndDrag() {
+    if (hDown && !hMoved && Date.now() - hT0 < 450) setHubPocketed(!hubPocketed);
+    if (hDrag) {
+      hDrag = false;
+      hub.classList.remove('dragging');
+      syncPillPos();
+      try { localStorage.setItem(HUB_POS_KEY, JSON.stringify({ l: hub.style.left, t: hub.style.top })); } catch (e2) { /* ignore */ }
+    }
+    hDown = false;
+  }
+  hubGrip.addEventListener('pointerup', hubEndDrag);
+  hubGrip.addEventListener('pointercancel', hubEndDrag);
+  // horizontal wheel over the strip scrolls the icons (touch swipes natively)
+  hubStrip.addEventListener('wheel', (e) => {
+    if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+      hubStrip.scrollLeft += e.deltaY;
+      e.preventDefault();
+    }
+  }, { passive: false });
+  // chart gestures must never start under the hub / its pocket pill
+  [hub, hubPill].forEach((el) => el.addEventListener('pointerdown', (e) => e.stopPropagation()));
+  applyHubPocket();
+  window.addEventListener('resize', hubClamp);
+
+  /* v59.9 — capsule tabs: which section is open (null = just the capsule).
+   * Selection changes re-validate the key — a section that does not apply
+   * to the new drawing closes itself (syncToolbar). setSec also re-clamps
+   * the dock position, because expanding a section changes its height. */
+  let dtSec = null;
+  function setSec(key) {
+    dtSec = dtSec === key ? null : key;
+    syncToolbar();
     const dNow = curSel();
-    if (dNow && !toolbar.hidden) positionToolbar(dNow);   // height changed — re-clamp
+    if (dNow && !toolbar.hidden) positionToolbar(dNow);
   }
 
   function curSel() { return drawings.find((x) => x.id === selectedId) || null; }
@@ -1874,33 +2080,53 @@
     const labelable = d.type === 'trendline' || d.type === 'ray' || d.type === 'rect' || d.type === 'fib' ||
       d.type === 'channel' || d.type === 'triangle' || d.type === 'ellipse' || d.type === 'pitchfork' ||
       d.type === 'arrow' || d.type === 'path';
-    toolbar.querySelector('.dt-label-row').hidden = !labelable;
     const sizeable = labelable || d.type === 'text' || d.type === 'textbox';
-    toolbar.querySelector('[data-row="size"]').hidden = !sizeable;
-    // v56 — label templates: one-tap BOS/CHoCH/… chips + personal labels
+    const styleable = !!STYLE_TOOLS[d.type];
+    /* v59.9 — capsule tabs: applicability per section; tabs for sections
+     * that do not apply to this drawing are hidden entirely (a text note
+     * has no Line tab, only the fib has a Levels tab, …). */
+    const secOk = {
+      color: true,
+      text: labelable,
+      style: sizeable || styleable,
+      ltpl: labelable || d.type === 'text' || d.type === 'textbox',
+      tpl: true,
+      fib: d.type === 'fib',
+    };
+    if (dtSec && !secOk[dtSec]) dtSec = null;
+    toolbar.querySelectorAll('.dt-tab').forEach((b) => {
+      const on = b.dataset.tab === dtSec;
+      b.hidden = !secOk[b.dataset.tab];
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-expanded', on ? 'true' : 'false');
+    });
+    const show = (k) => k === dtSec;
+    toolbar.querySelector('.dt-colors').hidden = !show('color');
+    toolbar.querySelector('.dt-label-row').hidden = !show('text');
+    // the merged Style section still respects the old per-row rules: text
+    // notes get Size only, hline/vline get Line only, labelable shapes get both
+    toolbar.querySelector('[data-row="size"]').hidden = !(show('style') && sizeable);
+    toolbar.querySelector('[data-row="width"]').hidden = !(show('style') && styleable);
     const ltplRow = toolbar.querySelector('[data-row="ltpl"]');
-    // v57.1 — templates apply to text drawings too (a stamped label IS a
-    // text note): tapping a chip re-texts + re-colors it from the template
-    ltplRow.hidden = !(labelable || d.type === 'text' || d.type === 'textbox');
-    applyLtplOpen();                            // v57.3 — collapsed/open state
-    if (ltplRow.hidden === false) renderLabelTplChips(d);
+    ltplRow.hidden = !show('ltpl');
+    const ltplList = ltplRow.querySelector('.dt-ltpl-list');
+    if (ltplList) ltplList.hidden = !show('ltpl');
+    if (show('ltpl')) renderLabelTplChips(d);
+    toolbar.querySelector('[data-row="tpl"]').hidden = !show('tpl');
+    const fibRow = toolbar.querySelector('[data-row="fib"]');
+    fibRow.hidden = !show('fib');
     const curSize = labelable ? (d.labelSize || 'm') : (d.size || 'm');
     toolbar.querySelectorAll('.dt-size').forEach((b) => b.classList.toggle('active', b.dataset.size === curSize));
-    // v54.2 — line width / dash row for the line-like tools + template row
-    const styleable = !!STYLE_TOOLS[d.type];
-    toolbar.querySelector('[data-row="width"]').hidden = !styleable;
+    // v54.2 — line width / dash active states for the line-like tools
     if (styleable) {
       toolbar.querySelectorAll('.dt-width').forEach((b) => b.classList.toggle('active', String(d.width || '') === b.dataset.width));
       toolbar.querySelectorAll('.dt-dash').forEach((b) => b.classList.toggle('active', (d.dash || 'solid') === b.dataset.dash));
     }
-    toolbar.querySelector('[data-row="tpl"]').hidden = false;
     toolbar.querySelectorAll('.dt-tpl').forEach((b) => {
       b.title = b.dataset.tpl === 'save'
         ? 'Save this style as the template for new ' + (TOOL_NAMES[d.type] || d.type) + 's'
         : 'Clear the saved template for ' + (TOOL_NAMES[d.type] || d.type);
     });
-    const fibRow = toolbar.querySelector('[data-row="fib"]');
-    fibRow.hidden = d.type !== 'fib';
     if (d.type === 'fib' && document.activeElement !== fibRow.querySelector('.dt-fib-in')) {
       fibRow.querySelector('.dt-fib-in').value = (d.levels && d.levels.length ? d.levels : defaultLevels()).join(', ');
     }
@@ -1941,8 +2167,6 @@
     const toolName = escTxt(TOOL_NAMES[d.type] || d.type);
     let html = '';
     const defs = labelDefs();
-    const headN = toolbar.querySelector('[data-row="ltpl"] .dt-ltpl-n');
-    if (headN) headN.textContent = '(' + defs.length + ')';   // v57.3 — count in the header
     for (const L of defs) {
       html += '<button type="button" class="dt-lchip" data-lname="' + escTxt(L.n) +
         '" data-lkey="' + escTxt(L.key) + '" data-lkind="' + (L.builtin ? 'b' : 'c') +
@@ -2016,6 +2240,11 @@
       toast('Drawing deleted');
       return;
     }
+    // v59.9 — capsule tabs: a tab click opens that category's section
+    // underneath (tapping the open tab closes it — plain toggle, no undo
+    // step, the drawing itself is untouched).
+    const tab = e.target.closest('.dt-tab');
+    if (tab) { setSec(tab.dataset.tab); return; }
     const sw = e.target.closest('.dt-swatch');
     if (sw) {
       const d = curSel();
@@ -2074,10 +2303,6 @@
       syncToolbar();
       return;
     }
-    // v57.3 — the Templates header toggles the scrollable chip list. Plain
-    // open/close: no undo step, the drawing itself is untouched.
-    const lhead = e.target.closest('.dt-ltpl-head');
-    if (lhead) { setLtplOpen(!ltplOpen); return; }
     // v57.2 — pencil / × live INSIDE a template chip, so they must be
     // checked before the chip branch (closest() would match the chip too).
     // Pencil → the Trader-labels picker opens directly on the template

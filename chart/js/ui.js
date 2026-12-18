@@ -682,7 +682,7 @@
     if (!areaEl || !areaEl.contains(e.target)) { cxMenu.hidden = true; return; }
     // never over the terminal's own chrome (tools window, legend, panels…)
     if (e.target.closest &&
-        e.target.closest('.tools-window, .legend, .alerts-panel, .share-panel, .cloud-panel, .trade-panel, #text-editor, .draw-toolbar, #labels-pick, .palette-pop, .modal-backdrop, .ind-menu, .symbol-menu, #symbol-select, .edge-toggle, #toasts, .chart-msg')) {
+        e.target.closest('.tools-window, .legend, .alerts-panel, .share-panel, .cloud-panel, .trade-panel, #text-editor, .draw-toolbar, .draw-hub, .draw-hub-pill, #dock-min-bar, #labels-pick, .palette-pop, .modal-backdrop, .ind-menu, .symbol-menu, #symbol-select, .edge-toggle, #toasts, .chart-msg')) {
       cxMenu.hidden = true;
       return;
     }
@@ -1323,6 +1323,76 @@
   document.querySelectorAll('#mobile-tabs button').forEach((b) => {
     b.addEventListener('click', () => switchView(b.dataset.view));
   });
+
+  // ------------------------------------------------------------------
+  // v59.9 — collapsible nav dock (phones): a downward swipe on the
+  // bottom dock pockets it into a small bar on the LEFT BOTTOM edge of
+  // the device; tapping that bar brings the dock back. No close button
+  // anywhere — the dock keeps its exact look, the swipe IS the toggle.
+  // The choice persists per device ('cx.navdock'), and the pocket bar
+  // only exists inside the phone media query (desktop never shows it).
+  // ------------------------------------------------------------------
+  const navDock = document.getElementById('mobile-tabs');
+  if (navDock) {
+    const NAVDOCK_KEY = 'cx.navdock';            // '0' = pocketed, '1' = open
+    let navMin = false;
+    try { navMin = localStorage.getItem(NAVDOCK_KEY) === '0'; } catch (e) { /* private mode */ }
+    const dockBar = document.createElement('button');
+    dockBar.type = 'button';
+    dockBar.id = 'dock-min-bar';
+    dockBar.className = 'dock-min-bar';
+    dockBar.setAttribute('aria-label', 'Show navigation');
+    dockBar.setAttribute('aria-controls', 'mobile-tabs');
+    dockBar.setAttribute('aria-expanded', 'false');
+    dockBar.title = 'Show navigation';
+    dockBar.innerHTML =
+      '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 19V5m0 0l-5.5 5.5M12 5l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    document.body.appendChild(dockBar);
+    // tap-through guard (TASK 61 pattern): a swipe that pockets the dock
+    // leaves the pocket bar (or fresh chrome) under the finger, and the
+    // gesture's own synthesized click would instantly undo the toggle.
+    // Any state CHANGE swallows the next click for 500 ms.
+    let navSwallow = 0;
+    document.addEventListener('click', (e) => {
+      if (navSwallow && Date.now() < navSwallow) {
+        e.stopPropagation(); e.preventDefault();
+      }
+    }, true);
+    function applyNavDock() {
+      document.body.classList.toggle('nav-dock-min', navMin);
+      dockBar.setAttribute('aria-expanded', navMin ? 'false' : 'true');
+    }
+    function setNavDock(min) {
+      if (navMin !== !!min) navSwallow = Date.now() + 500;
+      navMin = !!min;
+      try { localStorage.setItem(NAVDOCK_KEY, navMin ? '0' : '1'); } catch (e2) { /* ignore */ }
+      applyNavDock();
+    }
+    dockBar.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setNavDock(false);
+      toast('Navigation back — swipe down on the dock to pocket it again', 2400);
+    });
+    // downward swipe = pocket (touch only — a plain tap still switches
+    // views; the threshold needs a real vertical drag)
+    let nvX = 0, nvY = 0, nvOn = false, nvHit = false;
+    navDock.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'touch') return;
+      nvX = e.clientX; nvY = e.clientY; nvOn = true; nvHit = false;
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!nvOn || nvHit) return;
+      const dy = e.clientY - nvY, dx = e.clientX - nvX;
+      if (dy > 34 && dy > Math.abs(dx) + 10) {
+        nvHit = true;
+        setNavDock(true);
+        toast('Dock pocketed — tap the bar (bottom left) to bring it back', 2400);
+      }
+    });
+    ['pointerup', 'pointercancel'].forEach((t) =>
+      window.addEventListener(t, () => { nvOn = false; }));
+    applyNavDock();
+  }
 
   const sideTabs = document.querySelectorAll('.side-tab');
   function setSidePanel(name) {

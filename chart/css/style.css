@@ -5363,3 +5363,201 @@ html[data-theme='dark'] #cx-ctx-menu { box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5
 @media (min-width: 701px) {
   #chart-area.mc-4 #mc-pane-3 .mc-head { left: auto; right: 64px; }
 }
+
+/* ==========================================================================
+   v59.9 — DOCK 2.0: (1) collapsible mobile nav dock (swipe-down pockets
+   it into a small bar on the left bottom edge), (2) drawing properties
+   dock as a capsule of icon tabs, (3) horizontal drawing tools hub
+   (movable + pocketable + swipeable strip).
+   ========================================================================== */
+
+/* ---- 1) nav dock pocket bar (only phones, only when pocketed) ----
+   The dock itself keeps its exact look — body.nav-dock-min simply hides
+   it and shows this small tap target in the same bottom slot, left edge. */
+#dock-min-bar { display: none; }
+@media (max-width: 900px) {
+  body.nav-dock-min #mobile-tabs { display: none; }
+  body.nav-dock-min #dock-min-bar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    position: fixed;
+    left: 10px;
+    bottom: calc(30px + env(safe-area-inset-bottom, 0px));
+    width: 72px;
+    height: 34px;
+    padding: 0;
+    border: 1px solid var(--glass-brd);
+    border-radius: 999px;
+    background: var(--dock-bg);
+    color: var(--text-2);
+    box-shadow: var(--glass-hi), 0 10px 26px -14px rgba(14, 18, 26, 0.4);
+    z-index: 140;
+    cursor: pointer;
+    animation: dockbar-pop 0.18s ease;
+  }
+  body.nav-dock-min #dock-min-bar:hover { color: var(--text); }
+  body.nav-dock-min #dock-min-bar:active { transform: scale(0.95); }
+  body.nav-dock-min #dock-min-bar:focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--accent) 65%, transparent);
+    outline-offset: 2px;
+  }
+}
+body.cx-fs #dock-min-bar { display: none !important; }
+@keyframes dockbar-pop {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---- 2) drawing properties dock — capsule icon tabs ---- */
+.dt-tabs {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--chip);
+}
+.dt-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 27px;
+  height: 23px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--text-2);
+  transition: background 0.15s, color 0.15s;
+}
+.dt-tab[hidden] { display: none; }
+.dt-tab:hover { background: var(--panel); color: var(--text); }
+.dt-tab.active { background: var(--accent); color: #ffffff; }
+.dt-tab:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent) 65%, transparent);
+  outline-offset: 1px;
+}
+.dt-tabs .dt-delete {
+  margin-left: auto;
+  width: 24px;
+  height: 23px;
+  border-radius: 999px;
+}
+html[data-theme='dark'] .dt-tab.active { color: #0b0b0e; }
+/* the ltpl row is now a bare chip list (the old "Templates (n) ▾" header
+   is gone — the capsule tab replaces it) */
+.dt-row-ltpl { flex-direction: column; align-items: stretch; gap: 6px; }
+.dt-ltpl-list { max-height: 132px; overflow-y: auto; }
+
+/* ---- 3) drawing tools hub — horizontal, movable, pocketable ---- */
+.draw-hub {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  z-index: 22;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  max-width: min(92vw, 620px);
+  padding: 4px;
+  background: var(--dock-bg);
+  border: 1px solid var(--glass-brd);
+  border-radius: 999px;
+  box-shadow: var(--glass-hi), 0 10px 26px -14px rgba(14, 18, 26, 0.4);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.draw-hub[hidden] { display: none; }
+.draw-hub.dragging {
+  opacity: 0.94;
+  box-shadow: 0 0 0 2px var(--accent), 0 14px 34px rgba(16, 24, 40, 0.2);
+}
+.hub-grip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 24px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--text-2);
+  cursor: grab;
+  touch-action: none;
+}
+.hub-grip:active { cursor: grabbing; }
+.hub-grip:focus-visible, .hub-chev:focus-visible, .draw-hub-pill:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent) 65%, transparent);
+  outline-offset: 1px;
+}
+.hub-strip {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x;
+  overscroll-behavior-x: contain;
+}
+.hub-strip::-webkit-scrollbar { display: none; }
+.hub-strip .tool-btn {
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+}
+.hub-strip .tool-btn svg { width: 15px; height: 15px; }
+html[data-theme='dark'] .hub-strip .tool-btn.active { color: #0b0b0e; }
+.hub-chev {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 24px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--text-2);
+}
+.hub-chev:hover { background: var(--panel); color: var(--text); }
+.draw-hub-pill {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  z-index: 22;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--glass-brd);
+  border-radius: 14px;
+  background: var(--dock-bg);
+  color: var(--text);
+  box-shadow: var(--glass-hi), 0 10px 26px -14px rgba(14, 18, 26, 0.4);
+}
+.draw-hub-pill[hidden] { display: none; }
+/* phones: ride above the nav dock slot; bigger touch targets */
+@media (max-width: 900px) {
+  .draw-hub {
+    bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+    max-width: calc(100vw - 16px);
+  }
+  .draw-hub-pill { bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
+  .hub-strip .tool-btn { width: 36px; height: 36px; }
+  .hub-strip .tool-btn svg { width: 17px; height: 17px; }
+  .hub-grip, .hub-chev { height: 36px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.nav-dock-min #dock-min-bar { animation: none; }
+}
