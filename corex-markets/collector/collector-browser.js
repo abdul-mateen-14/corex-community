@@ -136,7 +136,13 @@ async function main() {
 
   await new Promise((r) => setTimeout(r, SESSION_MS));
   clearInterval(timer);
-  try { log("stream frames seen this session: " + (await page.evaluate(() => window.__corexSeen || 0))); } catch (e) {}
+  let seen = 0;
+  try { seen = await page.evaluate(() => window.__corexSeen || 0); } catch (e) {}
+  log("stream frames seen this session: " + seen);
+  if (!seen) {
+    console.error("NO liquidation frames received. If this machine is a US datacenter (GitHub-hosted runners are), Binance geo-blocks it (HTTP 451) — collect from a non-US IP instead: a self-hosted runner, Oracle Cloud Always-Free VPS, etc.");
+    process.exit(3);
+  }
   try { await page.evaluate(() => { if (window.__corexWs) window.__corexWs.close(); }); } catch (e) {}
   await flush().catch(() => {});
   await browser.close();

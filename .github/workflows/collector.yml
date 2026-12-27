@@ -14,13 +14,20 @@
 #        INGEST_TOKEN = the token in your-site/api/config.php ("token" line)
 #   2. Run once manually ("Run workflow") to verify, then it fires on schedule.
 #
-# Until the secrets are set, every run exits gracefully with a notice.
-# If logs show HTTP 451 from fstream.binance.com, your runner region is
-# geo-blocked by Binance — use the Oracle/Val Town options in README-DEPLOY.md.
+# VERIFIED 2026-12-27: GitHub-hosted runners are US datacenter IPs and Binance
+# geo-blocks them (HTTP 451 on api/fapi REST + dropped WS to fstream/dstream;
+# diagnostic run 52096960275). Scheduled runs here therefore CANNOT collect:
+# the job runs, solves the site challenge, receives 0 frames, exits 3.
+# Kept at low frequency as an automatic probe. TWO WORKING INGESTION PATHS:
+#   1. Visitor-forwarding (active on corex.freedev.app): every visitor's
+#      browser forwards live liquidations while the page is open.
+#   2. Attach any self-hosted runner OUTSIDE the US (your PC, Oracle Cloud
+#      Always-Free VPS in Singapore, ...), set the repo variable
+#      COLLECTOR_RUNNER=self-hosted, and this workflow collects 24/7 unchanged.
 name: corex-markets-liquidation-collector
 on:
   schedule:
-    - cron: "*/5 * * * *"
+    - cron: "17 */6 * * *"
   workflow_dispatch:
 concurrency:
   group: corex-markets-collector
@@ -29,7 +36,7 @@ permissions:
   contents: read
 jobs:
   collect:
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.COLLECTOR_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
