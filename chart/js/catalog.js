@@ -61,20 +61,31 @@
   };
   const fxYahoo = (id) => id.replace('_', '') + '=X';
 
-  // Binance proxy pairs (v60.7 — owner request): OANDA-backed markets now
+  // Binance proxy pairs (v60.7.2 — owner request): OANDA-backed markets now
   // load from PUBLIC feeds by default — the mapped Binance pair first, then
   // Yahoo — and the OANDA broker feed itself only runs for users who store
-  // their own OANDA API key (chart settings → Data source, X-CX-Own-Key).
-  // These are the real Binance spot proxies: PAX Gold tracks spot gold,
-  // EURUSDT/GBPUSDT/AUDUSDT track their fiat against the USD-pegged USDT.
-  // Symbols without a mapping (JPY/CHF/CAD crosses, exotics, ags) default
-  // to their Yahoo pair; the outage-fallback chain reuses the same map.
+  // their own OANDA API key (chart settings → Data source, X-CX-Own-Key) or
+  // unlock the default broker key with the owner's ACCESS PASSWORD.
+  // FOREX maps to Binance's USDC FX-RATE FUTURES first (fapi contracts like
+  // EURUSDUSDC — the price traders actually trade; data.js probes them lazily
+  // and falls back to the mapped spot mirror, else Yahoo). GOLD tracks spot
+  // PAXG (1 token = 1 troy oz of allocated gold — the closest public proxy
+  // for XAU/USD). Symbols without a mapping (JPY/CHF/CAD crosses, exotics,
+  // ags) default to their Yahoo pair; the outage-fallback chain reuses the
+  // same map.
   const BINANCE_FALLBACK = {
     XAU_USD: 'PAXGUSDT',
-    EUR_USD: 'EURUSDT',
-    GBP_USD: 'GBPUSDT',
-    AUD_USD: 'AUDUSDT',
+    EUR_USD: 'EURUSDUSDC',
+    GBP_USD: 'GBPUSDUSDC',
+    AUD_USD: 'AUDUSDUSDC',
+    NZD_USD: 'NZDUSDUSDC',
   };
+  // Futures-flagged pairs: REST + WS go to fapi/fstream (see pairFetch in
+  // data.js). A contract Binance does not list (or a region-restricted
+  // futures host) degrades to the spot mirror below, else Yahoo.
+  const BINANCE_FUT_PAIRS = { EURUSDUSDC: 1, GBPUSDUSDC: 1, AUDUSDUSDC: 1, NZDUSDUSDC: 1 };
+  // Spot mirrors (spot hosts + the spot WS socket as a fallback rail).
+  const BINANCE_SPOT_MIRROR = { EURUSDUSDC: 'EURUSDC' };
 
   // Yahoo last-resort fallbacks for CFD-style instruments (keys follow
   // OANDA's v20 instrument names: WTICO_USD, NATGAS_USD, SOYBN_USD)
@@ -114,6 +125,8 @@
     oandaSymbol: id,
     yahooSymbol: fxYahoo(id),
     binanceSymbol: BINANCE_FALLBACK[id] || undefined,
+    binanceFut: (BINANCE_FALLBACK[id] && BINANCE_FUT_PAIRS[BINANCE_FALLBACK[id]]) ? true : undefined,
+    binanceSpot: BINANCE_FALLBACK[id] ? BINANCE_SPOT_MIRROR[BINANCE_FALLBACK[id]] || undefined : undefined,
     precision: JPYQ.test(id) ? 3 : 5,
   });
 
@@ -176,11 +189,12 @@
   const oandaCfd = (id, name, group, prec) => sym(id, name, group, 'oanda', {
     oandaSymbol: id,
     // XAU_USD carries NO yahooSymbol — its Yahoo feed is the COMEX
-    // futures price, which interrupts the spot chart. NO Binance
-    // fallback either (owner removed those for forex/metals): OANDA
-    // down → the chart holds its last real bars ("reconnecting").
+    // futures price, which would interrupt the spot chart. Its public
+    // feed is the mapped Binance pair (PAXGUSDT spot) instead.
     yahooSymbol: id === 'XAU_USD' ? undefined : (YAHOO_CFD[id] || (/_USD$/.test(id) ? id.split('_')[0] : undefined)),
     binanceSymbol: BINANCE_FALLBACK[id] || undefined,
+    binanceFut: (BINANCE_FALLBACK[id] && BINANCE_FUT_PAIRS[BINANCE_FALLBACK[id]]) ? true : undefined,
+    binanceSpot: BINANCE_FALLBACK[id] ? BINANCE_SPOT_MIRROR[BINANCE_FALLBACK[id]] || undefined : undefined,
     precision: prec || 2,
   });
 

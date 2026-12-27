@@ -274,7 +274,7 @@
     h.style.cssText = 'margin:0 0 10px;font-size:16px;letter-spacing:-.01em;color:var(--text,#f4f6f7);';
     var p = document.createElement('p');
     p.style.cssText = 'margin:0;font-size:13px;line-height:1.65;color:var(--text-2,var(--muted,#9aa3b2));';
-    p.textContent = 'Forex, metals and CFD charts now load from public feeds by default — a mapped Binance pair first (PAXG for gold, EURUSDT for EUR/USD), Yahoo elsewhere. Crypto charts are unchanged. To use live broker data instead, add your own OANDA API key in Chart settings → Data source, or enter your access password below.';
+    p.textContent = 'Forex, metals and CFD charts now load from public feeds by default — a mapped Binance pair first (PAXG for gold, Binance futures FX contracts like EURUSDUSDC for forex), Yahoo elsewhere. Crypto charts are unchanged. To use live broker data instead, add your own OANDA API key in Chart settings → Data source, or enter your access password below.';
     /* v60.7.1 — access-password unlock row (skipped when the device is
        already unlocked — re-entry lives in Chart settings → Data source). */
     var prow = null;

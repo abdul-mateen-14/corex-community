@@ -5,7 +5,9 @@
  *    proxied through api/oanda.php (same origin PHP), polled for realtime
  *    updates. v60.7 — PUBLIC FEEDS BY DEFAULT (owner request): oanda-backed
  *    markets load from the public chain (mapped Binance pair first, then
- *    Yahoo) and the broker feed itself is reserved for devices that (a)
+ *    Yahoo — forex rides Binance's USDC FX-rate FUTURES like EURUSDUSDC,
+ *    gold tracks spot PAXG) and the broker feed itself is reserved for
+ *    devices that (a)
  *    store their own OANDA API key (chart settings → Data source; the
  *    personal token rides X-CX-Own-Key instead of the shared one), (b)
  *    unlocked the default broker key with the owner's ACCESS PASSWORD —
@@ -87,6 +89,70 @@
     const r = await fapiFetch(`/klines?symbol=${encodeURIComponent(sym.binanceSymbol)}&interval=${tf.binance}&limit=1500`, 12000);
     if (r && r.ok && Array.isArray(r.json)) return parseBinanceKlines(r.json);
     return null;
+  }
+
+  // v60.7.2 — FX-RATE FUTURES for the mapped forex pairs (catalog.js maps
+  // EUR/GBP/AUD/NZD to Binance's USDC FX-rate contracts, e.g. EURUSDUSDC —
+  // the price traders actually trade, quoted in a USD-stable coin). fapi
+  // is the only futures host and a contract may be missing or
+  // region-restricted, so every futures-mapped pair is probed lazily: the
+  // first HTTP answer marks it listed (2xx) or not-listed (4xx) for the
+  // browser session (sessionStorage cx.binfut.v1) — later cycles skip the
+  // probe and go straight to the mapped spot mirror (binanceSpot) or
+  // Yahoo. Network-level failures mark nothing; the next cycle retries.
+  const BIN_FUT_KEY = 'cx.binfut.v1';
+  let binFutVerdict = {};
+  try { binFutVerdict = JSON.parse(sessionStorage.getItem(BIN_FUT_KEY) || '{}') || {}; } catch (e) { binFutVerdict = {}; }
+  function binFutMark(pair, ok) {
+    const was = binFutVerdict[pair];
+    if (was === ok) return;
+    binFutVerdict[pair] = ok;
+    try { sessionStorage.setItem(BIN_FUT_KEY, JSON.stringify(binFutVerdict)); } catch (e) { /* private mode */ }
+    // v60.7.2 — the probe just CONFIRMED a futures contract the session
+    // had not used yet: an active oanda chart still painted on Yahoo
+    // (its history load raced the probe and fell through) hops onto the
+    // futures rail in place — same repair path the unlock flow uses.
+    if (ok && was === undefined && C.state) {
+      const act = C.getSymbol(C.state.symbolId);
+      if (act && act.source === 'oanda' && act.binanceFut && act.binanceSymbol === pair &&
+          feed.oandaMode.get(act.id) === 'yahoo') {
+        feed.oandaMode.set(act.id, 'binance');
+        C.emit('feed-mode-changed', { id: act.id, mode: 'binance', pair: act.binanceSymbol, repair: true });
+        scheduleRebuild();
+      }
+    }
+  }
+  function binFutListed(pair) { return binFutVerdict[pair] === true; }
+
+  /** v60.7.2 — REST fetch for a symbol's mapped Binance pair, futures-aware.
+   *  binanceFut symbols go to fapi first (probed once per session), then to
+   *  the mapped spot mirror (binanceSpot) when there is one; plain pairs go
+   *  straight to the spot mirrors. mkPath receives the PAIR name and returns
+   *  the path (klines / ticker paths are identical on both hosts). Resolves
+   *  the {ok,status,json} envelope of the winning source, or null when no
+   *  source answered ok — callers keep their existing null handling. */
+  async function pairFetch(sym, mkPath, timeoutMs) {
+    if (sym.binanceFut && sym.binanceSymbol && binFutVerdict[sym.binanceSymbol] !== false) {
+      const fr = await fapiFetch(mkPath(sym.binanceSymbol), timeoutMs);
+      if (fr && fr.ok) { binFutMark(sym.binanceSymbol, true); return fr; }
+      // Not-listed verdicts only from unambiguous answers: Binance's
+      // -1121 "Invalid symbol.", an explicit 404, or a region block
+      // (451). Anything else (wrong interval, 418 ban, 5xx, network
+      // fail) stays unmarked so one hiccup can never poison the whole
+      // session's verdict — the mirror/Yahoo cover this cycle anyway.
+      if (fr && ((fr.json && fr.json.code === -1121) || fr.status === 404 || fr.status === 451)) {
+        binFutMark(sym.binanceSymbol, false);
+      }
+      // everything else → fall through to the mirror for this cycle
+    }
+    const spot = sym.binanceFut ? (sym.binanceSpot || null) : sym.binanceSymbol;
+    if (!spot) return null;
+    try {
+      const r = await binanceFetch(mkPath(spot), timeoutMs);
+      return r.ok ? r : null;
+    } catch (e) {
+      return null;
+    }
   }
 
   async function fetchJSONRetry(url, timeoutMs) {
@@ -290,11 +356,11 @@
     return true;
   }
   /** v60.7 — one rail quote from the mapped Binance pair's 24h ticker
-   *  (same shape scheduleRebuild uses for the bridged active chart). */
+   *  (futures-aware via pairFetch — the ticker shape is identical on fapi). */
   async function binanceTickerQuote(sym) {
     try {
-      const r = await binanceFetch('/ticker/24hr?symbol=' + encodeURIComponent(sym.binanceSymbol), 8000);
-      if (r.ok && r.json && r.json.lastPrice) {
+      const r = await pairFetch(sym, (p) => '/ticker/24hr?symbol=' + encodeURIComponent(p), 8000);
+      if (r && r.json && r.json.lastPrice) {
         emitQuote(sym.id, parseFloat(r.json.lastPrice), parseFloat(r.json.priceChangePercent), Date.now(),
           { high: parseFloat(r.json.highPrice), low: parseFloat(r.json.lowPrice) });
       }
@@ -321,20 +387,15 @@
     }));
   }
 
-  /** Binance middle-fallback for instruments that still carry a mapped
-   *  pair (none by default anymore — the forex/metals mappings were
-   *  removed at the owner's request). Returns null when the symbol has
-   *  no Binance pair or Binance is unreachable — the caller then
-   *  degrades to Yahoo or fails honestly. */
+  /** v60.7 — the default history source for oanda-backed markets: the
+   *  mapped Binance pair (forex: the futures FX-rate contract via
+   *  pairFetch, gold: spot PAXG), Yahoo beyond it. Returns null when the
+   *  symbol has no mapped pair or Binance answers nothing usable — the
+   *  caller then degrades to Yahoo or fails honestly. */
   async function loadBinanceFallbackBars(sym, tf) {
     if (!sym.binanceSymbol) return null;
-    try {
-      const r = await binanceFetch(`/klines?symbol=${encodeURIComponent(sym.binanceSymbol)}&interval=${tf.binance}&limit=1000`, 12000);
-      if (!r.ok) return null;
-      return parseBinanceKlines(r.json);
-    } catch (e) {
-      return null;
-    }
+    const r = await pairFetch(sym, (p) => `/klines?symbol=${encodeURIComponent(p)}&interval=${tf.binance}&limit=1000`, 12000);
+    return (r && Array.isArray(r.json)) ? parseBinanceKlines(r.json) : null;
   }
 
   /** TASK 60 — shared OANDA-down chain: mapped Binance pair first, then
@@ -380,10 +441,8 @@
    *  null when the fallback feed itself is unreachable. */
   async function fetchFallbackPrice(sym) {
     if (sym.binanceSymbol) {
-      try {
-        const r = await binanceFetch('/ticker/24hr?symbol=' + encodeURIComponent(sym.binanceSymbol), 8000);
-        if (r.ok && r.json && r.json.lastPrice) return parseFloat(r.json.lastPrice);
-      } catch (e) { /* fall through */ }
+      const r = await pairFetch(sym, (p) => '/ticker/24hr?symbol=' + encodeURIComponent(p), 8000);
+      if (r && r.json && r.json.lastPrice) return parseFloat(r.json.lastPrice);
       return null;
     }
     if (sym.yahooSymbol) {
@@ -606,17 +665,11 @@
         const fr = await fapiFetch(`/klines?symbol=${encodeURIComponent(sym.binanceSymbol)}&interval=${tf.binance}&limit=1500&endTime=${beforeTime * 1000 - 1}`, 12000);
         if (fr && fr.ok && Array.isArray(fr.json)) return seamMapBars(parseBinanceKlines(fr.json), seam);
       }
-      try {
-        const r = await binanceFetch(`/klines?symbol=${encodeURIComponent(sym.binanceSymbol)}&interval=${tf.binance}&limit=1000&endTime=${beforeTime * 1000 - 1}`, 12000);
-        if (!r.ok || !Array.isArray(r.json)) {
-          if (isBina && sym.yahooSymbol) return loadYahooOlder(sym, tf, beforeTime);
-          return [];
-        }
-        return seamMapBars(parseBinanceKlines(r.json), seam);
-      } catch (e) {
-        if (isBina && sym.yahooSymbol) return loadYahooOlder(sym, tf, beforeTime);
-        return [];
-      }
+      // v60.7.2 — futures-aware for the mapped FX pairs too (pairFetch)
+      const rOld = await pairFetch(sym, (p) => `/klines?symbol=${encodeURIComponent(p)}&interval=${tf.binance}&limit=1000&endTime=${beforeTime * 1000 - 1}`, 12000);
+      if (rOld && Array.isArray(rOld.json)) return seamMapBars(parseBinanceKlines(rOld.json), seam);
+      if (isBina && sym.yahooSymbol) return loadYahooOlder(sym, tf, beforeTime);
+      return [];
     }
 
     if (sym.source === 'oanda') {
@@ -648,10 +701,8 @@
       // PUBLIC default: the mapped Binance pair (binance-mode symbols are
       // routed above) or Yahoo's range ladder.
       if (sym.binanceSymbol) {
-        try {
-          const r = await binanceFetch(`/klines?symbol=${encodeURIComponent(sym.binanceSymbol)}&interval=${tf.binance}&limit=1000&endTime=${beforeTime * 1000 - 1}`, 12000);
-          if (r.ok && Array.isArray(r.json)) return parseBinanceKlines(r.json);
-        } catch (e) { /* fall through to yahoo */ }
+        const rOld = await pairFetch(sym, (p) => `/klines?symbol=${encodeURIComponent(p)}&interval=${tf.binance}&limit=1000&endTime=${beforeTime * 1000 - 1}`, 12000);
+        if (rOld && Array.isArray(rOld.json)) return parseBinanceKlines(rOld.json);
       }
       return loadYahooOlder(sym, tf, beforeTime);
     }
@@ -805,23 +856,26 @@
   function desiredStreams() {
     const parts = new Set();
     // SPOT socket: spot crypto pairs + oanda symbols running on their
-    // mapped spot pair. Perp (.P / binance-fut) pairs ride the futures
-    // socket exclusively (see desiredFutStreams).
+    // mapped spot pair. Perp (.P / binance-fut) pairs and the oanda FX
+    // pairs whose futures contract is the active rail ride the futures
+    // socket exclusively (see desiredFutStreams); a futures-mapped FX
+    // pair that is NOT listed falls back to its spot mirror here.
     for (const s of C.SYMBOLS) {
       if (!s.binanceSymbol || s.source === 'binance-fut') continue;
+      if (s.binanceFut && binFutListed(s.binanceSymbol)) continue;   // futures socket
       if (binMode(s) && (s.watch || s.id === C.state.symbolId)) {
         // TASK 70 — a venue-fed ACTIVE symbol gets its quote from the
         // venue poller; Binance would fight it over the same chip.
         if (s.id === C.state.symbolId && chartVenueId(s) !== 'binance') continue;
-        parts.add(s.binanceSymbol.toLowerCase() + '@ticker');
+        parts.add((s.binanceSpot || s.binanceSymbol).toLowerCase() + '@ticker');
       }
     }
     // active chart kline stream (spot socket; perp klines are futures)
     const active = C.getSymbol(C.state.symbolId);
     const tf = C.getTf(C.state.tf);
     if (active && active.binanceSymbol && active.source !== 'binance-fut' && binMode(active) && tf &&
-        chartVenueId(active) === 'binance') {
-      parts.add(active.binanceSymbol.toLowerCase() + '@kline_' + tf.binance);
+        chartVenueId(active) === 'binance' && !(active.binanceFut && binFutListed(active.binanceSymbol))) {
+      parts.add((active.binanceSpot || active.binanceSymbol).toLowerCase() + '@kline_' + tf.binance);
     }
     return Array.from(parts).join('/');
   }
@@ -872,8 +926,18 @@
     try { msg = JSON.parse(raw); } catch (e) { return; }
     const d = msg.data || msg; // combined or raw
     if (!d) return;
-    const sym = C.SYMBOLS.find((s) => s.binanceSymbol && s.binanceSymbol === d.s &&
-      (fut ? s.source === 'binance-fut' : s.source !== 'binance-fut'));
+    // v60.7.2 — the futures socket also carries the oanda FX pairs mapped
+    // to fapi contracts; the spot socket carries their spot MIRROR only
+    // while the futures contract is not the active rail.
+    const sym = C.SYMBOLS.find((s) => {
+      const futSym = s.source === 'binance-fut' || (s.source === 'oanda' && s.binanceFut);
+      if (fut) return futSym && s.binanceSymbol === d.s;
+      if (s.source === 'binance-fut') return false;
+      if (s.source === 'oanda' && s.binanceFut) {
+        return !binFutListed(s.binanceSymbol) && s.binanceSpot === d.s;
+      }
+      return s.binanceSymbol === d.s;
+    });
     if (!sym) return;
     if (d.e === 'ticker' || (d.c !== undefined && d.P !== undefined && !d.k)) {
       // TASK 70 — venue-fed active symbol: Binance frames are ignored so
@@ -966,18 +1030,24 @@
     const small = C.SYMBOLS.length <= 24;   // legacy core-8 terminal
     const parts = new Set();
     for (const s of C.SYMBOLS) {
-      if (!s.binanceSymbol || s.source !== 'binance-fut') continue;
+      // v60.7.2 — the futures socket also carries the oanda FX pairs
+      // mapped to fapi USDC contracts (only once the lazy probe has
+      // marked the contract listed for this session).
+      const futMapped = s.source === 'binance-fut' ||
+        (s.source === 'oanda' && s.binanceFut && s.binanceSymbol && binFutListed(s.binanceSymbol));
+      if (!futMapped || !s.binanceSymbol) continue;
       if (small || s.watch || s.id === C.state.symbolId) {
         // TASK 70 — venue-fed active perp: its quote comes from the venue
         if (s.id === C.state.symbolId && chartVenueId(s) !== 'binance') continue;
         parts.add(s.binanceSymbol.toLowerCase() + '@ticker');
       }
     }
-    // active perp chart kline stream
+    // active perp / futures-mapped FX chart kline stream
     const active = C.getSymbol(C.state.symbolId);
     const tf = C.getTf(C.state.tf);
-    if (active && active.source === 'binance-fut' && active.binanceSymbol && tf &&
-        chartVenueId(active) === 'binance') {
+    if (active && active.binanceSymbol && tf && chartVenueId(active) === 'binance' &&
+        (active.source === 'binance-fut' ||
+         (active.source === 'oanda' && active.binanceFut && binFutListed(active.binanceSymbol)))) {
       parts.add(active.binanceSymbol.toLowerCase() + '@kline_' + tf.binance);
     }
     return Array.from(parts).join('/');
@@ -1071,7 +1141,9 @@
   // ---------------- Binance REST poll fallback (spot) ------------------
   async function pollSpotCycle() {
     // fallback when the spot WS is silent: spot crypto pairs + oanda
-    // symbols on their mapped spot pair (perp pairs poll futures below)
+    // symbols on their mapped pair — futures-aware (pairFetch sends the
+    // FX contracts to fapi, everything else to the spot mirrors); perp
+    // pairs poll futures below
     const active = C.getSymbol(C.state.symbolId);
     const tf = C.getTf(C.state.tf);
     const small = C.SYMBOLS.length <= 24;
@@ -1083,15 +1155,15 @@
       for (const s of sources) {
         // TASK 70 — venue-fed active symbol is polled by the venue cycle
         if (s.id === (active && active.id) && chartVenueId(s) !== 'binance') continue;
-        const r = await binanceFetch(`/ticker/24hr?symbol=${encodeURIComponent(s.binanceSymbol)}`, 8000);
-        if (r.ok && r.json && r.json.lastPrice) {
+        const r = await pairFetch(s, (p) => '/ticker/24hr?symbol=' + encodeURIComponent(p), 8000);
+        if (r && r.json && r.json.lastPrice) {
           emitQuote(s.id, parseFloat(r.json.lastPrice), parseFloat(r.json.priceChangePercent), Date.now());
         }
       }
       if (active && active.binanceSymbol && active.source !== 'binance-fut' && binMode(active) && tf &&
           chartVenueId(active) === 'binance') {
-        const r = await binanceFetch(`/klines?symbol=${encodeURIComponent(active.binanceSymbol)}&interval=${tf.binance}&limit=2`, 8000);
-        if (r.ok && Array.isArray(r.json) && r.json.length) {
+        const r = await pairFetch(active, (p) => `/klines?symbol=${encodeURIComponent(p)}&interval=${tf.binance}&limit=2`, 8000);
+        if (r && Array.isArray(r.json) && r.json.length) {
           const row = r.json[r.json.length - 1];
           emitKline(active.id, tf.id, {
             time: Math.floor(Number(row[0]) / 1000), open: Number(row[1]), high: Number(row[2]),

@@ -97,10 +97,12 @@
   // ------------------------------------------------------------------
   // Instrument catalog (8 instruments)
   // source: oanda | binance-spot | binance-fut | yahoo
-  //  - oanda:  real broker data for gold + forex via api/oanda.php
-  //            (NO Binance fallback for forex/metals — owner request:
-  //            fx degrades to Yahoo where mapped; gold holds its last
-  //            real bars and keeps probing the broker)
+  //  - oanda:  real broker data for gold + forex via api/oanda.php.
+  //            v60.7 — PUBLIC FEEDS BY DEFAULT: the mapped Binance pair
+  //            paints the chart until the device unlocks the broker feed
+  //            (own key or the access password) — gold tracks spot PAXG,
+  //            EUR/GBP ride the USDC FX-rate futures contracts (data.js
+  //            probes them lazily; EURUSDC is the EUR spot mirror).
   //  - yahoo:  proxied through api/yahoo.php
   //  - binance-spot (crypto): Binance SPOT prices — spot mirrors, then
   //            yahooSymbol as the last-resort failover. Never futures.
@@ -108,16 +110,23 @@
   //            prices (fapi) — futures prices differ from spot — with the
   //            spot chain only as the outage failover.
   // ------------------------------------------------------------------
+  // v60.7.2 — shared with the saved-list upgrade pass below (keys follow
+  // the OANDA instrument names). Keep in sync with catalog.js
+  // (BINANCE_FALLBACK / BINANCE_FUT_PAIRS / BINANCE_SPOT_MIRROR).
+  const CORE_BINANCE = {
+    XAU_USD: { binanceSymbol: 'PAXGUSDT' },
+    EUR_USD: { binanceSymbol: 'EURUSDUSDC', binanceFut: true, binanceSpot: 'EURUSDC' },
+    GBP_USD: { binanceSymbol: 'GBPUSDUSDC', binanceFut: true },
+  };
   COREX.SYMBOLS = [
     // XAUUSD never falls back to Yahoo — Yahoo's gold feed is the COMEX
-    // FUTURES price, which interrupts the spot chart. And it has NO
-    // Binance fallback either (owner removed Binance feeds for forex +
-    // metals): OANDA down → the chart holds its last real bars.
-    { id: 'XAUUSD', name: 'Gold / U.S. Dollar',       group: 'Metals & Energy', source: 'oanda', oandaSymbol: 'XAU_USD', precision: 3 },
+    // FUTURES price, which interrupts the spot chart. Its public feed is
+    // the mapped Binance pair (PAXGUSDT spot) instead.
+    { id: 'XAUUSD', name: 'Gold / U.S. Dollar',       group: 'Metals & Energy', source: 'oanda', oandaSymbol: 'XAU_USD', binanceSymbol: 'PAXGUSDT', precision: 3 },
     { id: 'GC1!',   name: 'Gold Futures (COMEX)',      group: 'Metals & Energy', source: 'yahoo', yahooSymbol: 'GC=F', precision: 1 },
     { id: 'CL1!',   name: 'Crude Oil WTI (NYMEX)',     group: 'Metals & Energy', source: 'yahoo', yahooSymbol: 'CL=F', precision: 2 },
-    { id: 'EURUSD', name: 'Euro / U.S. Dollar',        group: 'Forex',           source: 'oanda', oandaSymbol: 'EUR_USD', yahooSymbol: 'EURUSD=X', precision: 5 },
-    { id: 'GBPUSD', name: 'British Pound / U.S. Dollar', group: 'Forex',         source: 'oanda', oandaSymbol: 'GBP_USD', yahooSymbol: 'GBPUSD=X', precision: 5 },
+    { id: 'EURUSD', name: 'Euro / U.S. Dollar',        group: 'Forex',           source: 'oanda', oandaSymbol: 'EUR_USD', yahooSymbol: 'EURUSD=X', binanceSymbol: 'EURUSDUSDC', binanceFut: true, binanceSpot: 'EURUSDC', precision: 5 },
+    { id: 'GBPUSD', name: 'British Pound / U.S. Dollar', group: 'Forex',         source: 'oanda', oandaSymbol: 'GBP_USD', yahooSymbol: 'GBPUSD=X', binanceSymbol: 'GBPUSDUSDC', binanceFut: true, precision: 5 },
     { id: 'USDJPY', name: 'U.S. Dollar / Japanese Yen', group: 'Forex',          source: 'oanda', oandaSymbol: 'USD_JPY', yahooSymbol: 'USDJPY=X', precision: 3 },
     { id: 'BTCUSD', name: 'Bitcoin / U.S. Dollar',     group: 'Crypto',          source: 'binance-spot', binanceSymbol: 'BTCUSDT', yahooSymbol: 'BTC-USD', precision: 2 },
     { id: 'ETHUSD', name: 'Ethereum / U.S. Dollar',    group: 'Crypto',          source: 'binance-spot', binanceSymbol: 'ETHUSDT', yahooSymbol: 'ETH-USD', precision: 2 },
@@ -158,12 +167,20 @@
     try {
       const arr = JSON.parse(localStorage.getItem(SYMBOLS_KEY) || 'null');
       if (Array.isArray(arr) && arr.length && arr.length <= SYMBOLS_MAX && arr.every(cxSymOk)) {
-        // Task 16 — lists saved by older builds still carry the removed
-        // Binance fallback pairs on oanda symbols; strip them so forex
-        // and metals never ride a tokenized proxy feed again.
+        // v60.7.2 — upgrade pass (replaces the old Task-16 strip): lists
+        // saved by older builds predate the public-feed mappings — graft
+        // the current map onto their oanda entries so gold and the EUR/GBP
+        // majors ride the same public chain as a fresh install.
         let dirty = false;
         for (const d of arr) {
-          if (d.source === 'oanda' && d.binanceSymbol) { delete d.binanceSymbol; dirty = true; }
+          if (d.source !== 'oanda') continue;
+          const m = CORE_BINANCE[d.oandaSymbol];
+          if (m && d.binanceSymbol !== m.binanceSymbol) {
+            d.binanceSymbol = m.binanceSymbol;
+            if (m.binanceFut) d.binanceFut = true; else delete d.binanceFut;
+            if (m.binanceSpot) d.binanceSpot = m.binanceSpot; else delete d.binanceSpot;
+            dirty = true;
+          }
         }
         COREX.SYMBOLS.length = 0;
         for (const d of arr) COREX.SYMBOLS.push(d);
@@ -234,6 +251,22 @@
       if (!cxSymOk(def)) return { ok: false, error: 'Invalid instrument' };
       const i = COREX.SYMBOLS.findIndex((s) => s.id === oldId);
       if (i === -1) return { ok: false, error: 'Unknown instrument' };
+      // v60.7.2 — the editor form doesn't know the public-feed mappings:
+      // keep them when the broker instrument is unchanged, and graft the
+      // current map when the new instrument matches a known mapping.
+      if (def.source === 'oanda') {
+        const prev = COREX.SYMBOLS[i];
+        const m = CORE_BINANCE[def.oandaSymbol];
+        if (prev && prev.oandaSymbol === def.oandaSymbol && prev.binanceSymbol) {
+          def.binanceSymbol = prev.binanceSymbol;
+          if (prev.binanceFut) def.binanceFut = true;
+          if (prev.binanceSpot) def.binanceSpot = prev.binanceSpot;
+        } else if (m) {
+          def.binanceSymbol = m.binanceSymbol;
+          if (m.binanceFut) def.binanceFut = true;
+          if (m.binanceSpot) def.binanceSpot = m.binanceSpot;
+        }
+      }
       if (oldId !== def.id && COREX.getSymbol(def.id)) return { ok: false, error: def.id + ' is already in the list' };
       COREX.SYMBOLS.splice(i, 1, def);
       cxSaveSymbols();

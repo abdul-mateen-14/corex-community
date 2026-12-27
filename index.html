@@ -458,6 +458,11 @@
     #live-action .la-shot img { display: block; width: 100%; height: 100%; object-fit: cover; aspect-ratio: 16 / 10; }
     #live-action .la-shot .la-shot-tag { position: absolute; left: 10px; bottom: 10px; max-width: calc(100% - 20px); font-size: 10.5px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: #f4f6f7; background: rgba(9, 9, 12, 0.72); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 999px; padding: 4px 10px; backdrop-filter: blur(6px); }
     #live-action .la-ctas { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 30px; }
+    /* v60.7.2 — the dashboard section's own CTA row (scoped; the .la-ctas
+       layout above is #live-action-only, so the dashboard row previously
+       rendered unstyled and sat flush against the cards) */
+    #dashboard .dash-ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 28px; }
+    @media (max-width: 720px) { #dashboard .dash-ctas .btn { flex: 1 1 100%; justify-content: center; } }
     @media (max-width: 720px) {
       #live-action .la-grid { grid-template-columns: 1fr; }
       #live-action .la-shots { grid-template-columns: 1fr; }
@@ -539,7 +544,7 @@
         <p>A real-time feed of longs and shorts flushed as they happen — backed by an accumulated database with running totals, per-symbol breakdowns, timelines, the biggest single sweeps, size filters, sound alerts and one-click CSV export.</p>
       </div>
     </div>
-    <div class="la-ctas reveal">
+    <div class="dash-ctas reveal">
       <a class="btn btn-primary" href="https://corex.freedev.app/" target="_blank" rel="noopener">Open Corex Markets</a>
       <a class="btn btn-ghost" href="/chart/">Back to the terminal</a>
     </div>
@@ -555,7 +560,7 @@
     <div class="faq reveal">
       <details>
         <summary>Is CoreX really free?</summary>
-        <div class="faq-a">Yes — every feature in the terminal, with no account required and no plan tiers. CoreX reaches you as a <b>finished, hosted terminal</b> (nothing to download, set up or maintain) and it is now <b>open source</b>: the code is public on the official GitHub under the Aegis Ecosystem, so you can audit exactly what you run. Market data for gold and FX flows through the terminal's configured broker feed; crypto and fallbacks are free sources.</div>
+        <div class="faq-a">Yes — every feature in the terminal, with no account required and no plan tiers. CoreX reaches you as a <b>finished, hosted terminal</b> (nothing to download, set up or maintain) and it is now <b>open source</b>: the code is public on the official GitHub under the Aegis Ecosystem, so you can audit exactly what you run.</div>
       </details>
       <details>
         <summary>What does “open source — part of the Aegis Ecosystem” mean?</summary>
@@ -764,7 +769,7 @@
   "@context": "https://schema.org",
   "@type": "FAQPage",
   "mainEntity": [
-    { "@type": "Question", "name": "Is CoreX really free?", "acceptedAnswer": { "@type": "Answer", "text": "Yes — every feature in the terminal, with no account required and no plan tiers. CoreX reaches you as a finished, hosted terminal (nothing to download, set up or maintain) and it is now open source: the code is public on the official GitHub under the Aegis Ecosystem, so you can audit exactly what you run. Market data for gold and FX flows through the terminal's configured broker feed; crypto and fallbacks are free sources." } },
+    { "@type": "Question", "name": "Is CoreX really free?", "acceptedAnswer": { "@type": "Answer", "text": "Yes — every feature in the terminal, with no account required and no plan tiers. CoreX reaches you as a finished, hosted terminal (nothing to download, set up or maintain) and it is now open source: the code is public on the official GitHub under the Aegis Ecosystem, so you can audit exactly what you run." } },
     { "@type": "Question", "name": "What does “open source — part of the Aegis Ecosystem” mean?", "acceptedAnswer": { "@type": "Answer", "text": "CoreX joined Aegis, a zero-trust, zero-knowledge suite of open-source privacy apps — OS Private Messenger, Aegis OS, Aegis Browser, Aegis Share and Aegis SOC — built by the same developer. In practice: the source is public for audit on GitHub, every privacy claim on this site is checkable against the code, and CoreX stays free — the terminal, hosting and updates included." } },
     { "@type": "Question", "name": "Is CoreX light or dark?", "acceptedAnswer": { "@type": "Answer", "text": "Both. One terminal with an instant theme toggle — candle colors, drawings and the whole chrome adapt so nothing becomes invisible when you switch. Your choice is remembered per device." } },
     { "@type": "Question", "name": "Do I need an account?", "acceptedAnswer": { "@type": "Answer", "text": "No — CoreX runs fully without one: your drawings, alerts, watchlist, layout and accounts persist in your browser's localStorage, and the Trade panel's Backup button exports everything when you change devices. If you want your workspace to follow you across devices, CoreX Cloud is an optional username + password account — the workspace syncs end-to-end encrypted, and the same account powers push notifications. No email, no profile, nothing required." } },
@@ -803,7 +808,6 @@
 <script src="assets/js/site.js?v=20261226a" defer></script>
 <script src="assets/js/live.js?v=20261107a" defer></script>
 <script src="/assets/js/ai.js?v=20261226a" defer></script>
-<script src="/assets/js/fork-banner.js" defer></script>
 </body>
     
 </html>

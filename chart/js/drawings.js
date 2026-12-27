@@ -1928,6 +1928,12 @@
     twGrid.querySelectorAll('.tool-btn').forEach((b) => {
       const c = b.cloneNode(true);
       c.removeAttribute('id');
+      // v60.7.2 — ICONS ONLY in the hub strip: the Tools-window grid's tiny
+      // text labels (tb-label) are meaningless at hub-button scale and
+      // collided into an unreadable smear inside the horizontal capsule.
+      // The cloned title tooltip still carries the tool name.
+      const cLbl = c.querySelector('.tb-label');
+      if (cLbl) cLbl.remove();
       c.classList.add('hub-btn');
       const role = b.id === 'drawings-lock' ? 'lock' : (b.id === 'labels-btn' ? 'labels' : '');
       if (role) c.dataset.hubRole = role;
