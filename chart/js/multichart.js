@@ -570,6 +570,20 @@
     } else if (priceEl && pane.err) {
       priceEl.textContent = '—';
       priceEl.title = pane.err;
+      // v60.6 — show the failure INSIDE the dead pane: hover-only title
+      // text was invisible on touch and easy to miss on desktop.
+      let msgEl = pane.el.querySelector('.mc-pane-err');
+      if (!msgEl) {
+        msgEl = document.createElement('div');
+        msgEl.className = 'mc-pane-err';
+        msgEl.setAttribute('role', 'status');
+        pane.el.appendChild(msgEl);
+      }
+      msgEl.textContent = String(pane.err).slice(0, 160);
+      msgEl.hidden = false;
+    } else {
+      const msgEl = pane.el && pane.el.querySelector('.mc-pane-err');
+      if (msgEl) msgEl.hidden = true;
     }
   }
 

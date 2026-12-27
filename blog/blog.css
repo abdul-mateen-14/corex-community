@@ -222,9 +222,15 @@ a.bc-card:focus-visible, .pg-card:focus-visible, .chip:focus-visible {
   .post-cta { flex-direction: column; align-items: flex-start; }
 }
 
-/* ---------- comparison tables in prose (v53.1 TASK 87) ---------- */
+/* ---------- comparison tables in prose (v53.1 TASK 87) ----------
+   v60.2 - the 520px min-width moved onto the wrapped tables only:
+   on .prose table it used to beat the phone rule's max-width:100%
+   (min-width wins in CSS), so posts with bare tables horizontally
+   overflowed the page on small devices. Wrapped tables keep it —
+   their .tbl-scroll container is the scroll box, so nothing spills. */
 .prose .tbl-scroll { overflow-x: auto; margin: 24px 0; border-radius: 12px; }
-.prose table { width: 100%; border-collapse: collapse; font-size: 13.5px; line-height: 1.55; min-width: 520px; }
+.prose table { width: 100%; border-collapse: collapse; font-size: 13.5px; line-height: 1.55; }
+.prose .tbl-scroll table { min-width: 520px; }
 .prose th, .prose td { border: 1px solid var(--border); padding: 10px 13px; text-align: left; vertical-align: top; }
 .prose thead th { background: var(--chip); color: var(--text); font-weight: 650; font-size: 12.5px; letter-spacing: .02em; }
 .prose tbody th { color: var(--text); font-weight: 600; white-space: nowrap; }
@@ -232,3 +238,10 @@ a.bc-card:focus-visible, .pg-card:focus-visible, .chip:focus-visible {
 .prose td b { color: var(--text); font-weight: 600; }
 .prose td .yes { color: var(--up); font-weight: 600; }
 .prose td .no { color: var(--down); font-weight: 600; }
+/* phones: bare tables become their own scroll box (site.css rule),
+   wrapped ones keep scrolling inside .tbl-scroll - no page overflow */
+@media (max-width: 760px) {
+  .prose table { min-width: 0; }
+  .prose .tbl-scroll table { display: table; min-width: 520px; }
+  .prose th, .prose td { padding: 9px 10px; font-size: 12.5px; }
+}

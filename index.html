@@ -25,12 +25,16 @@
 <meta property="og:image" content="https://corex.site.je/assets/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CoreX">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://corex.site.je/assets/img/og.jpg">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
 <link rel="icon" type="image/png" sizes="48x48" href="assets/img/favicon-48.png">
-<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
-<link rel="stylesheet" href="assets/css/site.css?v=20261021c">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f3f5f9">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#07090e">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png?v=20261216a">
+<link rel="stylesheet" href="assets/css/site.css?v=20261226a">
 <style>
 /* ---------- page-scoped: screener promo ---------- */
 .scr-band { position: relative; overflow: hidden; background: var(--glass-bg); border: 1px solid var(--glass-brd); border-radius: 24px; padding: 30px 32px; box-shadow: var(--glass-hi), var(--shadow); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); display: flex; flex-wrap: wrap; align-items: center; gap: 26px; }
@@ -69,6 +73,12 @@
 .of-card a:hover { text-decoration: underline; }
 .of-warn { margin: 18px 0 0; padding: 12px 15px; background: var(--chip); border: 1px solid var(--border); border-left: 3px solid var(--border-2); border-radius: 10px; color: var(--muted); font-size: 13px; line-height: 1.6; }
 .of-warn b { color: var(--text); }
+/* v60.6 — footer contact row: official profiles as a compact
+   link row between the columns and the legal base line */
+.foot-contact { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: baseline; margin-top: 18px; border-top: 1px solid var(--border); padding-top: 16px; }
+.foot-contact h5 { margin: 0; font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--faint); font-weight: 600; }
+.foot-contact a { color: var(--muted); font-size: 13px; font-weight: 550; text-decoration: none; }
+.foot-contact a:hover { color: var(--text); text-decoration: underline; }
 @media (max-width: 900px) { .of-grid { grid-template-columns: 1fr; } .of-band { padding: 24px 20px; } }
 </style>
 <script>
@@ -84,6 +94,8 @@
 </head>
 <body>
 
+<noscript><div class="nojs-bar" role="alert">JavaScript is disabled — CoreX needs JavaScript for live charts, streaming prices and cloud sync. Please enable JavaScript in your browser settings.</div></noscript>
+
 <!-- ================= NAV ================= -->
 <header class="nav" id="siteNav">
   <div class="wrap nav-inner">
@@ -92,17 +104,11 @@
       <span>CoreX&nbsp;<small>Terminal</small></span>
     </a>
     <nav class="nav-links" id="navLinks">
-      <a href="#markets">Markets</a>
-      <a href="screener/">Screener</a>
-      <a href="/heatmap/">Heatmap</a>
-      <a href="#features">Features</a>
-      <a href="#open-source">Open source</a>
-      <a href="#vision">Vision</a>
-      <a href="#faq">FAQ</a>
+      <a href="/features/">Features</a>
+      <a href="/chart/">Terminal</a>
+      <a href="/screener/">Screener</a>
       <a href="/blog/">Blog</a>
-      <a href="app">App</a>
-      <a href="privacy.html">Privacy</a>
-      <a href="terms.html">Terms</a>
+      <a href="/app/">App</a>
     </nav>
     <div class="nav-actions">
       <button class="icon-btn" id="themeBtn" aria-label="Switch theme">
@@ -135,12 +141,12 @@
       </a>
     </div>
 
-    <a class="scr-link" href="screener/"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><span>New — scan all <b>&nbsp;170 markets&nbsp;</b> in the Market Screener</span></a>
+    <a class="scr-link" href="screener/"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><span>New — scan all <b>170 markets</b> in the Market Screener</span></a>
 
     <div class="hero-stats">
       <span class="hero-stat"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg><b>$0</b>&nbsp;— every feature in one terminal</span>
       <span class="hero-stat"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg><b>8-instrument</b>&nbsp;terminal · <b>170-market</b>&nbsp;screener</span>
-      <span class="hero-stat"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg>keys signed <b>in your browser</b></span>
+      <span class="hero-stat"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg>Keys signed <b>in your browser</b></span>
       <span class="hero-stat"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg><b>Open source</b>&nbsp;— audit every line, Aegis Ecosystem</span>
     </div>
    </div>
@@ -149,7 +155,7 @@
     <span class="term-badge b1"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg>Keys signed in-browser</span>
     <div class="term-card">
       <div class="term-top"><span>XAU/USD</span><span class="term-tf">1H</span><span class="term-live"><i></i>LIVE</span></div>
-      <div class="term-price num" tabindex="0" aria-label="Live gold price — hover or focus for the session high, low and change"><span id="heroPrice">2,652.40</span> <span class="term-delta up" id="heroDelta">+0.62%</span>
+      <div class="term-price num"><span id="heroPrice">2,652.40</span> <span class="term-delta up" id="heroDelta">+0.62%</span>
         <span class="hero-tip" role="tooltip" aria-hidden="true">
           <span class="ht-row"><span>Session high</span><b class="num up" id="heroHi">—</b></span>
           <span class="ht-row"><span>Session low</span><b class="num down" id="heroLo">—</b></span>
@@ -368,7 +374,7 @@
       </div>
       <div class="feat reveal">
         <h3>Open source &amp; auditable</h3>
-        <p>CoreX is now <b>open source</b> — read it, audit it, prove the privacy claims yourself. The official code lives on <a href="https://github.com/abdul-mateen-14" target="_blank" rel="noopener">GitHub — abdul-mateen-14</a> as part of the <a href="https://aegis-eco.pages.dev" target="_blank" rel="noopener">Aegis Ecosystem</a>, and the <a href="/transparency.html">transparency page</a> shows exactly what to check.</p>
+        <p>CoreX is now <b>open source</b> — read it, audit it, prove the privacy claims yourself. The official code lives on <a href="https://github.com/abdul-mateen-14" target="_blank" rel="noopener">GitHub — abdul-mateen-14</a> — the terminal source itself is the public <a href="https://github.com/abdul-mateen-14/corex-community" target="_blank" rel="noopener">corex-community</a> repo, AGPL-3.0 — as part of the <a href="https://aegis-eco.pages.dev" target="_blank" rel="noopener">Aegis Ecosystem</a>, and the <a href="/transparency.html">transparency page</a> shows exactly what to check.</p>
       </div>
     </div>
 
@@ -508,6 +514,38 @@
   </div>
 </section>
 
+<!-- ================= DATA DASHBOARD (v60.7) ================= -->
+<section id="dashboard" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <h2>The data side gets its own home — Corex Markets.</h2>
+      <p class="lead">The terminal owns the charting side. The market-data side lives at <a href="https://corex.freedev.app/" target="_blank" rel="noopener">corex.freedev.app</a>: a live crypto-derivatives dashboard with the liquidation heatmap, market overview, funding rates, open interest, real-time liquidations, long / short ratios and the Fear &amp; Greed Index — seven views on one board. Part of CoreX, same rules: free to open, no account, zero tracking.</p>
+    </div>
+    <div class="feat-grid">
+      <div class="feat reveal">
+        <h3>Liquidation heatmap</h3>
+        <p>Key liquidation levels mapped per symbol, with multiple leverage models, a candle overlay and interactive zoom &amp; pan — see where the forced moves cluster before price ever gets there.</p>
+      </div>
+      <div class="feat reveal">
+        <h3>Market overview</h3>
+        <p>The perpetual-futures board at a glance — top markets with prices, 24h changes, volumes and open interest, plus the top gainers and losers of the last 24 hours, streaming live in your browser.</p>
+      </div>
+      <div class="feat reveal">
+        <h3>Funding, OI &amp; positioning</h3>
+        <p>Funding rates across every perpetual market with the extremes called out and the next funding time, open interest and how it's moving over 24h, the global long / short account ratio on 15m to 1d windows, and the daily Fear &amp; Greed Index with its history.</p>
+      </div>
+      <div class="feat reveal">
+        <h3>Liquidations, live and accumulated</h3>
+        <p>A real-time feed of longs and shorts flushed as they happen — backed by an accumulated database with running totals, per-symbol breakdowns, timelines, the biggest single sweeps, size filters, sound alerts and one-click CSV export.</p>
+      </div>
+    </div>
+    <div class="la-ctas reveal">
+      <a class="btn btn-primary" href="https://corex.freedev.app/" target="_blank" rel="noopener">Open Corex Markets</a>
+      <a class="btn btn-ghost" href="/chart/">Back to the terminal</a>
+    </div>
+  </div>
+</section>
+
 <!-- ================= FAQ ================= -->
 <section id="faq" class="band-light">
   <div class="wrap">
@@ -517,7 +555,7 @@
     <div class="faq reveal">
       <details>
         <summary>Is CoreX really free?</summary>
-        <div class="faq-a">Yes — every feature in the terminal, with no account required and no plan tiers. CoreX reaches you as a <b>finished, hosted terminal</b> (nothing to download, set up or maintain) and it is now <b>open source</b>: the code is public on the official GitHub under the Aegis Ecosystem, so you can audit exactly what you run. Market data for gold and FX flows through the terminal's configured OANDA feed; crypto and fallbacks are free sources.</div>
+        <div class="faq-a">Yes — every feature in the terminal, with no account required and no plan tiers. CoreX reaches you as a <b>finished, hosted terminal</b> (nothing to download, set up or maintain) and it is now <b>open source</b>: the code is public on the official GitHub under the Aegis Ecosystem, so you can audit exactly what you run. Market data for gold and FX flows through the terminal's configured broker feed; crypto and fallbacks are free sources.</div>
       </details>
       <details>
         <summary>What does “open source — part of the Aegis Ecosystem” mean?</summary>
@@ -658,14 +696,17 @@
         <h5>Terminal</h5>
         <a href="/chart/">Trading Terminal</a>
         <a href="/screener/">Market Screener</a>
+        <a href="https://corex.freedev.app/" target="_blank" rel="noopener">Corex Markets</a>
         <a href="/app">Android app</a>
         <a href="#features">Features</a>
         <a href="#why">Why CoreX</a>
+        <a href="#vision">Vision</a>
       </div>
       <div class="foot-col">
         <h5>Resources</h5>
         <a href="/docs/trading-guide.html">Trading guide</a>
         <a href="/blog/">Blog</a>
+        <a href="/changelog/">Changelog</a>
         <a href="/docs/security.html">Security explained</a>
         <a href="#faq">FAQ</a>
         <a href="/widgets/">Widgets</a>
@@ -680,6 +721,12 @@
         <a href="https://aegis-eco.pages.dev" target="_blank" rel="noopener">Aegis Ecosystem</a>
         <a href="https://github.com/abdul-mateen-14" target="_blank" rel="noopener">Official GitHub</a>
       </div>
+    </div>
+    <div class="foot-contact">
+      <h5>Contact</h5>
+      <a href="https://x.com/Abdul_MateenXAU" target="_blank" rel="noopener">X (Twitter)</a>
+      <a href="https://www.binance.com/en/square/profile/abdul_mateen" target="_blank" rel="noopener">Binance Square</a>
+      <a href="https://github.com/abdul-mateen-14" target="_blank" rel="noopener">GitHub</a>
     </div>
     <div class="foot-base">
       <span>© <span id="yearNow">2026</span> CoreX by Abdul Mateen. All rights reserved.</span>
@@ -712,9 +759,50 @@
   }
 }
 </script>
-<script src="assets/js/site.js?v=20261205a" defer></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    { "@type": "Question", "name": "Is CoreX really free?", "acceptedAnswer": { "@type": "Answer", "text": "Yes — every feature in the terminal, with no account required and no plan tiers. CoreX reaches you as a finished, hosted terminal (nothing to download, set up or maintain) and it is now open source: the code is public on the official GitHub under the Aegis Ecosystem, so you can audit exactly what you run. Market data for gold and FX flows through the terminal's configured broker feed; crypto and fallbacks are free sources." } },
+    { "@type": "Question", "name": "What does “open source — part of the Aegis Ecosystem” mean?", "acceptedAnswer": { "@type": "Answer", "text": "CoreX joined Aegis, a zero-trust, zero-knowledge suite of open-source privacy apps — OS Private Messenger, Aegis OS, Aegis Browser, Aegis Share and Aegis SOC — built by the same developer. In practice: the source is public for audit on GitHub, every privacy claim on this site is checkable against the code, and CoreX stays free — the terminal, hosting and updates included." } },
+    { "@type": "Question", "name": "Is CoreX light or dark?", "acceptedAnswer": { "@type": "Answer", "text": "Both. One terminal with an instant theme toggle — candle colors, drawings and the whole chrome adapt so nothing becomes invisible when you switch. Your choice is remembered per device." } },
+    { "@type": "Question", "name": "Do I need an account?", "acceptedAnswer": { "@type": "Answer", "text": "No — CoreX runs fully without one: your drawings, alerts, watchlist, layout and accounts persist in your browser's localStorage, and the Trade panel's Backup button exports everything when you change devices. If you want your workspace to follow you across devices, CoreX Cloud is an optional username + password account — the workspace syncs end-to-end encrypted, and the same account powers push notifications. No email, no profile, nothing required." } },
+    { "@type": "Question", "name": "Where do my exchange API keys go?", "acceptedAnswer": { "@type": "Answer", "text": "Nowhere near a server. Keys are stored in your browser and orders are signed on your device; the site's PHP only relays already-signed requests to the exchange. Your MT5 login lives only inside your MT5 terminal, where the Bridge EA executes orders locally. See Security explained." } },
+    { "@type": "Question", "name": "Is there a seat or capacity limit?", "acceptedAnswer": { "@type": "Answer", "text": "No. The terminal runs with unlimited seats: every trader, every device, no waiting room, and nobody is ever turned away, bounced or queued. The old live-visitor badge has been retired entirely — the landing page shows no counts and keeps no seat ledger. As adoption grows, hosting grows with it; what you see right now is only the beginning, and the same free core keeps gaining features as it matures." } },
+    { "@type": "Question", "name": "Which markets and data are covered?", "acceptedAnswer": { "@type": "Answer", "text": "Crypto (every Binance spot pair), forex (all OANDA FX), commodities (metals, energy, agriculture CFDs), stocks & indices (index and share CFDs) — plus an 8-instrument quick terminal, and a market heatmap that puts all four markets' 24h moves on one screen. News comes from the ForexFactory weekly calendar, filtered to the currencies that move your selected asset." } },
+    { "@type": "Question", "name": "Why don't you offer different charts per broker?", "acceptedAnswer": { "@type": "Answer", "text": "Because broker-split charts are exactly the problem we are removing. Every broker prints slightly different prices, and their candles carry broker wicks — noise that breaks your levels and invalidates clean setups. In the near future CoreX introduces a relative price system: charts engineered for fast price movements with precise, accurate pricing that stays consistent no matter where you execute. That is a direct upgrade for ICT, SMC and price action traders — your levels come from the market itself, not from one broker's feed." } },
+    { "@type": "Question", "name": "Is CoreX only for price action traders?", "acceptedAnswer": { "@type": "Answer", "text": "No — and now it shows. The order flow suite is live on every chart in the terminal: a volume footprint with per-candle buy/sell rows, POC and delta, cumulative delta (CVD), a visible-range volume profile with POC/VAH/VAL, and absorption & divergence signals — real tick data on Binance markets, an honestly-labelled estimated mode everywhere else, free like everything else here. A footprint-only mode strips the candles away for pure order-flow reading, and every option — candle style, watermark, rows, imbalance, CVD, profile, signals — lives in the gear-icon chart settings panel. Next in line is AI-based analysis powered by P1 (Projecto One) — our own secure AI system — reading structure, sessions and news alongside you. Same promise as always: free, private, and yours." } }
+  ]
+}
+</script>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "CoreX",
+  "url": "https://corex.site.je/"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "name": "CoreX",
+  "url": "https://corex.site.je/",
+  "logo": "https://corex.site.je/assets/img/corex-512.png",
+  "sameAs": [
+    "https://x.com/Abdul_MateenXAU",
+    "https://www.binance.com/en/square/profile/abdul_mateen",
+    "https://github.com/abdul-mateen-14"
+  ]
+}
+</script>
+
+<script src="assets/js/site.js?v=20261226a" defer></script>
 <script src="assets/js/live.js?v=20261107a" defer></script>
-<script src="/assets/js/ai.js?v=20261109a" defer></script>
+<script src="/assets/js/ai.js?v=20261226a" defer></script>
 <script src="/assets/js/fork-banner.js" defer></script>
 </body>
     

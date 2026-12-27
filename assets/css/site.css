@@ -14,6 +14,10 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
+/* v60.6 — one visible keyboard-focus style site-wide (a11y: previously only
+   some controls had their own focus ring) */
+:focus-visible { outline: 2px solid var(--accent-2, #7c5cff); outline-offset: 2px; border-radius: 2px; }
+
 :root, html[data-theme="dark"] {
   --bg: #060608;
   --bg-2: #0b0b0e;
@@ -24,7 +28,7 @@
   --border-2: rgba(255, 255, 255, 0.16);
   --text: #f4f6f7;
   --muted: #9ba1a8;
-  --faint: #686e76;
+  --faint: #7d848e;                /* lifted from #686e76: 4.5:1 floor on dark */
   --accent: #c9d1da;               /* platinum — chrome accent on dark */
   --accent-2: #e9edf2;
   --accent-soft: rgba(201, 209, 218, 0.14);
@@ -55,7 +59,7 @@ html[data-theme="light"] {
   --border-2: rgba(12, 14, 18, 0.16);
   --text: #0d0f12;
   --muted: #5b6169;
-  --faint: #8a9098;
+  --faint: #6d747e;                /* dropped from #8a9098: 4.5:1 floor on light */
   --accent: #3d434c;               /* graphite — chrome accent on light */
   --accent-2: #59606a;
   --accent-soft: rgba(61, 67, 76, 0.10);
@@ -650,10 +654,14 @@ footer { border-top: 1px solid var(--border); background: transparent; padding: 
    horizontal overflow (body clips it, so a min-width here would make the
    right columns unreachable on phones). */
 @media (max-width: 760px) {
-  .prose table { display: block; overflow-x: auto; max-width: 100%; font-size: 12.5px; }
+  .prose table { display: block; overflow-x: auto; max-width: 100%; font-size: 12.5px; -webkit-overflow-scrolling: touch; }
   .prose th, .prose td { padding: 9px 10px; }
   .prose th:first-child, .prose td:first-child,
   .prose th:last-child, .prose td:last-child { font-size: 11.5px; padding: 9px 8px; }
+  /* v60.2 - home comparison table: tighter cells so phones scroll less */
+  table.compare { min-width: 560px; font-size: 13px; }
+  .compare th, .compare td { padding: 11px 12px; }
+  .compare td small { font-size: 11px; }
 }
 
 /* ======================================================================
@@ -661,6 +669,10 @@ footer { border-top: 1px solid var(--border); background: transparent; padding: 
    ====================================================================== */
 .reveal { opacity: 0; transform: translateY(26px); transition: opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1), transform 0.85s cubic-bezier(0.16, 1, 0.3, 1); }
 .reveal.in { opacity: 1; transform: none; }
+/* no-JS fallback: .reveal starts invisible and only site.js adds .in —
+   without JS every section would stay blank forever. site.js flags the
+   document with html.js; when the flag is absent (JS off), show content. */
+html:not(.js) .reveal { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .reveal { opacity: 1; transform: none; transition: none; }
@@ -672,6 +684,19 @@ footer { border-top: 1px solid var(--border); background: transparent; padding: 
 }
 
 /* ======================================================================
+   NO-JS NOTIFICATION BAR
+   Every content page carries a <noscript> right after <body> that renders
+   this fixed strip (JS-off only — with JS on it never exists in the DOM).
+   z-index 9999 so it sits above the nav capsule (z 50) and everything else.
+   ====================================================================== */
+.nojs-bar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 9999;
+  background: #b3261e; color: #fff;
+  font-size: 13px; line-height: 1.45; font-weight: 600;
+  text-align: center; padding: 10px 16px;
+}
+
+/* ======================================================================
    RESPONSIVE
    ====================================================================== */
 @media (max-width: 1020px) {
@@ -679,6 +704,33 @@ footer { border-top: 1px solid var(--border); background: transparent; padding: 
   .feat.wide { grid-column: auto; }
   .stat-band { grid-template-columns: repeat(2, 1fr); }
   .vision-grid { grid-template-columns: 1fr; gap: 34px; }
+}
+/* v60.2 - nav capsule: 11 links + brand + actions only fit the pill
+   down to ~1150px. Compact the type and gaps first; the row also gets
+   its own hidden scrollbar as a last-resort escape hatch so the links
+   can never spill past the capsule edge on odd widths again. */
+@media (max-width: 1190px) and (min-width: 861px) {
+  .nav-inner { gap: 10px; padding: 0 6px 0 14px; }
+  .nav-links { gap: 0; min-width: 0; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  /* v60.6 — trailing fade mask: a safety net for odd widths where the
+     capsule links overflow; the scroll strip now visibly fades instead of
+     hard-clipping its last link (with the 5-link set this is rare). */
+  .nav-links {
+    -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 28px), transparent 100%);
+            mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 28px), transparent 100%);
+    justify-content: flex-start;
+  }
+  .nav-links::-webkit-scrollbar { display: none; }
+  .nav-links a { font-size: 12.5px; padding: 8px 6px; }
+  .nav-actions { gap: 6px; }
+  .icon-btn { width: 36px; height: 36px; }
+  .btn-sm { padding: 9px 16px; }
+}
+@media (max-width: 1020px) and (min-width: 861px) {
+  .nav-links a { font-size: 12px; padding: 7px 5px; }
+  .brand { gap: 8px; }
+  .brand img { width: 26px; height: 26px; }
+  .brand small { display: none; }
 }
 @media (max-width: 860px) {
   .nav { padding-top: 10px; }
@@ -696,6 +748,13 @@ footer { border-top: 1px solid var(--border); background: transparent; padding: 
   .nav-links.open { display: flex; }
   .nav-links a { padding: 12px 14px; font-size: 15px; border-radius: 14px; }
   .burger { display: inline-flex; }
+  /* v60.2 - mobile capsule: with .nav-links hidden its margin-left:auto
+     dies, so the actions no longer hug the right edge and the whole
+     capsule content sits left-packed next to dead space. Push the
+     actions across, and give the touch targets a little more room. */
+  .nav-actions { margin-left: auto; }
+  .btn-sm { padding: 10px 20px; font-size: 14px; }
+  .icon-btn { width: 40px; height: 40px; }
   .editions { grid-template-columns: 1fr; }
   .foot-grid { grid-template-columns: 1fr 1fr; }
   section { padding: 72px 0; }
@@ -787,7 +846,7 @@ footer { border-top: 1px solid var(--border); background: transparent; padding: 
 .mk-c-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .mk-sym { font-weight: 700; font-size: 13.5px; letter-spacing: -0.01em; }
 .mk-src {
-  font-size: 9.5px; font-weight: 700; letter-spacing: 0.08em;
+  font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em;
   padding: 3px 8px; border-radius: 999px; color: var(--muted); background: var(--chip);
 }
 .mk-src.src-oanda { color: var(--muted); background: var(--chip); }
@@ -849,7 +908,7 @@ footer { border-top: 1px solid var(--border); background: transparent; padding: 
 .tfl-row .tfl-sell { background: rgba(242, 54, 69, 0.55); }
 .tfl-row .tfl-buy { background: rgba(13, 179, 135, 0.55); }
 .tfl-row em {
-  font-style: normal; font-size: 9.5px; font-weight: 700; color: var(--faint);
+  font-style: normal; font-size: 10.5px; font-weight: 700; color: var(--faint);
   margin-left: auto; flex: 0 0 auto; font-variant-numeric: tabular-nums; white-space: nowrap;
 }
 
@@ -880,7 +939,7 @@ footer { border-top: 1px solid var(--border); background: transparent; padding: 
   position: absolute; top: -3.5px; left: 50%; width: 3px; height: 12px; border-radius: 2px;
   background: var(--text); box-shadow: 0 0 0 2px var(--popover); transition: left 0.3s ease;
 }
-.ht-cap { font-size: 10px; font-weight: 600; color: var(--faint); letter-spacing: 0.02em; }
+.ht-cap { font-size: 10.5px; font-weight: 600; color: var(--faint); letter-spacing: 0.02em; }
 
 /* ---------- market cards: session range popover ---------- */
 .mk-c-bot { position: relative; }
@@ -938,4 +997,22 @@ footer { border-top: 1px solid var(--border); background: transparent; padding: 
 @media (max-width: 720px) {
   /* minimal mobile: the preview strip steps aside, the band keeps its CTA */
   .scr-viz { display: none; }
+}
+
+/* ======================================================================
+   TOUCH + POINTER POLISH (v60.6 marketing pass)
+   ====================================================================== */
+/* v60.6 — coarse pointers get a 40px+ touch floor on the icon-only controls
+   (the theme toggle, burger and market arrows were too easy to miss) */
+@media (pointer: coarse) {
+  .icon-btn { min-width: 42px; min-height: 42px; }
+  .mk-arrow { min-width: 40px; min-height: 40px; }
+}
+/* v60.6 — touch devices never fire :hover, so the market-card session
+   popover and the hero price tip were unreachable. site.js toggles a
+   .mk-pop-open class on tap (second tap or tap-outside closes); the
+   values mirror the visible state of the :hover rules above. */
+@media (hover: none) {
+  .mk-card.mk-pop-open .mk-pop { opacity: 1; transform: none; }
+  .term-price.mk-pop-open .hero-tip { opacity: 1; transform: none; }
 }

@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CoreX Changelog — What's New, Version by Version</title>
+<meta name="description" content="What's new in CoreX: the recent terminal and site versions in reverse order — indicator color system, pocket-wheel polish, unlimited studies, drawing tools hub, quick wheel and more.">
+<meta property="og:title" content="CoreX Changelog — What's New, Version by Version">
+<meta property="og:description" content="What's new in CoreX: the recent terminal and site versions in reverse order — indicator color system, pocket-wheel polish, unlimited studies, drawing tools hub, quick wheel and more.">
+<link rel="canonical" href="https://corex.site.je/changelog/">
+<meta property="og:url" content="https://corex.site.je/changelog/">
+<meta name="author" content="Abdul Mateen">
+<meta name="publisher" content="CoreX">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CoreX">
+<meta property="og:image" content="https://corex.site.je/assets/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://corex.site.je/assets/img/og.jpg">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/img/favicon-48.png">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png?v=20261216a">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f3f5f9">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#07090e">
+<link rel="stylesheet" href="/assets/css/site.css?v=20261226a">
+<style>
+/* ---------- page-scoped: changelog timeline (site tokens only, no new
+   design language — the cards mirror the of-band / don-band glass look) */
+.cl-list { max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+.cl-item { position: relative; overflow: hidden; background: var(--panel); border: 1px solid var(--border); border-radius: 18px; padding: 22px 26px 20px; box-shadow: var(--shadow); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
+.cl-item::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 1px; background: linear-gradient(90deg, transparent 6%, var(--border-2) 50%, transparent 94%); }
+.cl-ver { display: inline-flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 15.5px; font-weight: 800; letter-spacing: -0.01em; color: var(--text); margin: 0; }
+.cl-date { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); background: var(--chip); border: 1px solid var(--border); border-radius: 999px; padding: 3px 10px; }
+.cl-item ul { margin: 12px 0 0; padding-left: 18px; color: var(--muted); font-size: 14px; line-height: 1.65; }
+.cl-item li + li { margin-top: 6px; }
+.cl-item li b { color: var(--text); font-weight: 600; }
+.cl-note { max-width: 860px; margin: 26px auto 0; color: var(--faint); font-size: 12.5px; line-height: 1.6; }
+</style>
+<script>
+/* pre-paint theme to avoid flash — same key the whole site uses */
+(function(){try{var t=localStorage.getItem('cx-site-theme');if(!t)t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();
+</script>
+  <script>if('serviceWorker' in navigator){try{addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}catch(e){}}</script>
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="CoreX">
+</head>
+<body>
+
+<noscript><div class="nojs-bar" role="alert">JavaScript is disabled — CoreX needs JavaScript for live charts, streaming prices and cloud sync. Please enable JavaScript in your browser settings.</div></noscript>
+
+<!-- ================= NAV (site template) ================= -->
+<header class="nav" id="siteNav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="../index.html">
+      <img src="/assets/img/logo-96.png" alt="CoreX logo" width="30" height="30" decoding="async">
+      <span>CoreX&nbsp;<small>Terminal</small></span>
+    </a>
+    <nav class="nav-links" id="navLinks">
+      <a href="../features/">Features</a>
+      <a href="../chart/">Terminal</a>
+      <a href="../screener/">Screener</a>
+      <a href="../blog/">Blog</a>
+      <a href="../app/">App</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="icon-btn" id="themeBtn" aria-label="Switch theme">
+        <svg class="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M19.1 4.9l-1.7 1.7M6.6 17.4l-1.7 1.7"/></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" style="display:none"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a7 7 0 1 0 10.7 10.7z"/></svg>
+      </button>
+      <a class="btn btn-primary btn-sm" href="/chart/">Launch</a>
+      <button class="icon-btn burger" id="navBurger" aria-label="Menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ================= PAGE HEAD ================= -->
+<section class="page-hero">
+  <div class="wrap">
+    <h1>What's new</h1>
+    <p class="lead">The recent CoreX releases, newest first. The terminal inside the app <b>is the live site</b> — every entry below is already in the terminal you launch, with nothing to reinstall.</p>
+  </div>
+</section>
+
+<!-- ================= TIMELINE ================= -->
+<main class="wrap" style="padding-bottom:26px">
+  <div class="cl-list">
+
+    <article class="cl-item">
+      <h2 class="cl-ver">v60.6 <span class="cl-date">December 26, 2026</span></h2>
+      <ul>
+        <li><b>Indicator color system completed</b> — RSI, custom and JS studies now follow the theme palette by default, with a reset-to-theme action in the color chips.</li>
+        <li><b>Mobile pocket wheel polish</b> — a pocket mini-legend plus settings and theme chips ride the pocket wheel.</li>
+        <li><b>Terminal &amp; site polish</b> — a dead multi-chart pane shows its failure as visible text instead of a hover-only title, toast and modal layers got refinements, and the marketing site gained a lighter nav capsule, a no-JS notice and this changelog page.</li>
+      </ul>
+    </article>
+
+    <article class="cl-item">
+      <h2 class="cl-ver">v60.4</h2>
+      <ul>
+        <li><b>Theme-aware study colors</b> — the histogram studies (Volume, MACD, CVD) follow the live candle ink instead of hardcoded colors, across themes and palettes.</li>
+        <li><b>Honest color chips</b> — a study's main-line chip shows the resolved color, and every instance can be pinned or reset to theme.</li>
+      </ul>
+    </article>
+
+    <article class="cl-item">
+      <h2 class="cl-ver">v60.2</h2>
+      <ul>
+        <li><b>No caps</b> — unlimited indicators, unlimited custom studies and unlimited stacked sub-panes, with adaptive sub-pane heights so the layout stays readable as panels stack.</li>
+        <li><b>Mobile header polish</b> — slot-machine rolls for the asset and timeframe chips and a page wheel that flips the phone views.</li>
+        <li><b>Site</b> — tighter comparison tables and a compacted nav capsule.</li>
+      </ul>
+    </article>
+
+    <article class="cl-item">
+      <h2 class="cl-ver">v60.1</h2>
+      <ul>
+        <li><b>Pocketed brand chip</b> — both header rows hide while the wheel is open.</li>
+        <li><b>Rotatable slots</b> — the asset chip and the timeframe chip became rotatable wheel slots.</li>
+      </ul>
+    </article>
+
+    <article class="cl-item">
+      <h2 class="cl-ver">v60.0</h2>
+      <ul>
+        <li><b>Terminal v60 baseline</b> — the header and pocket-wheel architecture that the later slot, chip and wheel refinements build on.</li>
+      </ul>
+    </article>
+
+    <article class="cl-item">
+      <h2 class="cl-ver">v59.10</h2>
+      <ul>
+        <li><b>Quick wheel</b> — a floating scrollable strip for fast navigation across the terminal and the category pages (crypto, forex, commodities, stocks).</li>
+      </ul>
+    </article>
+
+    <article class="cl-item">
+      <h2 class="cl-ver">v59.9c</h2>
+      <ul>
+        <li><b>Drawing tools hub patch</b> — refinements to the second horizontal toolbar with capsule tabs (color, labels, text and more) and to the collapsible phone nav dock.</li>
+      </ul>
+    </article>
+
+  </div>
+  <p class="cl-note">Older release notes live with the code: the official repositories on <a href="https://github.com/abdul-mateen-14" target="_blank" rel="noopener">github.com/abdul-mateen-14</a> carry the full history, and the transparency page documents how to audit it.</p>
+</main>
+
+<!-- ================= FOOTER (site template) ================= -->
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <img src="/assets/img/logo.png" alt="CoreX logo" width="38" height="38" decoding="async" loading="lazy">
+        <p><b>CoreX</b> — an open-source, privacy-first trading terminal by Abdul Mateen, part of the Aegis Ecosystem. Your keys, your data, your rules.</p>
+      </div>
+      <div class="foot-col">
+        <h5>Terminal</h5>
+        <a href="/chart/">Trading Terminal</a>
+        <a href="/screener/">Market Screener</a>
+        <a href="/app">Android app</a>
+        <a href="/index.html#features">Features</a>
+        <a href="/index.html#why">Why CoreX</a>
+        <a href="/index.html#vision">Vision</a>
+      </div>
+      <div class="foot-col">
+        <h5>Resources</h5>
+        <a href="/docs/trading-guide.html">Trading guide</a>
+        <a href="/blog/">Blog</a>
+        <a href="/docs/security.html">Security explained</a>
+        <a href="/index.html#faq">FAQ</a>
+        <a href="/widgets/">Widgets</a>
+        <a href="/donate.html">Donate</a>
+      </div>
+      <div class="foot-col">
+        <h5>Legal</h5>
+        <a href="/transparency.html">Transparency &amp; open source</a>
+        <a href="/privacy.html">Privacy policy</a>
+        <a href="/terms.html">Terms of service</a>
+        <a href="/index.html#official">Official channels</a>
+        <a href="https://aegis-eco.pages.dev" target="_blank" rel="noopener">Aegis Ecosystem</a>
+        <a href="https://github.com/abdul-mateen-14" target="_blank" rel="noopener">Official GitHub</a>
+      </div>
+    </div>
+    <div class="foot-base">
+      <span>© <span id="yearNow">2026</span> CoreX by Abdul Mateen. All rights reserved.</span>
+      <span class="lock"><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>No trackers on this site — zero third-party requests by default.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="/assets/js/site.js?v=20261226a" defer></script>
+<script src="/assets/js/ai.js?v=20261226a" defer></script>
+<script src="/assets/js/fork-banner.js" defer></script>
+</body>
+</html>

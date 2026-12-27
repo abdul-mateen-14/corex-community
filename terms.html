@@ -4,22 +4,32 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Terms of Service — CoreX</title>
-<meta name="description" content="CoreX terms of service: what CoreX is (and is not), trading risk disclosure, your responsibility for API keys, fair use of the capacity system, the open-source Apache 2.0 notice for the TradingView Lightweight Charts engine, availability and warranty disclaimer.">
+<meta name="description" content="CoreX terms of service: what CoreX is (and is not), trading risk disclosure, your responsibility for API keys, fair use of shared open infrastructure, the open-source Apache 2.0 notice for the TradingView Lightweight Charts engine, availability and warranty disclaimer.">
 <meta property="og:image" content="https://corex.site.je/assets/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CoreX">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://corex.site.je/assets/img/og.jpg">
+<meta property="og:title" content="Terms of Service — CoreX">
+<meta property="og:description" content="CoreX terms of service: what CoreX is (and is not), trading risk disclosure, your responsibility for API keys, fair use of shared open infrastructure, the open-source Apache 2.0 notice for the TradingView Lightweight Charts engine, availability and warranty disclaimer.">
+<link rel="canonical" href="https://corex.site.je/terms.html">
+<meta property="og:url" content="https://corex.site.je/terms.html">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
 <link rel="icon" type="image/png" sizes="48x48" href="assets/img/favicon-48.png">
-<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
-<link rel="stylesheet" href="assets/css/site.css?v=20261021c">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f3f5f9">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#07090e">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png?v=20261216a">
+<link rel="stylesheet" href="assets/css/site.css?v=20261226a">
 <script>
 (function(){try{var t=localStorage.getItem('cx-site-theme');if(!t)t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();
 </script>
   <script>if('serviceWorker' in navigator){try{addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}catch(e){}}</script>
 </head>
 <body>
+
+<noscript><div class="nojs-bar" role="alert">JavaScript is disabled — CoreX needs JavaScript for live charts, streaming prices and cloud sync. Please enable JavaScript in your browser settings.</div></noscript>
 
 <header class="nav" id="siteNav">
   <div class="wrap nav-inner">
@@ -28,14 +38,11 @@
       <span>CoreX&nbsp;<small>Terminal</small></span>
     </a>
     <nav class="nav-links" id="navLinks">
-      <a href="index.html#features">Features</a>
-      <a href="index.html#editions">Editions</a>
-      <a href="index.html#vision">Vision</a>
-      <a href="index.html#faq">FAQ</a>
+      <a href="/features/">Features</a>
+      <a href="/chart/">Terminal</a>
+      <a href="/screener/">Screener</a>
       <a href="/blog/">Blog</a>
-      <a href="/app">App</a>
-      <a href="privacy.html">Privacy</a>
-      <a href="terms.html">Terms</a>
+      <a href="/app/">App</a>
     </nav>
     <div class="nav-actions">
       <button class="icon-btn" id="themeBtn" aria-label="Switch theme">
@@ -54,7 +61,7 @@
   <div class="wrap">
     <h1>Terms of Service</h1>
     <p class="lead">Plain-language terms for using the CoreX website and terminal. By launching an edition you agree to them — please read the risk section with care.</p>
-    <div class="card-note" style="margin-top:14px"><b>Updated December 14, 2026:</b> added section 9 — the open-source notice for the <b>TradingView Lightweight Charts</b> engine CoreX builds on (Apache License 2.0); former sections 9–10 were renumbered to 10–11. Nothing else changed.</div>
+    <div class="card-note" style="margin-top:14px"><b>Updated December 26, 2026:</b> section 4 rewritten — the live-visitor badge is retired, so the presence counter is described as a decorative live-activity indicator and the terminal as seat-free open infrastructure. Nothing else changed.</div>
   </div>
 </section>
 
@@ -76,12 +83,12 @@
     <li>If you connect <b>OS Messages</b> (section 5), your <code>osk_</code> API key speaks for your OS account — treat it like a password. It is shown once at creation, stored only as a hash by OS, and can be revoked at any time in OS → Settings → API access.</li>
   </ul>
 
-  <h2>4. Fair use of the capacity system</h2>
-  <p>The chart terminal (<code>/chart/</code>) is shared, free infrastructure with <b>no seat limits</b>. An anonymous, automatic presence system counts active visitors (random seat id + timestamp only — see the <a href="privacy.html">Privacy Policy</a>) purely to show a live number on the landing page; nobody is ever turned away, bounced or queued.</p>
+  <h2>4. Fair use of open infrastructure</h2>
+  <p>The chart terminal (<code>/chart/</code>) is shared, free infrastructure: <b>no seats, no quotas and nothing gated</b> — every trader, on every device, at any time, and nobody is ever turned away, bounced or queued. The anonymous, automatic presence counter described in the <a href="privacy.html">Privacy Policy</a> (a random seat id + timestamp only) served the retired live-visitor badge; the badge is gone, no counts are shown anywhere, and the counter remains purely a decorative live-activity indicator — never a capacity meter and never a gate.</p>
   <ul>
-    <li>Don't attempt to circumvent, automate or distort the capacity system, and don't build automated access on top of the public slots.</li>
+    <li>Don't attempt to circumvent, automate or distort the presence counter or the shared infrastructure, and don't build automated access on top of the public endpoints.</li>
     <li>Don't hammer the site's PHP endpoints or the CoreX relay APIs (cloud sync, push notifications), and don't use them as a general-purpose proxy or API for third-party software.</li>
-    <li>CoreX is open source — the code is published for audit under the Aegis Ecosystem (aegis-eco.pages.dev) with the official repositories on github.com/abdul-mateen-14. The hosted terminal on corex.site.je is run for you as a service; the CoreX name, brand and hosted deployment remain the author's. Hosting capacity is designed to grow with demand.</li>
+    <li>CoreX is open source — the code is published for audit under the Aegis Ecosystem (aegis-eco.pages.dev) with the official repositories on github.com/abdul-mateen-14; the terminal source is the public <a href="https://github.com/abdul-mateen-14/corex-community" target="_blank" rel="noopener">github.com/abdul-mateen-14/corex-community</a> repository under AGPL-3.0. Self-hosted or forked copies must present themselves as community forks and keep the CoreX logo and branding — the CoreX name and logo are not licensed for rebranding (see the repository's NOTICE). The hosted terminal on corex.site.je is run for you as a service; the CoreX name, brand and hosted deployment remain the author's. Hosting capacity is designed to grow with demand.</li>
   </ul>
 
   <h2>5. OS Messages — conduct and expectations</h2>
@@ -116,8 +123,8 @@
   <p>These terms may be updated as CoreX evolves; the current version always lives on this page. Continued use of the site after a change means you accept the updated terms.</p>
 
   <h2>11. Contact</h2>
-  <p>Questions about these terms: <b>Abdul Mateen</b> — via the contact channel published on the main site.</p>
-  <p style="color:var(--faint);font-size:13px">Last updated: December 14, 2026</p>
+  <p>Questions about these terms: <b>Abdul Mateen</b> — via the official channels linked in the footer of the main site.</p>
+  <p style="color:var(--faint);font-size:13px">Last updated: December 26, 2026</p>
 </main>
 
 <footer>
@@ -134,6 +141,7 @@
         <a href="/app">Android app</a>
         <a href="/index.html#features">Features</a>
         <a href="/index.html#why">Why CoreX</a>
+        <a href="/index.html#vision">Vision</a>
       </div>
       <div class="foot-col">
         <h5>Resources</h5>
@@ -161,8 +169,8 @@
   </div>
 </footer>
 
-<script src="assets/js/site.js?v=20261205a" defer></script>
-<script src="/assets/js/ai.js?v=20261109a" defer></script>
+<script src="assets/js/site.js?v=20261226a" defer></script>
+<script src="/assets/js/ai.js?v=20261226a" defer></script>
 <script src="/assets/js/fork-banner.js" defer></script>
 </body>
 </html>

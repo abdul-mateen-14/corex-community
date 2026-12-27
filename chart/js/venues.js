@@ -93,7 +93,8 @@
         const t = Math.floor(num(r[0]) / 1000);
         const o = num(r[1]), h = num(r[2]), l = num(r[3]), c = num(r[4]);
         if (Number.isFinite(t) && Number.isFinite(o) && Number.isFinite(h) &&
-            Number.isFinite(l) && Number.isFinite(c)) out.push({ time: t, open: o, high: h, low: l, close: c });
+            Number.isFinite(l) && Number.isFinite(c)) out.push({ time: t, open: o, high: h, low: l, close: c,
+          volume: num(r[5]) || 0 });
       }
       out.sort((a, b) => a.time - b.time);
       return out;
@@ -105,7 +106,8 @@
         const t = Math.floor(num(r[0]) / 1000);
         const o = num(r[1]), h = num(r[2]), l = num(r[3]), c = num(r[4]);
         if (Number.isFinite(t) && Number.isFinite(o) && Number.isFinite(h) &&
-            Number.isFinite(l) && Number.isFinite(c)) out.push({ time: t, open: o, high: h, low: l, close: c });
+            Number.isFinite(l) && Number.isFinite(c)) out.push({ time: t, open: o, high: h, low: l, close: c,
+          volume: num(r[5]) || 0 });
       }
       out.sort((a, b) => a.time - b.time);
       return out;
@@ -117,7 +119,8 @@
         const t = num(r[0]);
         const o = num(r[5]), h = num(r[3]), l = num(r[4]), c = num(r[2]);
         if (Number.isFinite(t) && Number.isFinite(o) && Number.isFinite(h) &&
-            Number.isFinite(l) && Number.isFinite(c)) out.push({ time: t, open: o, high: h, low: l, close: c });
+            Number.isFinite(l) && Number.isFinite(c)) out.push({ time: t, open: o, high: h, low: l, close: c,
+          volume: num(r[6]) || 0 });
       }
       out.sort((a, b) => a.time - b.time);
       return out;
@@ -129,7 +132,8 @@
         const t = num(r && r.t), o = num(r && r.o), h = num(r && r.h),
           l = num(r && r.l), c = num(r && r.c);
         if (Number.isFinite(t) && Number.isFinite(o) && Number.isFinite(h) &&
-            Number.isFinite(l) && Number.isFinite(c)) out.push({ time: t, open: o, high: h, low: l, close: c });
+            Number.isFinite(l) && Number.isFinite(c)) out.push({ time: t, open: o, high: h, low: l, close: c,
+          volume: num(r && r.v) || 0 });
       }
       out.sort((a, b) => a.time - b.time);
       return out;
@@ -141,7 +145,8 @@
         const t = Math.floor(num(r[0]) / 1000);
         const o = num(r[1]), h = num(r[2]), l = num(r[3]), c = num(r[4]);
         if (Number.isFinite(t) && Number.isFinite(o) && Number.isFinite(h) &&
-            Number.isFinite(l) && Number.isFinite(c)) out.push({ time: t, open: o, high: h, low: l, close: c });
+            Number.isFinite(l) && Number.isFinite(c)) out.push({ time: t, open: o, high: h, low: l, close: c,
+          volume: num(r[5]) || 0 });
       }
       out.sort((a, b) => a.time - b.time);
       return out;

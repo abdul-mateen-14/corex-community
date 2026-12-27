@@ -223,6 +223,7 @@ if (!is_file($configFile)) {
     fail('api/config.php is missing — see README.md (OANDA setup)', 500);
 }
 require $configFile;
+require_once __DIR__ . '/passlib.php';   // v60.7.1 — broker-feed access gate helpers
 
 /* ---------------------------------------------------------------------------
  * v54 — bring-your-own OANDA token (chart settings → Data source).
@@ -269,6 +270,20 @@ function ownCacheDir(): string {
     $d = $base . '/' . ownNs();
     if (!is_dir($d)) @mkdir($d, 0775, true);
     return is_dir($d) ? $d : $base;
+}
+
+/* ---------------------------------------------------------------------------
+ * v60.7.1 — broker-feed access gate. Chart pages only run the broker feed
+ * when the device holds a valid unlock token (issued by api/passgate.php
+ * after the owner's access password) or the user's own key. The proxy
+ * VALIDATES the X-CX-Unlock header whenever it is present, so a tampered
+ * client-side store can never ride the shared key with a forged token —
+ * while header-less requests (homepage hero + markets, widgets, embed
+ * charts, the heatmap, the forex catalog) keep working exactly as they
+ * always have, no unlock required.
+ * ------------------------------------------------------------------------- */
+if (!ownOn() && cx_unlock_from_header() !== '' && !cx_unlock_ok()) {
+    fail('Invalid access token — remove it in Chart settings → Data source or re-enter the access password', 401);
 }
 
 if (!ownOn() && (!defined('OANDA_API_KEY') || OANDA_API_KEY === '' || strpos(OANDA_API_KEY, 'PASTE_YOUR') === 0)) {

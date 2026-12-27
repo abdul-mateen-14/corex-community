@@ -7,6 +7,14 @@
  * localStorage (cx.indicators.v2; the old v1 toggles are migrated once).
  * Everything is computed in the browser from the chart's own bars and
  * follows symbol / timeframe / replay changes automatically.
+ * v60.4 — theme-aware colors: the histogram studies (Volume / MACD / CVD
+ * and JS-study histograms) default to the LIVE candle colors — the CoreX
+ * ink look (near-black on the frosted light chrome, near-white on the
+ * moto canvas, user-palette aware) — instead of traditional green/red.
+ * Every part of a study is color-customizable in the ƒx menu (Up / Down
+ * / Signal chips next to the numeric fields); picking a color pins it,
+ * the ↺ button follows the theme again, and theme switches / palette
+ * edits recolor running studies instantly (palette-changed listener).
  * ========================================================================= */
 (function () {
   'use strict';
@@ -16,8 +24,10 @@
 
   const LS_KEY = 'cx.indicators.v2';
   const LS_LEGACY = 'cx.indicators.v1';
-  const MAX_INSTANCES = 16;   // total indicators
-  const MAX_SUBPANES = 6;     // max simultaneous RSI + MACD panes
+  // v60.2 - no caps: the number of indicators, custom studies and
+  // oscillator panes on a chart is unlimited. Pane heights shrink
+  // adaptively as they stack (subPaneH below) so even a tall oscillator
+  // stack keeps the price pane visible; overlays never cost a pane.
 
   // cycling palette for newly added instances
   const PALETTE = ['#8a939e', '#a06bff', '#089981', '#f23645', '#00bcd4', '#4b5563', '#7c5cff', '#2962ff'];
@@ -55,9 +65,53 @@
     return 'rgba(' + ((n >> 16) & 255) + ', ' + ((n >> 8) & 255) + ', ' + (n & 255) + ', ' + a + ')';
   }
 
+  /* v60.4 — theme-following colors -------------------------------------
+   * cc() returns the chart's LIVE candle colors (user-palette aware:
+   * ink-on-paper light chrome, ink-on-canvas moto dark — chart.js
+   * THEME_DEFAULTS + the toolbar Paint picks). An EMPTY stored color
+   * ('') means "follow the theme", so theme switches and palette edits
+   * recolor running studies instantly. */
+  function cc() {
+    const a = api();
+    if (a && a.candleColors) {
+      const c = a.candleColors();
+      if (c && c.up && c.down) return c;
+    }
+    // chart.js not ready yet — its light-theme defaults
+    return { up: '#1a1f2e', down: '#000000', line: '#3d434c', text: '#5c636e' };
+  }
+  function ink() {
+    const c = cc();
+    return c.line || c.text || '#888888';
+  }
+  function rgba(hex, a) {
+    const s = typeof hex === 'string' ? hex.trim() : '';
+    if (/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(s)) return hexToRgba(s, a);
+    return hex; // rgba() / named color — nothing to blend
+  }
+  // '' or a legacy hardcoded default => follow the theme ('' stored)
+  function normCol(v, legacy) {
+    const s = typeof v === 'string' ? v.trim() : '';
+    if (!s) return '';
+    if (legacy && s.toLowerCase() === String(legacy).toLowerCase()) return '';
+    return s;
+  }
+
   /* ------------------------------------------------------------------
    * definitions
    * ------------------------------------------------------------------ */
+  // v60.4 — colors old builds hardcoded per study. Instances still
+  // carrying one of these follow the theme again: the defaults are
+  // theme-aware now (the candle ink look), and pinning the old
+  // constants would silently defeat that.
+  // v60.6 — RSI / custom / JS studies join the theme-aware set (single
+  // instance per chart, so the candle ink reads cleanly); EMA + BB stay
+  // on the rotating palette on purpose — three overlaid EMAs must stay
+  // distinguishable, the palette hexes work on both themes.
+  const LEGACY_COLORS = {
+    macd: '#8a939e', vwap: '#e11d74', cvd: '#0ea5e9', vol: '#6b7280',
+    rsi: '#7c5cff', custom: '#089981', jsi: '#a06bff',
+  };
   const DEFS = {
     ema: {
       pane: 'overlay',
@@ -89,20 +143,29 @@
       pane: 'sub',
       defaults: { period: 14 },
       colorFor: (n) => PALETTE[(n + 2) % PALETTE.length],
+      // v60.6 — follows the candle ink by default ('' = theme); the
+      // color chip pins it and ↺ returns to the theme.
       normalize: (it) => ({
         id: it.id || uid(), type: 'rsi', visible: it.visible !== false,
-        color: it.color || '#7c5cff', period: clampI(it.period, 2, 200, 14),
+        color: normCol(it.color, LEGACY_COLORS.rsi), period: clampI(it.period, 2, 200, 14),
       }),
       name: (it) => 'RSI ' + it.period,
       fields: [{ key: 'period', label: 'Period', min: 2, max: 200, w: 46 }],
     },
     macd: {
+      // v60.4 — line follows the candle ink by default ('' = theme),
+      // the signal line and the ±histogram are customizable color chips
+      // (Signal / Hist up / Hist down) next to the numeric fields; the
+      // histogram defaults to the live candle colors, not green/red.
       pane: 'sub',
       defaults: { fast: 12, slow: 26, signal: 9 },
-      colorFor: (n) => PALETTE[(n + 1) % PALETTE.length],
+      colorFor: () => '',
       normalize: (it) => ({
         id: it.id || uid(), type: 'macd', visible: it.visible !== false,
-        color: it.color || '#8a939e',
+        color: normCol(it.color, LEGACY_COLORS.macd),
+        sigColor: normCol(it.sigColor, ''),
+        histUp: normCol(it.histUp, ''),
+        histDn: normCol(it.histDn, ''),
         fast: clampI(it.fast, 2, 200, 12), slow: clampI(it.slow, 3, 400, 26),
         signal: clampI(it.signal, 1, 100, 9),
       }),
@@ -111,6 +174,9 @@
         { key: 'fast', label: 'Fast', min: 2, max: 200, w: 40 },
         { key: 'slow', label: 'Slow', min: 3, max: 400, w: 40 },
         { key: 'signal', label: 'Signal', min: 1, max: 100, w: 40 },
+        { key: 'sigColor', label: 'Signal color', kind: 'color' },
+        { key: 'histUp', label: 'Histogram up', kind: 'color' },
+        { key: 'histDn', label: 'Histogram down', kind: 'color' },
       ],
     },
     cvd: {
@@ -118,27 +184,36 @@
       // per-bar buying/selling pressure histogram + the running total
       // line, in its own sub-panel. Works on every market (crypto uses
       // real volume; forex/CFDs use the feed's estimated volume).
+      // v60.4 — line follows the candle ink, histogram follows the
+      // candle up/down colors; both customizable (Hist up / Hist down).
       pane: 'sub',
       defaults: {},
-      colorFor: (n) => PALETTE[(n + 4) % PALETTE.length],
+      colorFor: () => '',
       normalize: (it) => ({
         id: it.id || uid(), type: 'cvd', visible: it.visible !== false,
-        color: it.color || '#0ea5e9',
+        color: normCol(it.color, LEGACY_COLORS.cvd),
+        histUp: normCol(it.histUp, ''),
+        histDn: normCol(it.histDn, ''),
       }),
       name: () => 'CVD',
-      fields: [],
+      fields: [
+        { key: 'histUp', label: 'Hist up', kind: 'color' },
+        { key: 'histDn', label: 'Hist down', kind: 'color' },
+      ],
     },
     vwap: {
       // Task 52 — VWAP: session-anchored (UTC day) volume-weighted
       // average price with optional standard-deviation bands. Exact
       // running variance (Welford) so the bands never drift with
       // magnitude. Overlays the price pane.
+      // v60.4 — line follows the candle ink by default (was hardcoded
+      // pink); the existing color chip pins it when picked.
       pane: 'overlay',
       defaults: { bandMult: 0 },
-      colorFor: (n) => PALETTE[(n + 3) % PALETTE.length],
+      colorFor: () => '',
       normalize: (it) => ({
         id: it.id || uid(), type: 'vwap', visible: it.visible !== false,
-        color: it.color || '#e11d74',
+        color: normCol(it.color, LEGACY_COLORS.vwap),
         bandMult: clampF(it.bandMult, 0, 5, 0),
       }),
       name: (it) => 'VWAP' + (it.bandMult > 0 ? ' ±' + it.bandMult + 'σ' : ''),
@@ -146,16 +221,24 @@
     },
     vol: {
       // Task 52 — Volume: per-bar volume histogram colored by the bar's
-      // direction (up teal / down red), own sub-panel.
+      // direction, own sub-panel.
+      // v60.4 — up/down bars follow the LIVE candle colors (ink on
+      // light, ink on dark, user-palette aware) instead of traditional
+      // green/red; the Up / Down chips in the menu pin custom colors.
       pane: 'sub',
       defaults: {},
-      colorFor: (n) => PALETTE[(n + 5) % PALETTE.length],
+      colorFor: () => '',
       normalize: (it) => ({
         id: it.id || uid(), type: 'vol', visible: it.visible !== false,
-        color: it.color || '#6b7280',
+        color: normCol(it.color, LEGACY_COLORS.vol),
+        upCol: normCol(it.upCol, ''),
+        dnCol: normCol(it.dnCol, ''),
       }),
       name: () => 'Volume',
-      fields: [],
+      fields: [
+        { key: 'upCol', label: 'Up color', kind: 'color' },
+        { key: 'dnCol', label: 'Down color', kind: 'color' },
+      ],
     },
   };
 
@@ -185,7 +268,8 @@
     normalize: (it) => {
       const out = {
         id: it.id || uid(), type: 'custom', visible: it.visible !== false,
-        color: it.color || '#089981',
+        // v60.6 — theme-following default like the built-in studies
+        color: normCol(it.color, LEGACY_COLORS.custom),
         name: String(it.name || 'Custom').slice(0, 24) || 'Custom',
         formula: String(it.formula || 'close').slice(0, 240) || 'close',
       };
@@ -220,9 +304,10 @@
     pane: 'overlay',   // actual pane decided at rebuild (like custom)
     defaults: { name: 'JS study', code: JS_DEFAULT_CODE },
     colorFor: (n) => PALETTE[(n + 2) % PALETTE.length],
+    // v60.6 — theme-following default ('' = live candle ink)
     normalize: (it) => ({
       id: it.id || uid(), type: 'jsi', visible: it.visible !== false,
-      color: it.color || '#a06bff',
+      color: normCol(it.color, LEGACY_COLORS.jsi),
       name: String(it.name || 'JS study').slice(0, 28) || 'JS study',
       code: String(it.code || JS_DEFAULT_CODE).slice(0, 6000),
     }),
@@ -517,10 +602,6 @@
         return;
       }
       if (isNew) {
-        if (instances.length >= MAX_INSTANCES) {
-          toast('Indicator limit reached (' + MAX_INSTANCES + ')');
-          return;
-        }
         const it = newInstance('custom');
         it.name = name.value.trim() || 'Custom';
         it.formula = src;
@@ -675,10 +756,6 @@
   /** full-screen code editor (the small ƒx menu is too cramped for code) */
   function showJsEditor(inst) {
     const isNew = !inst;
-    if (isNew && instances.length >= MAX_INSTANCES) {
-      toast('Indicator limit reached (' + MAX_INSTANCES + ')');
-      return;
-    }
     const bd = document.createElement('div');
     bd.className = 'modal-backdrop jsed-backdrop';
     bd.innerHTML =
@@ -797,14 +874,24 @@
     for (const it of list) {
       if (!it || typeof it !== 'object' || !DEFS[it.type]) continue;
       out.push(DEFS[it.type].normalize(it));
-      if (out.length >= MAX_INSTANCES) break;
     }
     return out;
   }
   function load() {
     try {
       const v2 = JSON.parse(localStorage.getItem(LS_KEY) || 'null');
-      if (Array.isArray(v2)) return sanitize(v2);
+      if (Array.isArray(v2)) {
+        const out = sanitize(v2);
+        // v60.4 — persist the theme-follow migration right away (legacy
+        // hardcoded colors become '' = follow the theme) so the stored
+        // state matches what renders even before the first user change.
+        try {
+          if (JSON.stringify(out) !== JSON.stringify(v2)) {
+            localStorage.setItem(LS_KEY, JSON.stringify(out));
+          }
+        } catch (e2) { /* quota / private mode */ }
+        return out;
+      }
     } catch (e) { /* fall through to migration */ }
     // migrate v1 boolean toggles once
     const out = [];
@@ -974,10 +1061,12 @@
         addLine('bbU:' + it.id, 0, Object.assign({ color: hexToRgba(it.color, 0.75), lineWidth: 1, lineStyle: 3 }, NOISE));
         addLine('bbL:' + it.id, 0, Object.assign({ color: hexToRgba(it.color, 0.75), lineWidth: 1, lineStyle: 3 }, NOISE));
       } else if (it.type === 'vwap') {
-        addLine('vwap:' + it.id, 0, Object.assign({ color: it.color, lineWidth: 1.6 }, NOISE));
+        // v60.4 — '' color follows the live candle ink
+        addLine('vwap:' + it.id, 0, Object.assign({ color: it.color || ink(), lineWidth: 1.6 }, NOISE));
         if (it.bandMult > 0) {
-          addLine('vwapU:' + it.id, 0, Object.assign({ color: hexToRgba(it.color, 0.6), lineWidth: 1, lineStyle: 3 }, NOISE));
-          addLine('vwapL:' + it.id, 0, Object.assign({ color: hexToRgba(it.color, 0.6), lineWidth: 1, lineStyle: 3 }, NOISE));
+          const vcol = it.color || ink();
+          addLine('vwapU:' + it.id, 0, Object.assign({ color: rgba(vcol, 0.6), lineWidth: 1, lineStyle: 3 }, NOISE));
+          addLine('vwapL:' + it.id, 0, Object.assign({ color: rgba(vcol, 0.6), lineWidth: 1, lineStyle: 3 }, NOISE));
         }
       } else if (it.type === 'custom' && customPane.get(it.id) === 0) {
         addLine('custom:' + it.id, 0, Object.assign({ color: it.color, lineWidth: 1.5 }, NOISE));
@@ -986,7 +1075,13 @@
       }
     }
     const subs = instances.filter((it) => it.visible && DEFS[it.type].pane === 'sub');
-    for (const it of subs.slice(0, MAX_SUBPANES)) {
+    // v60.2 - adaptive sub-pane height: the more panels stack, the
+    // shorter each one renders, so the price pane always keeps the
+    // majority of the viewport no matter how many studies are on.
+    const subsTotal = subs.length + deferredCustoms.length + deferredJs.length;
+    const subPaneH = () =>
+      subsTotal <= 2 ? 118 : subsTotal <= 4 ? 92 : subsTotal <= 7 ? 68 : 48;
+    for (const it of subs) {
       if (it.type === 'rsi') {
         const s = addLine('rsi:' + it.id, pane, { color: it.color, lineWidth: 1.5, priceLineVisible: false, lastValueVisible: true });
         try {
@@ -997,48 +1092,52 @@
             }));
           }
           const panes = api().chart.panes();
-          if (panes[pane] && panes[pane].setHeight) panes[pane].setHeight(92);
+          if (panes[pane] && panes[pane].setHeight) panes[pane].setHeight(subPaneH());
         } catch (e) { /* ignore */ }
         pane++;
       } else if (it.type === 'macd') {
         try {
+          // v60.4 — line = candle ink unless pinned, signal derives from
+          // the line (or its own chip), histogram colors resolve at fill
+          const mcol = it.color || ink();
+          const scol = it.sigColor || rgba(mcol, 0.75);
           S['macdHist:' + it.id] = api().chart.addSeries(LightweightCharts.HistogramSeries, { priceLineVisible: false, lastValueVisible: false }, pane);
-          S['macd:' + it.id] = api().chart.addSeries(LightweightCharts.LineSeries, { color: it.color, lineWidth: 1.5, priceLineVisible: false, lastValueVisible: false }, pane);
-          S['macdSig:' + it.id] = api().chart.addSeries(LightweightCharts.LineSeries, { color: hexToRgba(it.color, 0.75), lineWidth: 1, priceLineVisible: false, lastValueVisible: false }, pane);
+          S['macd:' + it.id] = api().chart.addSeries(LightweightCharts.LineSeries, { color: mcol, lineWidth: 1.5, priceLineVisible: false, lastValueVisible: false }, pane);
+          S['macdSig:' + it.id] = api().chart.addSeries(LightweightCharts.LineSeries, { color: scol, lineWidth: 1, priceLineVisible: false, lastValueVisible: false }, pane);
           const panes = api().chart.panes();
-          if (panes[pane] && panes[pane].setHeight) panes[pane].setHeight(118);
+          if (panes[pane] && panes[pane].setHeight) panes[pane].setHeight(subPaneH());
         } catch (e) { /* ignore */ }
         pane++;
       } else if (it.type === 'vol') {
         try {
           S['vol:' + it.id] = api().chart.addSeries(LightweightCharts.HistogramSeries, { priceLineVisible: false, lastValueVisible: false }, pane);
           const panes = api().chart.panes();
-          if (panes[pane] && panes[pane].setHeight) panes[pane].setHeight(84);
+          if (panes[pane] && panes[pane].setHeight) panes[pane].setHeight(subPaneH());
         } catch (e) { /* ignore */ }
         pane++;
       } else if (it.type === 'cvd') {
         try {
           S['cvdHist:' + it.id] = api().chart.addSeries(LightweightCharts.HistogramSeries, { priceLineVisible: false, lastValueVisible: false }, pane);
-          S['cvd:' + it.id] = api().chart.addSeries(LightweightCharts.LineSeries, { color: it.color, lineWidth: 1.6, priceLineVisible: false, lastValueVisible: true }, pane);
+          S['cvd:' + it.id] = api().chart.addSeries(LightweightCharts.LineSeries, { color: it.color || ink(), lineWidth: 1.6, priceLineVisible: false, lastValueVisible: true }, pane);
           const panes = api().chart.panes();
-          if (panes[pane] && panes[pane].setHeight) panes[pane].setHeight(118);
+          if (panes[pane] && panes[pane].setHeight) panes[pane].setHeight(subPaneH());
         } catch (e) { /* ignore */ }
         pane++;
       }
     }
-    for (const it of deferredCustoms.slice(0, Math.max(0, MAX_SUBPANES - subs.length))) {
+    for (const it of deferredCustoms) {
       try {
         addLine('custom:' + it.id, pane, Object.assign({ color: it.color, lineWidth: 1.5 }, NOISE));
         const panes = api().chart.panes();
-        if (panes[pane] && panes[pane].setHeight) panes[pane].setHeight(72);
+        if (panes[pane] && panes[pane].setHeight) panes[pane].setHeight(subPaneH());
       } catch (e) { /* panes unsupported */ }
       pane++;
     }
-    for (const it of deferredJs.slice(0, Math.max(0, MAX_SUBPANES - subs.length - deferredCustoms.length))) {
+    for (const it of deferredJs) {
       try {
         addJsSeries(it, pane, jsiOut.get(it.id) || evalJs(it, barsNow));
         const panes = api().chart.panes();
-        if (panes[pane] && panes[pane].setHeight) panes[pane].setHeight(90);
+        if (panes[pane] && panes[pane].setHeight) panes[pane].setHeight(subPaneH());
       } catch (e) { /* panes unsupported */ }
       pane++;
     }
@@ -1107,7 +1206,7 @@
               pts.push({
                 time: bars[i].time, value: v,
                 color: (out.hist.colors && out.hist.colors[i]) ||
-                  (v >= 0 ? 'rgba(8,153,129,0.6)' : 'rgba(242,54,69,0.6)'),
+                  (v >= 0 ? rgba(cc().up, 0.6) : rgba(cc().down, 0.6)), // v60.4 — candle ink
               });
             }
           }
@@ -1156,7 +1255,10 @@
             if (!Number.isFinite(v) || !bars[i]) continue;
             pts.push({
               time: bars[i].time, value: v,
-              color: bars[i].close >= bars[i].open ? 'rgba(8,153,129,0.6)' : 'rgba(242,54,69,0.6)',
+              // v60.4 — candle ink up/down (theme + palette live)
+              color: bars[i].close >= bars[i].open
+                ? (it.upCol || rgba(cc().up, 0.6))
+                : (it.dnCol || rgba(cc().down, 0.6)),
             });
           }
           try { hs.setData(pts); } catch (e) { /* ignore */ }
@@ -1189,7 +1291,11 @@
           const pts = [];
           for (let i = 0; i < hist.length; i++) {
             if (hist[i] != null && bars[i]) {
-              pts.push({ time: bars[i].time, value: hist[i], color: hist[i] >= 0 ? 'rgba(8,153,129,0.6)' : 'rgba(242,54,69,0.6)' });
+              // v60.4 — candle ink up/down (theme + palette live)
+              pts.push({
+                time: bars[i].time, value: hist[i],
+                color: hist[i] >= 0 ? (it.histUp || rgba(cc().up, 0.6)) : (it.histDn || rgba(cc().down, 0.6)),
+              });
             }
           }
           try { hs.setData(pts); } catch (e) { /* ignore */ }
@@ -1240,7 +1346,8 @@
             if (bars[i]) {
               pts.push({
                 time: bars[i].time, value: delta[i],
-                color: delta[i] >= 0 ? 'rgba(8,153,129,0.6)' : 'rgba(242,54,69,0.6)',
+                // v60.4 — candle ink up/down (theme + palette live)
+                color: delta[i] >= 0 ? (it.histUp || rgba(cc().up, 0.6)) : (it.histDn || rgba(cc().down, 0.6)),
               });
             }
           }
@@ -1300,19 +1407,8 @@
     if (window.COREX.ui && COREX.ui.toast) COREX.ui.toast(msg, ms);
   }
 
-  function visibleSubCount() {
-    return instances.filter((it) => it.visible && DEFS[it.type].pane === 'sub').length;
-  }
-
   function addInstance(type) {
-    if (instances.length >= MAX_INSTANCES) {
-      toast('Indicator limit reached (' + MAX_INSTANCES + ')');
-      return;
-    }
-    if (DEFS[type].pane === 'sub' && visibleSubCount() >= MAX_SUBPANES) {
-      toast('Max ' + MAX_SUBPANES + ' sub-panels — hide or remove one first');
-      return;
-    }
+    // v60.2 - no caps: unlimited instances, unlimited panels
     instances.push(newInstance(type));
     save();
     renderMenu();
@@ -1376,21 +1472,41 @@
       const row = document.createElement('div');
       row.className = 'ind-row2' + (it.visible ? '' : ' off');
 
-      const color = document.createElement('input');
-      color.type = 'color';
-      color.className = 'ind-color';
-      color.value = it.color;
-      color.title = 'Color';
-      color.addEventListener('input', () => { it.color = color.value; save(); schedule(true); });
+      // v60.4 — the main line chip shows the RESOLVED color (empty =
+      // follows the theme); picking a color pins it. Volume hides this
+      // chip — its Up / Down pair below replaces it.
+      if (it.type !== 'vol') {
+        const color = document.createElement('input');
+        color.type = 'color';
+        color.className = 'ind-color';
+        color.value = it.color || ink();
+        color.title = 'Line color — resets to the theme colors';
+        color.setAttribute('aria-label', def.name(it) + ' — line color');
+        color.addEventListener('input', () => { it.color = color.value; save(); schedule(true); });
+        row.appendChild(color);
+      }
 
       const name = document.createElement('span');
       name.className = 'ind-name';
       name.textContent = def.name(it);
 
-      row.appendChild(color);
       row.appendChild(name);
 
       for (const f of def.fields) {
+        // v60.4 — color chip field (Up / Down / Signal …): shows the
+        // resolved color while it follows the theme, pins on pick
+        if (f.kind === 'color') {
+          const c = document.createElement('input');
+          c.type = 'color';
+          c.className = 'ind-color';
+          c.value = it[f.key] || (f.key === 'sigColor' ? (it.color || ink())
+            : /Up|up/.test(f.key) ? cc().up : cc().down);
+          c.title = f.label + ' — follows the candle colors until you pick';
+          c.setAttribute('aria-label', def.name(it) + ' — ' + f.label);
+          c.addEventListener('input', () => { it[f.key] = c.value; save(); schedule(true); });
+          row.appendChild(c);
+          continue;
+        }
         const num = document.createElement('input');
         num.type = 'number';
         num.className = 'ind-num' + (def.fields.length > 1 ? ' multi' : '');
@@ -1410,6 +1526,32 @@
           if (before !== def.name(it)) toast(before + ' → ' + def.name(it));
         });
         row.appendChild(num);
+      }
+
+      // v60.4 + v60.6 — reset-to-theme: clears the custom picks so the
+      // study follows the candle colors again. Covers Volume / MACD / CVD
+      // / VWAP and now RSI / custom / JS studies too (EMA + BB keep the
+      // rotating palette — multiple overlaid lines need distinct colors).
+      if (it.type === 'vol' || it.type === 'macd' || it.type === 'cvd' || it.type === 'vwap' ||
+          it.type === 'rsi' || it.type === 'custom' || it.type === 'jsi') {
+        const rst = document.createElement('button');
+        rst.type = 'button';
+        rst.className = 'ind-reset';
+        rst.textContent = '\u21BA';
+        rst.title = 'Reset colors — follow the theme again';
+        rst.setAttribute('aria-label', 'Reset ' + def.name(it) + ' colors to the theme');
+        rst.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          if (it.type === 'macd') { it.color = ''; it.sigColor = ''; it.histUp = ''; it.histDn = ''; }
+          else if (it.type === 'vol') { it.upCol = ''; it.dnCol = ''; }
+          else if (it.type === 'cvd') { it.color = ''; it.histUp = ''; it.histDn = ''; }
+          else { it.color = ''; }
+          save();
+          renderMenu();
+          schedule(true);
+          toast(def.name(it) + ' follows the theme colors again');
+        });
+        row.appendChild(rst);
       }
 
       if (it.type === 'custom' || it.type === 'jsi') {
@@ -1484,7 +1626,7 @@
 
     const note = document.createElement('div');
     note.className = 'ind-note';
-    note.textContent = 'Any periods, any colors, multiple instances — plus custom formulas (+ CUSTOM) and full JS studies (+ JS). Computed in your browser — works during bar replay too.';
+    note.textContent = 'Any periods, any colors, multiple instances — plus custom formulas (+ CUSTOM) and full JS studies (+ JS). Histograms follow the candle colors until you pick your own — \u21BA resets to the theme. Computed in your browser — works during bar replay too.';
     menu.appendChild(note);
     renderChips();
     syncIndCount();
@@ -1525,14 +1667,20 @@
   function toggleMenu(force) {
     const show = force !== undefined ? force : backdrop.hidden;
     backdrop.hidden = !show;
-    if (show) menu.hidden = false;
+    // v60.4 — re-render on open so the chips show the RESOLVED theme
+    // colors (a theme/palette switch while closed leaves stale values).
+    // flowui re-appends its section on the 'indmenu-rendered' emit.
+    if (show) { menu.hidden = false; renderMenu(); C.ui.escEnter(backdrop); }
+    else C.ui.escLeave(backdrop);
     btn.setAttribute('aria-expanded', String(show));
     btn.classList.toggle('active', show);
   }
   btn.addEventListener('click', (e) => { e.stopPropagation(); toggleMenu(); });
   backdrop.addEventListener('click', (e) => { if (e.target === backdrop) toggleMenu(false); });
   document.getElementById('ind-close').addEventListener('click', () => toggleMenu(false));
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !backdrop.hidden) toggleMenu(false); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !backdrop.hidden && C.ui.escIsTop(backdrop)) toggleMenu(false);
+  });
 
   /* Public clear-all — Tools window More menu "Clear studies" (Task 48). */
   C.indicators = {
@@ -1547,4 +1695,15 @@
 
   renderMenu();
   schedule(true);
+
+  // v60.4 — live theme follow: a palette repaint (Paint button drag) or
+  // a theme switch rebuilds the studies so '' (theme-following) colors
+  // re-resolve, and an open menu re-renders so its chips show the
+  // resolved colors again. Both events fire even when nothing else
+  // changed, hence the lastSig reset.
+  function indMenuThemeRefresh() {
+    if (!backdrop.hidden) renderMenu();
+  }
+  C.on('palette-changed', () => { lastSig = null; dirty = true; indMenuThemeRefresh(); });
+  C.on('theme-changed', () => { lastSig = null; dirty = true; indMenuThemeRefresh(); });
 })();

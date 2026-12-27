@@ -794,7 +794,10 @@
     if (replay) return; // replaying history — ignore live ticks
     if (k.id !== C.state.symbolId || k.tf !== C.state.tf) return;
     if (!bars.length) return;
-    updateLastBar({ time: k.time, open: k.open, high: k.high, low: k.low, close: k.close });
+    // v60.3 — volume rides along so the Volume / VWAP / CVD studies keep
+    // receiving live data between reloads
+    updateLastBar({ time: k.time, open: k.open, high: k.high, low: k.low, close: k.close,
+      volume: k.volume });
   });
 
   // yahoo symbols: build bars from polled quotes (intra-bar movement)
@@ -838,8 +841,10 @@
   // TASK 65 — OANDA recovery: when the broker feed answers again after a
   // bridged-fallback episode, reload so the chart shows real OANDA history
   // (and the seam bridge is gone) instead of broker + fallback mix.
+  // v60.7.1 — m.reset: the settings/tour access-unlock (or its removal)
+  // re-routes every feed; the active chart reloads its history in place.
   C.on('feed-mode-changed', (m) => {
-    if (m && m.id === C.state.symbolId && (m.mode === 'oanda' || m.repair)) load();
+    if (m && m.id === C.state.symbolId && (m.mode === 'oanda' || m.repair || m.reset)) load();
   });
 
   // Reset chart (toolbar button): fresh scale/zoom + reload fresh data

@@ -13,7 +13,7 @@
  * nothing runs until then) which talks to YOUR OS messenger account at
  * os-cloudflare.pages.dev with your own osk_ API key — end-to-end
  * encrypted, transcripts mirrored on-device. Close the mode and Pip goes
- * back to silence. See privacy.html §6 for the exact data flows.
+ * back to silence. See privacy.html section 6 for the exact data flows.
  * Storage: sessionStorage 'cx-pip-hello-1' (greeting per session) and
  * localStorage 'cx-pip-min' (closed via x) + 'cx-pip-pos' (dragged launcher
  * position, {x,y} viewport px) — nothing else. Conversation stays in memory
@@ -146,7 +146,7 @@
     { k: '/terms.html', h: 'Terms of service', s: 'The ground rules in plain language: nothing on CoreX — charts, ratings, news or any output — is financial advice; you alone decide what to trade; data can lag or break; and liability is limited to the maximum the law allows.',
       p: [['Privacy policy', '/privacy.html']] },
     { k: '/donate.html', h: 'Support CoreX', s: 'Donations keep the data feeds, hosting and development alive: Binance UID 738889588, on-chain USDT/USDC wallets with QR codes, or nsave. The page itself collects nothing — giving is voluntary and unlocks nothing.',
-      p: [['Transparency gate', '/transparency.html']] },
+      p: [['Transparency', '/transparency.html']] },
     { k: '/transparency.html', h: 'Gated transparency', s: 'Do not trust the words — audit the code. Anyone can review the full CoreX source under an identity-verified MOU with a publication duty: find a leak and it is yours to publish; find nothing and the clean review costs $100. Both outcomes get published.',
       p: [['Security doc', '/docs/security.html']] },
     { k: '/widgets', h: 'Widget catalog', s: 'The embeddable widgets catalog — live prices tiles and chart embeds you can drop into any site. This page is on its way; the chart\u2019s Share dialog already builds embed codes today.',
@@ -616,7 +616,7 @@
     if (osLoading) return Promise.resolve();
     showTyping();
     osLoading = true;
-    return import('/assets/js/os-messages.js?v=20261106e').then(function (mod) {
+    return import('/assets/js/os-messages.js?v=20261220a').then(function (mod) {
       osMod = mod;
       osLoading = false;
       hideTyping();

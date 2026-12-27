@@ -3,14 +3,24 @@
  * Market data layer.
  *  - OANDA (gold XAUUSD + forex EURUSD/GBPUSD/USDJPY): real broker candles
  *    proxied through api/oanda.php (same origin PHP), polled for realtime
- *    updates. TASK 65 — OANDA is ALWAYS the primary feed: the poll keeps
- *    running at its normal cadence even while the broker is failing (no
- *    immediate "feed down" state, no instant switchover), and the fallback
- *    (mapped Binance pair → Yahoo) only takes over after 30 s of
- *    CONTINUOUS failure. Fallback prices are seam-bridged onto the last
- *    real OANDA price (the chart never jumps pips at switchover), the
- *    broker is re-probed on EVERY poll cycle while bridged, and the chart
- *    hops back to real OANDA data the moment it answers.
+ *    updates. v60.7 — PUBLIC FEEDS BY DEFAULT (owner request): oanda-backed
+ *    markets load from the public chain (mapped Binance pair first, then
+ *    Yahoo) and the broker feed itself is reserved for devices that (a)
+ *    store their own OANDA API key (chart settings → Data source; the
+ *    personal token rides X-CX-Own-Key instead of the shared one), (b)
+ *    unlocked the default broker key with the owner's ACCESS PASSWORD —
+ *    verified server-side by api/passgate.php, which issues a stateless
+ *    HMAC token the client attaches as X-CX-Unlock (the plaintext lives
+ *    only with the owner, never in this bundle), or (c) view the public
+ *    EMBED chart, which keeps the broker feed as usual by design (the
+ *    homepage hero, markets, widgets and heatmap never touch data.js and
+ *    also stay on the relay as usual).
+ *    v60.7.1 — NO FALLBACK while the broker feed is active (owner rule,
+ *    closing the old XAUUSD switchover behavior): OANDA is the ONLY feed
+ *    for oanda-backed symbols on these devices. A broker failure holds
+ *    the last real bars, keeps re-probing on every poll cycle and shows
+ *    'Reconnecting…' — the chart never swaps to Binance/Yahoo until the
+ *    unlock or key is removed by the user.
  *  - Yahoo (gold futures GC, crude CL): proxied through api/yahoo.php,
  *    polled for realtime updates.
  *  - Binance crypto: SPOT pairs (BTCUSDT) show Binance SPOT prices;
@@ -114,12 +124,16 @@
   }
 
   function parseBinanceKlines(rows) {
+    // v60.3 — index 5 is the base-asset volume on every Binance kline row
+    // (spot + futures). Bars used to drop it, so the Volume / VWAP / CVD
+    // studies read `undefined` and rendered nothing at all.
     return rows.map((r) => ({
       time: Math.floor(Number(r[0]) / 1000),
       open: Number(r[1]),
       high: Number(r[2]),
       low: Number(r[3]),
       close: Number(r[4]),
+      volume: Number(r[5]) || 0,
     }));
   }
 
@@ -137,7 +151,11 @@
         const o = q.open && q.open[i], h = q.high && q.high[i];
         const l = q.low && q.low[i], c = q.close && q.close[i];
         if (o == null || h == null || l == null || c == null) continue;
-        bars.push({ time: ts[i], open: o, high: h, low: l, close: c });
+        // v60.3 — Yahoo carries per-bar volume for most instruments (null
+        // on a few indices) — keep it when present so Volume/VWAP work
+        const vol = (q.volume && q.volume[i] != null) ? Number(q.volume[i]) : undefined;
+        bars.push({ time: ts[i], open: o, high: h, low: l, close: c,
+          volume: (vol != null && Number.isFinite(vol)) ? vol : undefined });
       }
     }
     return {
@@ -188,7 +206,100 @@
     } catch (e) { ownHdrCache = null; }
     return ownHdrCache;
   }
-  const OWN_H = () => ({ headers: ownOandaHeaders() });
+  const OWN_H = () => {
+    const h = oandaAuthHeaders();
+    return h ? { headers: h } : {};
+  };
+
+  // v60.7.1 — broker-feed access token (api/passgate.php). The ACCESS
+  // PASSWORD is verified SERVER-side; the device stores only the issued
+  // HMAC token, which rides every oanda.php request as X-CX-Unlock.
+  // Device-local, never included in settings backups (see ui.js).
+  const UNLOCK_KEY = 'cx.oanda.unlock.v1';
+  let unlockTokCache;             // undefined = not read yet, null = none
+  function oandaUnlockToken() {
+    if (unlockTokCache !== undefined) return unlockTokCache;
+    unlockTokCache = null;
+    try {
+      const o = JSON.parse(localStorage.getItem(UNLOCK_KEY) || 'null');
+      if (o && o.token && (!o.exp || o.exp > Date.now())) {
+        unlockTokCache = String(o.token).slice(0, 128);
+      } else if (o && o.token) {
+        try { localStorage.removeItem(UNLOCK_KEY); } catch (e) { /* ignore */ }
+      }
+    } catch (e) { unlockTokCache = null; }
+    return unlockTokCache;
+  }
+  /** Settings/tour unlock + removal re-evaluates the cached verdict. */
+  function resetUnlockCache() { unlockTokCache = undefined; }
+  /** v60.7.1 — auth headers for oanda.php: the own-key headers when the
+   *  personal token is on, plus the unlock token when present. A NEW
+   *  object every call — the own-key getter caches its instance. */
+  function oandaAuthHeaders() {
+    const h = Object.assign({}, ownOandaHeaders() || {});
+    const t = oandaUnlockToken();
+    if (t) h['X-CX-Unlock'] = t;
+    return Object.keys(h).length ? h : null;
+  }
+  /** v60.7.1 — is the BROKER FEED active on this device? True when the
+   *  user rides their own OANDA key, unlocked the default broker key with
+   *  the access password, or is viewing the public embed (embeds keep the
+   *  broker feed as usual by design). While true there is NO fallback:
+   *  OANDA is the only feed for oanda-backed symbols. */
+  function brokerFeedOn() {
+    if (typeof window !== 'undefined' && window.__CX_EMBED__ === true) return true;
+    return hasOwnOandaKey() || !!oandaUnlockToken();
+  }
+
+  /** v60.7 — is a personal OANDA token stored + enabled? The broker feed
+   *  (loadOandaBars / the OANDA polls) runs for own-key devices, unlocked
+   *  devices and the embed (brokerFeedOn above); everyone else rides the
+   *  public chain (mapped Binance pair → Yahoo). */
+  function hasOwnOandaKey() {
+    const h = ownOandaHeaders();
+    return !!(h && h['X-CX-Own-On'] === '1');
+  }
+  /** v60.7 — the public path an oanda symbol rides when the BROKER FEED
+   *  is off (no own key, no access unlock, not the embed): 'binance'
+   *  (mapped proxy pair), 'yahoo', or null when the instrument has no
+   *  public feed at all (it then needs the key or the unlock). */
+  function publicModeOf(sym) {
+    if (brokerFeedOn()) return null;
+    if (sym.binanceSymbol) return 'binance';
+    if (sym.yahooSymbol) return 'yahoo';
+    return null;
+  }
+  /** v60.7.1 — the proxy REJECTED our unlock token (the owner rotated the
+   *  HMAC secret to revoke devices, or the local store was tampered):
+   *  drop the dead token, re-declare the public modes and re-route this
+   *  device on the spot instead of erroring forever. Returns true when
+   *  the message was the unlock rejection. */
+  function unlockRejected(msg) {
+    if (!/Invalid access token/i.test(String(msg || ''))) return false;
+    try { localStorage.removeItem(UNLOCK_KEY); } catch (e) { /* ignore */ }
+    resetUnlockCache();
+    for (const s of C.SYMBOLS) {
+      if (s.source !== 'oanda') continue;
+      const pm = publicModeOf(s);
+      if (pm) feed.oandaMode.set(s.id, pm);
+      else feed.oandaMode.delete(s.id);
+      feed.oandaDownSince.delete(s.id);
+    }
+    scheduleRebuild();
+    C.emit('feed-mode-changed', { id: C.state.symbolId, mode: 'public', reset: true });
+    return true;
+  }
+  /** v60.7 — one rail quote from the mapped Binance pair's 24h ticker
+   *  (same shape scheduleRebuild uses for the bridged active chart). */
+  async function binanceTickerQuote(sym) {
+    try {
+      const r = await binanceFetch('/ticker/24hr?symbol=' + encodeURIComponent(sym.binanceSymbol), 8000);
+      if (r.ok && r.json && r.json.lastPrice) {
+        emitQuote(sym.id, parseFloat(r.json.lastPrice), parseFloat(r.json.priceChangePercent), Date.now(),
+          { high: parseFloat(r.json.highPrice), low: parseFloat(r.json.lowPrice) });
+      }
+    } catch (e) { /* next cycle */ }
+  }
 
   async function loadOandaBars(sym, tf) {
     // NOTE: deliberately NOT gated by the OANDA circuit breaker — this path
@@ -201,8 +312,12 @@
     const r = await C.fetchJSON(url, 15000, OWN_H());
     if (!r.ok) throw new Error((r.json && r.json.error) || `OANDA error ${r.status}`);
     if (!r.json || !r.json.ok || !Array.isArray(r.json.candles)) throw new Error('Bad OANDA response');
+    // v60.3 — the proxy already passes OANDA's per-candle volume through
+    // (tick count — the standard volume estimate for forex/metals); keep
+    // it so the Volume / VWAP studies work on broker-fed charts too.
     return r.json.candles.map((c) => ({
       time: c.time, open: c.open, high: c.high, low: c.low, close: c.close,
+      volume: (c.volume != null && Number(c.volume) > 0) ? Number(c.volume) : undefined,
     }));
   }
 
@@ -234,11 +349,18 @@
     : rows;
 
   async function oandaFallbackChain(sym, tf) {
+    // v60.7.1 — belt under the suspenders: while the BROKER FEED is active
+    // (own key / access unlock / embed) the chart NEVER hands itself to a
+    // public feed. Callers gate themselves; this guards every path.
+    if (brokerFeedOn()) {
+      throw new Error('OANDA feed unavailable — no fallback while the broker feed is active');
+    }
     const seam = feed.oandaSeam.get(sym.id) || 0;
     const bf = await loadBinanceFallbackBars(sym, tf);
     if (bf) {
       feed.oandaMode.set(sym.id, 'binance');
       feed.recovered.set(sym.id, true); // next OANDA ok must rebuild the chart
+      C.emit('feed-mode-changed', { id: sym.id, mode: 'binance', pair: sym.binanceSymbol }); // v60.7 — disclose the path immediately (default-public loads too)
       return seamMapBars(bf, seam);
     }
     if (!sym.yahooSymbol) {
@@ -249,6 +371,7 @@
     }
     feed.oandaMode.set(sym.id, 'yahoo');
     feed.recovered.set(sym.id, true);
+    C.emit('feed-mode-changed', { id: sym.id, mode: 'yahoo', pair: 'Yahoo' }); // v60.7
     return seamMapBars(await loadYahooBars(sym, tf), seam);
   }
 
@@ -287,6 +410,11 @@
    *  poll until the bridge exists, then tell the chart to reload its
    *  history so the series picks up the corrected level. */
   async function engageFallback(sym, tfId) {
+    // v60.7.1 — NO FALLBACK while the broker feed is active (owner rule):
+    // broker-fed charts hold their last real bars and keep re-probing
+    // OANDA every cycle (the legend shows 'Reconnecting…'). The public
+    // default path dispatches directly and never reaches here.
+    if (brokerFeedOn()) return;
     const cur = feed.oandaMode.get(sym.id);
     if (cur === 'binance' || cur === 'yahoo') {
       if (feed.oandaSeam.get(sym.id) || feed.oandaLastPrice.get(sym.id) == null ||
@@ -377,9 +505,24 @@
 
     if (sym.source === 'oanda') {
       feed.yahooRange.delete(sym.id + ':' + tfId); // fresh history → older tracking resets
-      // TASK 60 — breaker open + not a user action: skip the doomed broker
-      // attempt entirely and ride the fallback chain (Binance map / Yahoo)
-      if (oandaCooling() && !honest) return oandaFallbackChain(sym, tf);
+      // v60.7 — PUBLIC FEEDS BY DEFAULT: without the own OANDA key OR the
+      // access unlock (chart settings → Data source) the broker feed is
+      // never contacted; the chart rides the public chain — mapped Binance
+      // pair first, then Yahoo — exactly the outage fallback chain, minus
+      // the seam (there was never an OANDA price to bridge from).
+      if (!brokerFeedOn()) {
+        if (!sym.binanceSymbol && !sym.yahooSymbol) {
+          throw new Error('No public data feed for ' + sym.id + ' — add your own OANDA API key or the access password in Chart settings → Data source');
+        }
+        return oandaFallbackChain(sym, tf);
+      }
+      // v60.7.1 — BROKER FEED, NO FALLBACK (owner rule): while the broker
+      // feed is active OANDA is the ONLY feed for this symbol. A
+      // breaker-open background load fails honestly instead of silently
+      // swapping to a public feed.
+      if (oandaCooling() && !honest) {
+        throw new Error('OANDA feed is cooling down — the broker feed has no fallback by design; retry in a moment');
+      }
       try {
         const bars = await loadOandaBars(sym, tf);
         oandaOk(sym.id);
@@ -388,9 +531,12 @@
         return bars;
       } catch (e) {
         if (!oandaSymLevel(e && e.message)) noteOandaFail();
-        // OANDA not configured / unreachable → Binance pair when mapped
-        // (real-time, more reliable), else transparent Yahoo fallback.
-        return oandaFallbackChain(sym, tf);
+        // v60.7.1 — a revoked/tampered unlock token heals: the device drops
+        // the dead token and re-routes to the public chain immediately.
+        if (unlockRejected(e && e.message)) return oandaFallbackChain(sym, tf);
+        // v60.7.1 — no fallback: the error propagates honestly. The 6 s
+        // poll keeps re-probing and the legend chip shows 'Reconnecting…'.
+        throw e;
       }
     }
 
@@ -474,7 +620,9 @@
     }
 
     if (sym.source === 'oanda') {
-      {
+      // v60.7.1 — BROKER-FED devices load older history from OANDA only;
+      // no public refill when the broker page is exhausted or failing.
+      if (brokerFeedOn()) {
         const g = OANDA_GRAN[tf.id];
         if (g) {
           try {
@@ -484,24 +632,28 @@
               noteOandaOk();
               return r.json.candles.map((c) => ({
                 time: c.time, open: c.open, high: c.high, low: c.low, close: c.close,
+                volume: (c.volume != null && Number(c.volume) > 0) ? Number(c.volume) : undefined,
               }));
             }
             // symbol-level failure must not extend the global breaker
             if (!oandaSymLevel(r.json && r.json.error)) noteOandaFail();
+            if (unlockRejected(r.json && r.json.error)) return [];   // v60.7.1 — token revoked: re-routed, stop here
           } catch (e) {
             if (!oandaSymLevel(e && e.message)) noteOandaFail();
+            if (unlockRejected(e && e.message)) return [];   // v60.7.1 — token revoked: re-routed, stop here
           }
         }
+        return [];   // v60.7.1 — no fallback while the broker feed is active
       }
-      // bridged (yahoo-mode) older history rides the same seam
-      const ySeam = feed.oandaMode.get(sym.id) === 'yahoo' ? (feed.oandaSeam.get(sym.id) || 0) : 0;
+      // PUBLIC default: the mapped Binance pair (binance-mode symbols are
+      // routed above) or Yahoo's range ladder.
       if (sym.binanceSymbol) {
         try {
           const r = await binanceFetch(`/klines?symbol=${encodeURIComponent(sym.binanceSymbol)}&interval=${tf.binance}&limit=1000&endTime=${beforeTime * 1000 - 1}`, 12000);
-          if (r.ok && Array.isArray(r.json)) return seamMapBars(parseBinanceKlines(r.json), ySeam);
+          if (r.ok && Array.isArray(r.json)) return parseBinanceKlines(r.json);
         } catch (e) { /* fall through to yahoo */ }
       }
-      return seamMapBars(await loadYahooOlder(sym, tf, beforeTime), ySeam);
+      return loadYahooOlder(sym, tf, beforeTime);
     }
 
     // pure yahoo source
@@ -624,8 +776,12 @@
 
   function emitKline(id, tf, b) {
     const seam = seamOffset(id);
-    if (seam) b = { time: b.time, open: b.open + seam, high: b.high + seam, low: b.low + seam, close: b.close + seam };
-    C.emit('kline', { id: id, tf: tf, time: b.time, open: b.open, high: b.high, low: b.low, close: b.close });
+    if (seam) b = { time: b.time, open: b.open + seam, high: b.high + seam, low: b.low + seam, close: b.close + seam,
+      volume: b.volume };
+    // v60.3 — volume rides the bus event too so live bars keep feeding
+    // the Volume / VWAP / CVD studies between full reloads
+    C.emit('kline', { id: id, tf: tf, time: b.time, open: b.open, high: b.high, low: b.low, close: b.close,
+      volume: b.volume });
   }
 
   function emitStatus() {
@@ -728,7 +884,7 @@
       const k = d.k;
       emitKline(sym.id, tfIdFromBinance(k.i), {
         time: Math.floor(k.t / 1000), open: parseFloat(k.o), high: parseFloat(k.h),
-        low: parseFloat(k.l), close: parseFloat(k.c),
+        low: parseFloat(k.l), close: parseFloat(k.c), volume: parseFloat(k.v) || 0,
       });
     }
   }
@@ -922,7 +1078,7 @@
     try {
       const sources = C.SYMBOLS.filter((x) =>
         x.binanceSymbol && x.source !== 'binance-fut' && (
-          (x.source === 'oanda' && feed.oandaMode.get(x.id) === 'binance') ||
+          (x.source === 'oanda' && (feed.oandaMode.get(x.id) === 'binance' || publicModeOf(x) === 'binance')) ||
           (x.source === 'binance-spot' && (small || x.watch || x.id === (active && active.id)))));
       for (const s of sources) {
         // TASK 70 — venue-fed active symbol is polled by the venue cycle
@@ -939,7 +1095,7 @@
           const row = r.json[r.json.length - 1];
           emitKline(active.id, tf.id, {
             time: Math.floor(Number(row[0]) / 1000), open: Number(row[1]), high: Number(row[2]),
-            low: Number(row[3]), close: Number(row[4]),
+            low: Number(row[3]), close: Number(row[4]), volume: Number(row[5]) || 0,
           });
         }
       }
@@ -982,7 +1138,7 @@
           const row = rows[rows.length - 1];
           emitKline(active.id, tf.id, {
             time: Math.floor(Number(row[0]) / 1000), open: Number(row[1]), high: Number(row[2]),
-            low: Number(row[3]), close: Number(row[4]),
+            low: Number(row[3]), close: Number(row[4]), volume: Number(row[5]) || 0,
           });
         }
       }
@@ -1350,6 +1506,7 @@
    *  reopens. A bridged fallback feed (crypto proxies trade 24/7) keeps
    *  its own cadence — only the OANDA request is gated. */
   async function pollOandaActive(sym, tfId) {
+    if (!brokerFeedOn()) return;   // v60.7 — public-feed default: never probe the broker without a key or unlock
     const ses = C.marketSession(sym.id);
     if (ses.closed) { oandaClosedTick(sym, tfId, ses); return; }
     if (feed.mktClosed.get(sym.id)) {
@@ -1418,6 +1575,9 @@
       }
     } catch (e) {
       if (!oandaSymLevel(e && e.message)) noteOandaFail();
+      // v60.7.1 — revoked token: the device just re-routed to the public
+      // chain (unlockRejected) — the public dispatch owns the poll now.
+      if (unlockRejected(e && e.message)) return;
       // TASK 65 — hold the broker feed through short hiccups; only a full
       // 30 s of continuous failures hands the chart to the bridged fallback
       // v52.2 — EXCEPT while the market is weekend-closed: a probe failure
@@ -1433,6 +1593,7 @@
    *  The current daily candle's close IS the live price, and its open
    *  gives us the day change %. */
   async function pollOandaQuote(sym) {
+    if (!brokerFeedOn()) return;   // v60.7 — public-feed default: rail quotes come from the public dispatch
     // v52.2 — weekend gate: the daily candle cannot move while closed.
     // Keep the rail seeded (a first visit during the close still gets
     // Friday's close + day open from the one allowed fetch) but refresh
@@ -1469,6 +1630,8 @@
       emitQuote(sym.id, last.close, chg, last.complete ? last.time * 1000 : Date.now(), { high: last.high, low: last.low });
     } catch (e) {
       if (!oandaSymLevel(e && e.message)) noteOandaFail();
+      // v60.7.1 — revoked token: re-routed; the public dispatch owns it now.
+      if (unlockRejected(e && e.message)) return;
       // 30 s grace, then the same bridged switchover the chart uses.
       // v52.2 — NOT while the market is weekend-closed: two failures 30 s
       // apart (one probe + one throttled quote) must not hand a closed
@@ -1530,7 +1693,8 @@
     const activeId = C.state.symbolId;
     return C.SYMBOLS.filter((s) => {
       if (s.source !== 'oanda' && s.source !== 'yahoo') return false;
-      if (s.source === 'oanda' && feed.oandaMode.get(s.id) === 'binance') return false; // Binance-fed now
+      if (s.source === 'oanda' &&
+          (feed.oandaMode.get(s.id) === 'binance' || publicModeOf(s) === 'binance')) return false; // Binance-fed now
       return small || s.watch || s.id === activeId;
     });
   }
@@ -1578,7 +1742,14 @@
       slice.forEach((s, i) => {
         setTimeout(() => {
           try {
-            if (s.source === 'oanda') pollOandaQuote(s);
+            if (s.source === 'oanda') {
+              // v60.7 — public-feed dispatch: mapped pair → Binance ticker,
+              // else Yahoo; only own-key users touch the broker rail quote
+              const pm = publicModeOf(s);
+              if (pm === 'binance') binanceTickerQuote(s);
+              else if (pm === 'yahoo') pollYahooSymbol(s, null, false);
+              else pollOandaQuote(s);
+            }
             else pollYahooSymbol(s, null, false);
           } catch (e) { /* never die */ }
         }, Math.min(i * 500, 6000));
@@ -1638,8 +1809,8 @@
     const sym = C.getSymbol(symId);
     if (!sym || sym.source !== 'oanda') return null;
     const mode = feed.oandaMode.get(sym.id);
-    if (mode === 'binance') return { mode: mode, pair: sym.binanceSymbol || '', seam: feed.oandaSeam.get(sym.id) || 0 };
-    if (mode === 'yahoo') return { mode: mode, pair: 'Yahoo', seam: feed.oandaSeam.get(sym.id) || 0 };
+    if (mode === 'binance') return { mode: mode, pair: sym.binanceSymbol || '', seam: feed.oandaSeam.get(sym.id) || 0, pub: !brokerFeedOn() };
+    if (mode === 'yahoo') return { mode: mode, pair: 'Yahoo', seam: feed.oandaSeam.get(sym.id) || 0, pub: !brokerFeedOn() };
     const since = feed.oandaDownSince.get(symId);
     if (since && (Date.now() - since) >= OANDA_GRACE_MS) return { mode: 'reconnecting', pair: '', seam: 0 };
     return null;
@@ -1647,6 +1818,15 @@
 
   C.data = {
     start() {
+      // v60.7 — public feeds by default: without an own OANDA key every
+      // oanda-backed symbol is declared on its public path up front, so
+      // the WS streams, REST fallbacks, rail dispatch and legend chip all
+      // treat it as Binance/Yahoo-fed from boot. The broker feed is never
+      // probed and its breaker never armed for these symbols.
+      for (const s of C.SYMBOLS) {
+        const pm = s.source === 'oanda' ? publicModeOf(s) : null;
+        if (pm) feed.oandaMode.set(s.id, pm);
+      }
       connectWS();
       startServerLoops();
       scheduleRebuild();
@@ -1664,7 +1844,12 @@
       let i = 0;
       for (const s of serverSources()) {
         setTimeout(() => {
-          if (s.source === 'oanda' && feed.oandaMode.get(s.id) !== 'yahoo') pollOandaQuote(s);
+          if (s.source === 'oanda') {
+            const pm = publicModeOf(s);
+            if (pm === 'binance') binanceTickerQuote(s);
+            else if (pm === 'yahoo') pollYahooSymbol(s, null, false);
+            else if (feed.oandaMode.get(s.id) !== 'yahoo') pollOandaQuote(s);
+          }
           else pollYahooSymbol(s, null, false);
         }, 400 * i++);
       }
@@ -1677,6 +1862,28 @@
       C.on('watch-changed', scheduleRebuild);
       C.on('catalog-changed', scheduleRebuild);
       C.on('symbols-changed', scheduleRebuild); // core-list add/remove/replace
+      // v60.7.1 — the settings/tour unlock + removal re-evaluates every
+      // oanda symbol's feed path in place: public modes are cleared (or
+      // restored) so the polls, rails and WS streams switch between the
+      // broker feed and the public chain on the next tick + rebuild.
+      C.oandaFeedChanged = function () {
+        resetUnlockCache();
+        for (const s of C.SYMBOLS) {
+          if (s.source !== 'oanda') continue;
+          if (brokerFeedOn()) {
+            feed.oandaMode.delete(s.id);
+          } else {
+            const pm = publicModeOf(s);
+            if (pm) feed.oandaMode.set(s.id, pm);
+            else feed.oandaMode.delete(s.id);
+          }
+          feed.oandaSeam.delete(s.id);
+          feed.recovered.set(s.id, true);   // next broker ok rebuilds the chart
+          feed.oandaDownSince.delete(s.id);
+        }
+        scheduleRebuild();
+        C.emit('feed-mode-changed', { id: C.state.symbolId, mode: brokerFeedOn() ? 'oanda' : 'public', reset: true });
+      };
     },
   };
 })();

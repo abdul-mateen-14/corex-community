@@ -119,7 +119,7 @@
     }
     panel.innerHTML =
       '<div class="wl-head"><span class="wl-title">Watchlist</span>' +
-      '<span class="wl-count">' + mine.length + '</span>' +
+      '<span class="wl-count"' + (mine.length >= 80 ? ' title="Watchlist limit reached — remove one to add more"' : '') + '>' + mine.length + '/80</span>' +
       '<button id="watch-add" class="wl-add' + (activeWatched ? ' on' : '') + '" type="button" aria-label="Toggle watchlist">' +
       (activeWatched ? '★' : '☆') + '</button></div>' +
       '<div class="wl-rows">' + html + '</div>';

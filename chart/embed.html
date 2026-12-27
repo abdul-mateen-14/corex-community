@@ -53,10 +53,11 @@
   <link rel="icon" type="image/x-icon" href="assets/favicon.ico?v=20261211a" data-cx-fav="ico" data-light="assets/favicon.ico?v=20261211a" data-dark="assets/favicon-dark.ico?v=20261211a" />
   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=20261211a" data-cx-fav="32" data-light="assets/favicon-32.png?v=20261211a" data-dark="assets/favicon-32-dark.png?v=20261211a" />
   <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png?v=20261211a" data-cx-fav="16" data-light="assets/favicon-16.png?v=20261211a" data-dark="assets/favicon-16-dark.png?v=20261211a" />
-  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=20261211a" data-cx-fav="touch" data-light="assets/apple-touch-icon.png?v=20261211a" data-dark="assets/apple-touch-icon-dark.png?v=20261211a" />
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=20261216a" data-cx-fav="touch" data-light="assets/apple-touch-icon.png?v=20261216a" data-dark="assets/apple-touch-icon-dark.png?v=20261211a" />
   <meta property="og:image" content="https://corex.site.je/assets/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:site_name" content="CoreX">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://corex.site.je/assets/img/og.jpg">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=20261211a" />
@@ -76,10 +77,12 @@
     } catch (e) { /* keep light default */ }
   })();
   </script>
-  <link rel="stylesheet" href="css/style.css?v=20261215a" />
+  <link rel="stylesheet" href="css/style.css?v=20261226a" />
   <script>if('serviceWorker' in navigator){try{addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}catch(e){}}</script>
 </head>
 <body class="embed">
+
+<noscript><div class="nojs-bar" role="alert">JavaScript is disabled — CoreX needs JavaScript for live charts, streaming prices and cloud sync. Please enable JavaScript in your browser settings.</div></noscript>
   <!-- ============================ SPLASH / LOADING SCREEN ============================ -->
   <div id="splash" aria-hidden="true">
     <div class="splash-inner">
@@ -123,10 +126,16 @@
 
   <script src="js/theme.js?v=20261213a" defer></script>
   <script src="vendor/lightweight-charts.standalone.production.js?v=20261016h" defer></script>
-  <script src="js/app.js?v=20261207a" defer></script>
-  <script src="js/data.js?v=20261207a" defer></script>
+  <script>
+  /* v60.7.1 — embeds keep the BROKER FEED (OANDA) as usual, by design:
+     data.js reads this flag at boot and runs the broker path (with no
+     public fallback) exactly like an own-key or unlocked device. */
+  window.__CX_EMBED__ = true;
+  </script>
+  <script src="js/app.js?v=20261221a" defer></script>
+  <script src="js/data.js?v=20261228a" defer></script>
   <script src="js/embed.js?v=20261016h" defer></script>
-  <script src="js/chart.js?v=20261211a" defer></script>
+  <script src="js/chart.js?v=20261221a" defer></script>
   <script>
   /* deferred scripts always finish before DOMContentLoaded fires,
      so COREX.data is fully initialised here - same order as before */

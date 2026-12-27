@@ -6,7 +6,7 @@
 <title>CoreX Features — the Complete Feature List of the Free, Open-Source Trading Terminal</title>
 <meta
   name="description"
-  content="Every CoreX feature, in full detail: hollow candlesticks, order flow footprint, 170-market screener, market heatmap, multi-chart layouts with per-pane indicators, 18 drawing tools with style templates and multiline text, trader labels (BOS, CHoCH and personal structure stamps), keyboard shortcuts, live shared charts, bring-your-own broker API, bar replay, paper trading, exchange trading, MT5 bridge, alerts, CoreX Cloud sync, Pip assistant, OS messaging, widgets, Android app and PWA. Free, open source, no account required."
+  content="Every CoreX feature, in full detail: hollow candlesticks, order flow footprint, 170-market screener, market heatmap, multi-chart layouts with per-pane indicators, unlimited indicators, drawings and custom studies, 18 drawing tools with style templates and multiline text, trader labels (BOS, CHoCH and personal structure stamps), keyboard shortcuts, live shared charts, bring-your-own broker API, bar replay, paper trading, exchange trading, MT5 bridge, alerts, CoreX Cloud sync, Pip assistant, OS messaging, widgets, Android app and PWA. Free, open source, no account required."
 >
 <meta
   property="og:title"
@@ -22,12 +22,16 @@
 <meta property="og:image" content="https://corex.site.je/assets/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CoreX">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://corex.site.je/assets/img/og.jpg">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png">
 <link rel="icon" type="image/png" sizes="48x48" href="/assets/img/favicon-48.png">
-<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
-<link rel="stylesheet" href="/assets/css/site.css?v=20261021c">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f3f5f9">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#07090e">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png?v=20261216a">
+<link rel="stylesheet" href="/assets/css/site.css?v=20261226a">
 <script>
 (function(){try{var t=localStorage.getItem('cx-site-theme');if(!t)t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();
 </script>
@@ -57,6 +61,12 @@
   .fx-cols { grid-template-columns: 1fr; }
   .fx-band { padding: 22px 18px; }
 }
+/* v60.2 - phones: the two short columns wrap instead of cramping */
+@media (max-width: 640px) {
+  .fx-table { font-size: 13px; }
+  .fx-table th, .fx-table td { padding: 8px 9px; }
+  .fx-table td:first-child { white-space: normal; min-width: 118px; }
+}
 body > section + section { margin-top: 34px; }
 #fx-hero .lead { max-width: 900px; }
 </style>
@@ -64,6 +74,8 @@ body > section + section { margin-top: 34px; }
   <link rel="manifest" href="/site.webmanifest">
 </head>
 <body>
+
+<noscript><div class="nojs-bar" role="alert">JavaScript is disabled — CoreX needs JavaScript for live charts, streaming prices and cloud sync. Please enable JavaScript in your browser settings.</div></noscript>
 
 <!-- ================= NAV ================= -->
 <header class="nav" id="siteNav">
@@ -73,15 +85,11 @@ body > section + section { margin-top: 34px; }
       <span>CoreX&nbsp;<small>Terminal</small></span>
     </a>
     <nav class="nav-links" id="navLinks">
-      <a href="/#markets">Markets</a>
-      <a href="/screener/">Screener</a>
-      <a href="/heatmap/">Heatmap</a>
-      <a href="/#features">Features</a>
-      <a href="/#open-source">Open source</a>
-      <a href="/#faq">FAQ</a>
-      <a href="/blog/">Blog</a>
-      <a href="/app">App</a>
-      <a href="/privacy.html">Privacy</a>
+      <a href="../features/" aria-current="page">Features</a>
+      <a href="../chart/">Terminal</a>
+      <a href="../screener/">Screener</a>
+      <a href="../blog/">Blog</a>
+      <a href="../app/">App</a>
     </nav>
     <div class="nav-actions">
       <button class="icon-btn" id="themeBtn" aria-label="Switch theme">
@@ -244,6 +252,7 @@ body > section + section { margin-top: 34px; }
             <li><b>Per-drawing line control</b> — width 1/2/3 and solid, dashed or dotted strokes for the 11 line-like tools (trend line, ray, arrow, channel, polyline, triangle, ellipse, rectangle, horizontal line, vertical line, pitchfork).</li>
             <li><b>Multiline text</b> — the text and text-box tools use a three-row editor: Enter inserts a newline, Ctrl/Cmd+Enter saves, up to 2,000 characters per note.</li>
             <li>Full recolor control, 1:1 drags that track finger or cursor, drawings keep <b>true time+price anchors</b> across timeframe switches and sessions, a drawings lock, and delete-all.</li>
+            <li><b>Unlimited drawings</b> — place as many drawings as the analysis needs; there is no cap on the number of objects on a chart, and every one of them syncs through Cloud and live shared charts.</li>
           </ul>
           <h3>Trader labels — one-click structure stamps</h3>
           <ul>
@@ -254,8 +263,9 @@ body > section + section { margin-top: 34px; }
         <div>
           <h3>Indicators (studies)</h3>
           <ul>
-            <li><b>26 studies</b> including EMA20/50, Bollinger Bands, RSI(14), MACD, VWAP and more — stack as many as you like, with per-study settings and one-click clearing.</li>
+            <li><b>26 studies</b> including EMA20/50, Bollinger Bands, RSI(14), MACD, VWAP and more — stack <b>as many as you like: the number of indicators on a chart is unlimited</b>, with per-study settings and one-click clearing.</li>
             <li>Study chips above the chart show what's active; layouts are remembered per device (and sync with Cloud, if enabled).</li>
+            <li><b>Unlimited custom indicators</b> — build your own with the <b>formula editor</b> (<code>ema(close,20) - ema(close,50)</code>, <code>rsi(close,14)</code>, ratios and more — no coding needed) or write a full <b>JS study</b> in plain JavaScript (up to 3 lines + histogram per study, helpers included). Name, color, save and stack as many custom studies as you want — <b>no cap</b> — and values far from the price range open their own panel automatically.</li>
           </ul>
           <h3>Multi-chart layouts</h3>
           <ul>
@@ -429,7 +439,7 @@ body > section + section { margin-top: 34px; }
           </ul>
           <h3>Why it beats subscription terminals</h3>
           <ul>
-            <li><b>$0 vs monthly plans</b> — no indicator, alert or speed tiers.</li>
+            <li><b>$0 vs monthly plans</b> — no indicator, alert or speed tiers; <b>indicators, drawings and custom studies are unlimited</b>.</li>
             <li><b>Your keys vs vendor-held keys</b> — orders signed on your device.</li>
             <li><b>No tracking vs analytics</b> — this site loads zero third-party scripts or fonts.</li>
             <li><b>Multi-source resilience vs feed-down = chart-down</b> — cached bridges keep the chart moving.</li>
@@ -468,8 +478,8 @@ body > section + section { margin-top: 34px; }
           <tr><td>Trend Finder &amp; News</td><td>Right sidebar tabs (mobile: bottom tabs).</td></tr>
           <tr><td>Watchlist</td><td>Pinned list in the instruments rail; follows you across market pages.</td></tr>
           <tr><td>Pip assistant &amp; OS Messages</td><td>Candlestick buddy, bottom-right of every page (disable: chart settings → Assistant).</td></tr>
-          <tr><td>Market Screener</td><td>screener — one page, 170 instruments.</td></tr>
-          <tr><td>Market Heatmap</td><td>heatmap — 24h treemap of four markets.</td></tr>
+          <tr><td>Market Screener</td><td><a href="/screener/">screener</a> — one page, 170 instruments.</td></tr>
+          <tr><td>Market Heatmap</td><td><a href="/heatmap/">heatmap</a> — 24h treemap of four markets.</td></tr>
           <tr><td>First-visit tour</td><td>Opens automatically on your first terminal visit; replay it from Tools → “…” → Welcome tour.</td></tr>
         </tbody>
       </table>
@@ -590,6 +600,7 @@ body > section + section { margin-top: 34px; }
         <a href="/app">Android app</a>
         <a href="/index.html#features">Features</a>
         <a href="/index.html#why">Why CoreX</a>
+        <a href="/index.html#vision">Vision</a>
       </div>
       <div class="foot-col">
         <h5>Resources</h5>
@@ -688,8 +699,8 @@ body > section + section { margin-top: 34px; }
   ]
 }
 </script>
-<script src="/assets/js/site.js?v=20261205a" defer></script>
-<script src="/assets/js/ai.js?v=20261109a" defer></script>
+<script src="/assets/js/site.js?v=20261226a" defer></script>
+<script src="/assets/js/ai.js?v=20261226a" defer></script>
 <script src="/assets/js/fork-banner.js" defer></script>
 </body>
 </html>

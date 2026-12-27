@@ -1128,6 +1128,17 @@ input, select { font-family: var(--font); }
     box-shadow: var(--glass-hi), 0 18px 44px -22px rgba(14, 18, 26, 0.35);
     padding: 6px;
     gap: 2px;
+    /* swipe-to-pocket needs the WHOLE vertical drag: without touch-action
+       none the browser claims the gesture for page scrolling and fires
+       pointercancel ~10px in — the 34px collapse threshold is never
+       reached (the "not collapsible" bug on real phones). Taps still
+       synthesize clicks and switch views normally. The global button
+       rule sets touch-action manipulation, which would otherwise
+       re-enable panning on every dock button. */
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
   }
   #mobile-tabs button {
     flex: 1;
@@ -1145,6 +1156,9 @@ input, select { font-family: var(--font); }
     letter-spacing: 0.02em;
     color: var(--text-2);
     transition: color 0.15s ease, background-color 0.15s ease;
+    /* keep panning disabled on the children too — the effective
+       touch-action is the chain intersection down to the scroller */
+    touch-action: none;
   }
   #mobile-tabs button.active {
     color: var(--text);
@@ -1768,7 +1782,7 @@ body.side-collapsed #side-toggle svg { transform: rotate(180deg); }
   font-size: 12px;
   border-bottom: 1px dashed var(--border);
 }
-.ind-row2.off .ind-name, .ind-row2.off .ind-num, .ind-row2.off .ind-color { opacity: 0.45; }
+.ind-row2.off .ind-name, .ind-row2.off .ind-num, .ind-row2.off .ind-color, .ind-row2.off .ind-reset { opacity: 0.45; }
 .ind-color {
   width: 24px;
   height: 24px;
@@ -1812,6 +1826,29 @@ body.side-collapsed #side-toggle svg { transform: rotate(180deg); }
   font-family: inherit;
 }
 .ind-del:hover { background: var(--chip); color: var(--down); }
+/* v60.4 — reset-to-theme button: ↺ clears the pinned colors so the
+   study follows the live candle colors again (ink + candle up/down) */
+.ind-reset {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 auto;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--text-2);
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  font-family: inherit;
+}
+.ind-reset:hover { background: var(--chip); color: var(--accent); }
+/* v60.4 — four-chip rows (MACD: line + signal + hist up/down) stay on
+   one line even on narrow phones: shrink the chips + gaps a touch */
+@media (max-width: 430px) {
+  .ind-row2 { gap: 4px; }
+  .ind-modal .ind-row2 .ind-color { width: 20px; height: 20px; }
+  .ind-modal .ind-row2 .ind-num.multi { width: 38px; }
+}
 .ind-add { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
 .ind-add button {
   height: 28px;
@@ -5268,6 +5305,9 @@ html.cx-viewer #theme-btn { display: inline-flex; }
 html.cx-viewer #rail,
 html.cx-viewer #side,
 html.cx-viewer #mobile-tabs,
+html.cx-viewer #nav-wheel,
+html.cx-viewer #nw-brand,
+html.cx-viewer #nw-tf-pop,
 html.cx-viewer #symbol-select,
 html.cx-viewer .alerts-wrap,
 html.cx-viewer .cat-tabs,
@@ -5404,9 +5444,233 @@ html[data-theme='dark'] #cx-ctx-menu { box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5
   }
 }
 body.cx-fs #dock-min-bar { display: none !important; }
+body.cx-fs #nav-wheel { display: none !important; }
+body.cx-fs #nw-tf-pop { display: none !important; }
+body.cx-fs #nw-brand { display: none !important; }
 @keyframes dockbar-pop {
   from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: none; }
+}
+
+/* ---- 1b) quick wheel — dock-slot control strip while pocketed ----
+   v59.10: the chart legend is REMOVED on phones (every ui.js-driven
+   page gets body.cx-nav-app; embed/heatmap never do, their legend
+   survives) and the pocketed state hides the header rows entirely, so
+   this floating scrollable strip carries the essentials in the dock's
+   slot: asset · timeframe · trade · cloud · bell · live share. It
+   exists ONLY on phones (media 900px) AND only while body.nav-dock-min
+   is set. The pocket pill stays at the left edge to restore the dock. */
+#nav-wheel { display: none; }
+#nw-brand { display: none; }
+@media (max-width: 900px) {
+  /* legend removed on phones for good — --lg-h collapses to 0px via the
+     chart.js ResizeObserver, so the flow HUD tucks up cleanly too */
+  body.cx-nav-app .legend { display: none !important; }
+  /* pocketed = immersive: both header rows + the category tab row hide
+     (cat-tabs lives inside the topbar) and the chart stretches into the
+     freed space — lightweight-charts autoSize resizes the canvas */
+  body.nav-dock-min #topbar { display: none; }
+  body.nav-dock-min #nav-wheel {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    position: fixed;
+    left: 92px;
+    right: 10px;
+    bottom: calc(30px + env(safe-area-inset-bottom, 0px));
+    height: 44px;
+    padding: 5px 8px;
+    z-index: 140;
+    background: var(--dock-bg);
+    border: 1px solid var(--glass-brd);
+    border-radius: 999px;
+    box-shadow: var(--glass-hi), 0 10px 26px -14px rgba(14, 18, 26, 0.4);
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-x;
+    overscroll-behavior-x: contain;
+    -webkit-user-select: none;
+    user-select: none;
+    animation: dockbar-pop 0.18s ease;
+  }
+  body.nav-dock-min #nav-wheel::-webkit-scrollbar { display: none; }
+  /* v60.1 — pocketed brand chip: with both header rows hidden while
+     pocketed, the CoreX logo + wordmark move onto the chart's top-left
+     (right of the drawing toolbar), like the header brand. The img
+     carries data-cx-logo + data-light/data-dark so theme.js swaps it on
+     every toggle exactly like the header tile; ui.js picks the current
+     theme's variant at creation. Inert — chart gestures pass through. */
+  body.nav-dock-min #nw-brand {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    position: fixed;
+    top: 8px;
+    left: 52px;
+    height: 30px;
+    padding: 0 11px 0 5px;
+    border-radius: 999px;
+    background: var(--dock-bg);
+    border: 1px solid var(--glass-brd);
+    box-shadow: var(--glass-hi), 0 8px 20px -12px rgba(14, 18, 26, 0.4);
+    z-index: 140;
+    pointer-events: none;
+    animation: dockbar-pop 0.18s ease;
+  }
+  #nw-brand img { width: 20px; height: 20px; border-radius: 6px; display: block; }
+  #nw-brand span {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.01em;
+    color: var(--text);
+    white-space: nowrap;
+  }
+  /* v60.2 - the brand chip is a CHART-page affordance: on the Symbols /
+     Trend / News views it would just cover their content, so ui.js
+     switchView()'s body[data-view] attribute gates it - pocketed on the
+     chart shows it, pocketed anywhere else hides it. */
+  body.nav-dock-min:not([data-view='chart']) #nw-brand { display: none !important; }
+  .nw-item {
+    position: relative;
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-height: 34px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: var(--text-2);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    -webkit-tap-highlight-color: transparent;
+    transition: color 0.15s ease, background-color 0.15s ease;
+  }
+  .nw-item:active { transform: scale(0.95); }
+  .nw-item svg { flex: 0 0 auto; }
+  .nw-asset {
+    background: var(--dock-active);
+    color: var(--text);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  }
+  html[data-theme='dark'] .nw-asset { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10); }
+  .nw-asset-id { font-weight: 800; }
+  .nw-tf-label { color: var(--text); }
+  .nw-sep { flex: 0 0 auto; width: 1px; height: 18px; background: var(--glass-brd); }
+  .nw-icon { width: 34px; padding: 0; }
+  .nw-badge {
+    position: absolute;
+    top: -2px;
+    right: -2px;
+    min-width: 15px;
+    height: 15px;
+    padding: 0 4px;
+    background: var(--down);
+    color: #fff;
+    font-size: 9.5px;
+    font-weight: 800;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .nw-badge[hidden] { display: none; }
+  /* v60.1 — popups adopted to body while pocketed: content-fit height
+     anchored just above the wheel strip. The old top:10px rule collided
+     with the phone sheet rule's bottom anchor — top + bottom together
+     stretch a fixed element edge to edge, so the cloud / share / bell
+     panels "became too big" in pocketed mode. top:auto restores
+     shrink-to-fit, the max-height cap keeps a tall share list scrolling
+     internally (overflow:auto from the phone rule), and the max-width
+     guard protects tiny phones from the injected 322/330px widths. */
+  body.nav-dock-min .alerts-panel {
+    top: auto;
+    height: auto;
+    bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+    max-height: min(58vh, calc(100vh - 170px));
+    max-width: calc(100vw - 16px);
+    z-index: 150;
+  }
+  body.nav-dock-min .trade-panel { z-index: 150; }
+  body.nav-dock-min .symbol-menu { z-index: 150; }
+}
+
+/* v60.1 - rotatable slots: the asset + timeframe chips flip through
+   their lists on a drag (vertical OR horizontal) or a wheel/trackpad
+   spin. touch-action none keeps both drag axes away from the strip's
+   pan-x scroll - drag ON a chip cycles it, drag on the gaps scrolls
+   the strip. v60.2 adds the page + market chips to both the gesture
+   claim and the roll animation below. */
+@media (max-width: 900px) {
+  .nw-asset, .nw-tf, .nw-page, .nw-cat { touch-action: none; }
+  .nw-item.nw-flash { animation: nwflash 0.3s ease; }
+  @keyframes nwflash {
+    0% { background: var(--dock-active); color: var(--text); transform: scale(0.93); }
+    100% { transform: none; }
+  }
+  /* v60.2 - slot-machine roll: the chip's label is wrapped in .nw-clip
+     (inline-block, overflow hidden) and the value span itself animates
+     in from the flip direction - down for next, up for previous - like
+     an odometer, instead of the old text-swap. Both keyframes settle
+     exactly at rest, so a lost animationend never leaves the label
+     displaced (class swap restarts cleanly on rapid flips). */
+  .nw-clip {
+    display: inline-block;
+    overflow: hidden;
+    line-height: 1.25;
+  }
+  .nw-roll { display: inline-block; will-change: transform, opacity; }
+  .nw-roll.r-next { animation: nwroll-next 0.24s cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+  .nw-roll.r-prev { animation: nwroll-prev 0.24s cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+  @keyframes nwroll-next {
+    from { transform: translateY(75%); opacity: 0; }
+    to { transform: none; opacity: 1; }
+  }
+  @keyframes nwroll-prev {
+    from { transform: translateY(-75%); opacity: 0; }
+    to { transform: none; opacity: 1; }
+  }
+}
+
+/* timeframe chooser for the quick wheel (mirror of the tf pills) */
+#nw-tf-pop {
+  position: fixed;
+  left: 10px;
+  right: 10px;
+  bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 0 12px 32px rgba(16, 24, 40, 0.18);
+  z-index: 150;
+}
+#nw-tf-pop[hidden] { display: none; }
+.nw-tf-chip {
+  flex: 1 0 auto;
+  min-width: 44px;
+  height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--chip);
+  color: var(--text-2);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  -webkit-tap-highlight-color: transparent;
+}
+.nw-tf-chip.active {
+  background: var(--dock-active, var(--chip));
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--accent, transparent);
 }
 
 /* ---- 2) drawing properties dock — capsule icon tabs ---- */
@@ -5560,4 +5824,343 @@ html[data-theme='dark'] .hub-strip .tool-btn.active { color: #0b0b0e; }
 }
 @media (prefers-reduced-motion: reduce) {
   body.nav-dock-min #dock-min-bar { animation: none; }
+  .nw-roll.r-next, .nw-roll.r-prev { animation: none; }
+}
+
+/* ==================================================================
+   v60.6 — terminal polish batch
+   1) draw grid labels  2) toast kind variants  3) pocket mini-legend
+   4) tools-FAB coach bubble  5) multi-chart pane error
+   ================================================================== */
+
+/* ---- 1) draw grid: icon + tiny label (parity with chart-type tiles) */
+.tw-grid .tool-btn {
+  flex-direction: column;
+  gap: 2px;
+  height: auto;
+  min-height: 42px;
+  padding: 4px 2px 3px;
+}
+.tw-grid .tool-btn svg { width: 14px; height: 14px; }
+.tw-grid .tool-btn .tb-label {
+  display: block;
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  color: inherit;
+  opacity: 0.75;
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---- 2) toast kind variants (global toast, ui.js C.ui.toast) */
+.toast-ok   { border-left: 3px solid #089981; }
+.toast-warn { border-left: 3px solid #eab308; }
+.toast-err  { border-left: 3px solid #f23645; }
+html[data-theme='light'] .toast-ok   { border-left-color: #0a8f78; }
+html[data-theme='light'] .toast-warn { border-left-color: #c98a06; }
+html[data-theme='light'] .toast-err  { border-left-color: #d91e3c; }
+
+/* ---- 3) pocket mini-legend — mirrors the (hidden) live legend nodes
+   so OHLC + bar-close countdown survive pocket mode on phones.
+   Lives one gap above the quick wheel, chart view only. */
+#pocket-mini { display: none; }
+@media (max-width: 900px) {
+  body.nav-dock-min[data-view='chart'] #pocket-mini {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    position: fixed;
+    left: 92px;
+    right: 10px;
+    /* v60.6b — lifted above the draw-hub strip (hub: bottom 92px + ~44px
+       tall); the OHLC row used to collide with the hub's labels */
+    bottom: calc(142px + env(safe-area-inset-bottom, 0px));
+    height: 26px;
+    padding: 0 12px;
+    z-index: 139;
+    border-radius: 999px;
+    background: var(--dock-bg);
+    border: 1px solid var(--glass-brd);
+    box-shadow: var(--glass-hi), 0 8px 20px -12px rgba(14, 18, 26, 0.4);
+    overflow: hidden;
+    white-space: nowrap;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--text-2);
+    pointer-events: none;
+    animation: dockbar-pop 0.18s ease;
+  }
+  #pocket-mini .pm-vals {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  #pocket-mini .pm-vals b { font-weight: 800; color: var(--text); }
+  #pocket-mini .pm-vals b.up, #pocket-mini .pm-vals .up { color: var(--up, #089981); }
+  #pocket-mini .pm-vals b.down, #pocket-mini .pm-vals .down { color: var(--down, #f23645); }
+  #pocket-mini .pm-count {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding-left: 9px;
+    border-left: 1px solid var(--glass-brd);
+    font-variant-numeric: tabular-nums;
+    color: var(--gold, #eab308);
+  }
+  #pocket-mini .pm-count[hidden] { display: none; }
+}
+
+/* ---- 4) one-time coach bubble on the pocketed tools FAB */
+.tw-coach {
+  position: absolute;
+  left: 6px;
+  top: -34px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: #1a1f2e;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  box-shadow: 0 10px 26px -10px rgba(14, 18, 26, 0.55);
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  pointer-events: none;
+  z-index: 60;
+}
+.tw-coach.show { opacity: 1; transform: translateY(0); }
+.tw-coach::after {
+  content: "";
+  position: absolute;
+  left: 20px;
+  bottom: -5px;
+  width: 10px;
+  height: 10px;
+  background: #1a1f2e;
+  transform: rotate(45deg);
+  border-radius: 2px;
+}
+
+/* ---- 5) multi-chart pane error — visible text instead of hover title */
+.mc-pane-err {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  top: 34px;
+  padding: 6px 9px;
+  border-radius: 8px;
+  background: rgba(242, 54, 69, 0.12);
+  border: 1px solid rgba(242, 54, 69, 0.4);
+  color: #f23645;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.4;
+  pointer-events: none;
+  z-index: 5;
+}
+html[data-theme='light'] .mc-pane-err { color: #c81e34; }
+
+/* ======================================================================
+   v60.6 nojs bar — no-JS notification appended by the marketing pass.
+   The markup lives in each chart page's <noscript> right after <body>
+   and is only rendered when JavaScript is off; kept here (not in
+   assets/css/site.css) because chart pages link THIS sheet, not site.css.
+   ====================================================================== */
+.nojs-bar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 9999;
+  background: #b3261e; color: #fff;
+  font-size: 13px; line-height: 1.45; font-weight: 600;
+  text-align: center; padding: 10px 16px;
+}
+
+/* ==========================================================================
+   v60.6-dx — position tool editor (drawings.js #pos-editor)
+   Floating panel that opens with a long / short position drawing: the two
+   zone color chips (profit / risk, ↺ = follow the theme again) and the
+   position calculator (levels, R:R, risk / lots / amount sizing modes).
+   Positioned by JS next to the shape, like .draw-toolbar; closes on ×,
+   Esc, outside pointerdown or selection change.
+   ========================================================================== */
+#pos-editor {
+  position: absolute;
+  z-index: 31;
+  width: 248px;
+  max-width: calc(100% - 8px);
+  padding: 10px 10px 9px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  box-shadow: 0 12px 30px -16px rgba(14, 18, 26, 0.45);
+  font-size: 11px;
+  color: var(--text);
+}
+#pos-editor[hidden] { display: none; }
+#pos-editor .pe-head { display: flex; align-items: center; gap: 6px; }
+#pos-editor .pe-title { font-weight: 700; font-size: 12px; }
+#pos-editor .pe-x {
+  margin-left: auto;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--text-2);
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+#pos-editor .pe-x:hover { background: var(--chip); color: var(--text); }
+#pos-editor .pe-sub {
+  margin: 10px 0 5px;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+#pos-editor .pe-crow { display: flex; align-items: center; gap: 7px; margin: 4px 0; }
+#pos-editor .pe-clab { flex: 1; min-width: 0; color: var(--text-2); font-weight: 600; }
+#pos-editor .pe-color {
+  width: 28px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: none;
+  cursor: pointer;
+}
+#pos-editor .pe-color::-webkit-color-swatch-wrapper { padding: 2px; }
+#pos-editor .pe-color::-webkit-color-swatch { border: 0; border-radius: 4px; }
+#pos-editor .pe-reset {
+  flex: none;
+  width: 24px;
+  height: 20px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: none;
+  color: var(--text-2);
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+#pos-editor .pe-reset:hover { color: var(--accent); border-color: var(--accent); }
+#pos-editor .pe-lvs {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 5px;
+  margin: 4px 0 6px;
+}
+#pos-editor .pe-lv {
+  min-width: 0;
+  padding: 4px 6px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--chip);
+}
+#pos-editor .pe-lv span {
+  display: block;
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+#pos-editor .pe-lv b {
+  display: block;
+  font-size: 10.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#pos-editor .pe-rr { display: flex; align-items: baseline; gap: 8px; margin: 2px 0 8px; }
+#pos-editor .pe-rr-big { font-size: 15px; font-weight: 800; letter-spacing: 0.01em; }
+#pos-editor .pe-rr-dist { font-size: 9.5px; color: var(--text-2); }
+#pos-editor .pe-modes { display: flex; gap: 4px; margin: 0 0 7px; }
+#pos-editor .pe-mode {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 2px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: none;
+  color: var(--text-2);
+  font-size: 9.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+#pos-editor .pe-mode.on {
+  border-color: var(--accent);
+  color: var(--text);
+  background: var(--chip);
+}
+#pos-editor .pe-row { display: flex; align-items: center; gap: 6px; margin: 4px 0 7px; }
+#pos-editor .pe-row[hidden] { display: none; }
+#pos-editor .pe-flab {
+  flex: none;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+#pos-editor .pe-num {
+  width: 72px;
+  min-width: 0;
+  padding: 4px 7px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--field);
+  color: var(--text);
+  font-size: 11px;
+  outline: none;
+}
+#pos-editor .pe-num:focus { border-color: var(--accent); }
+#pos-editor .pe-out {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 5px;
+}
+#pos-editor .pe-out > div {
+  min-width: 0;
+  padding: 4px 6px;
+  border: 1px dashed var(--border);
+  border-radius: 7px;
+}
+#pos-editor .pe-out span {
+  display: block;
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#pos-editor .pe-ccy { color: inherit; }   /* quote ccy inside the Risk / Reward labels */
+#pos-editor .pe-out b {
+  display: block;
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 640px) {
+  #pos-editor { left: 50% !important; transform: translateX(-50%); width: min(280px, 92vw); }
 }

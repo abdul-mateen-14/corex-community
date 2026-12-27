@@ -507,7 +507,7 @@ var __cxOsApi = (function () {
       '<button class="cx-os-act" id="cx-os-go" style="padding:9px 12px;font-size:12px">Connect</button>' +
       '<p class="cx-os-hint">No OS account yet? Create one at <a href="' + OS_APP + '" target="_blank" rel="noopener">os-cloudflare.pages.dev</a> — a handle and a password, nothing else. ' +
       'Developer docs: <a href="' + OS_DOCS + '" target="_blank" rel="noopener">/docs/</a>. ' +
-      'What this stores and sends: see <a href="/privacy.html" target="_blank" rel="noopener">Privacy</a> §6.</p>';
+      'What this stores and sends: see <a href="/privacy.html" target="_blank" rel="noopener">Privacy</a>, section 6.</p>';
     var inp = bodyEl.querySelector('#cx-os-key-in');
     var go = bodyEl.querySelector('#cx-os-go');
     function attempt() {

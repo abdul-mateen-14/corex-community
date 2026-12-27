@@ -416,13 +416,19 @@
       const key = Math.floor(b.time / bucketSeconds) * bucketSeconds;
       const ex = map.get(key);
       if (!ex) {
-        const nb = { time: key, open: b.open, high: b.high, low: b.low, close: b.close };
+        // v60.3 — volume survives aggregation (summed per bucket; stays
+        // undefined when the source has none, e.g. some Yahoo indices)
+        const nb = { time: key, open: b.open, high: b.high, low: b.low, close: b.close,
+          volume: (b.volume != null && Number.isFinite(Number(b.volume))) ? Number(b.volume) : undefined };
         map.set(key, nb);
         out.push(nb);
       } else {
         ex.high = Math.max(ex.high, b.high);
         ex.low = Math.min(ex.low, b.low);
         ex.close = b.close;
+        if (b.volume != null && Number.isFinite(Number(b.volume))) {
+          ex.volume = (ex.volume || 0) + Number(b.volume);
+        }
       }
     }
     out.sort((a, b) => a.time - b.time);

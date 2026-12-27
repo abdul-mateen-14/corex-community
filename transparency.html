@@ -10,12 +10,18 @@
 <meta property="og:image" content="https://corex.site.je/assets/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CoreX">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://corex.site.je/assets/img/og.jpg">
+<link rel="canonical" href="https://corex.site.je/transparency.html">
+<meta property="og:url" content="https://corex.site.je/transparency.html">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png">
 <link rel="icon" type="image/png" sizes="48x48" href="/assets/img/favicon-48.png">
-<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
-<link rel="stylesheet" href="/assets/css/site.css?v=20261021c">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f3f5f9">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#07090e">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png?v=20261216a">
+<link rel="stylesheet" href="/assets/css/site.css?v=20261226a">
 <script>
 (function(){try{var t=localStorage.getItem('cx-site-theme');if(!t)t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();
 </script>
@@ -88,6 +94,8 @@ body > section:last-of-type { margin-bottom: 34px; }
 </head>
 <body>
 
+<noscript><div class="nojs-bar" role="alert">JavaScript is disabled — CoreX needs JavaScript for live charts, streaming prices and cloud sync. Please enable JavaScript in your browser settings.</div></noscript>
+
 <!-- ================= NAV ================= -->
 <header class="nav" id="siteNav">
   <div class="wrap nav-inner">
@@ -96,15 +104,11 @@ body > section:last-of-type { margin-bottom: 34px; }
       <span>CoreX&nbsp;<small>Terminal</small></span>
     </a>
     <nav class="nav-links" id="navLinks">
-      <a href="/#features">Features</a>
-      <a href="/#editions">Editions</a>
-      <a href="/#open-source">Open source</a>
-      <a href="/#faq">FAQ</a>
+      <a href="/features/">Features</a>
+      <a href="/chart/">Terminal</a>
+      <a href="/screener/">Screener</a>
       <a href="/blog/">Blog</a>
-      <a href="/app">App</a>
-      <a href="/transparency.html">Transparency</a>
-      <a href="/privacy.html">Privacy</a>
-      <a href="/terms.html">Terms</a>
+      <a href="/app/">App</a>
     </nav>
     <div class="nav-actions">
       <button class="icon-btn" id="themeBtn" aria-label="Switch theme">
@@ -169,7 +173,7 @@ body > section:last-of-type { margin-bottom: 34px; }
       <div class="step">
         <div class="step-n">1</div>
         <h4>Official GitHub</h4>
-        <p>The official repositories live at <a href="https://github.com/abdul-mateen-14" target="_blank" rel="noopener"><b>github.com/abdul-mateen-14</b></a> — the same account already trusted with the CoreX Android app and CoreX Beta releases. CoreX ships <b>unminified</b>: every chart, indicator, trade panel and PHP proxy is readable as-is.</p>
+        <p>The official repositories live at <a href="https://github.com/abdul-mateen-14" target="_blank" rel="noopener"><b>github.com/abdul-mateen-14</b></a> — the same account already trusted with the CoreX Android app and CoreX Beta releases. The terminal source is the public <a href="https://github.com/abdul-mateen-14/corex-community" target="_blank" rel="noopener"><b>github.com/abdul-mateen-14/corex-community</b></a> repository (AGPL-3.0): clone it, audit it, self-host it — forks must present themselves as community forks and keep the CoreX branding (the repo's NOTICE has the rules). CoreX ships <b>unminified</b>: every chart, indicator, trade panel and PHP proxy is readable as-is.</p>
       </div>
       <div class="step">
         <div class="step-n">2</div>
@@ -189,7 +193,7 @@ body > section:last-of-type { margin-bottom: 34px; }
     </div>
     <div class="src-note reveal" id="licenses">
       <h4>Built on open source — the chart engine</h4>
-      <p>The charting engine CoreX renders with is <b>TradingView Lightweight Charts™ v5.2.1</b>, Copyright (c) 2026 TradingView, Inc., published by TradingView, Inc. under the <a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener">Apache License 2.0</a> (<a href="https://github.com/tradingview/lightweight-charts" target="_blank" rel="noopener">github.com/tradingview/lightweight-charts</a>). CoreX ships a <b>modified version</b> of it — the upstream license header is kept intact in the shipped file, the modifications (theming, multi-pane layouts, the drawing toolkit and the terminal code that drives the library) are part of the same public source, and the formal notice lives in the <a href="/terms.html">Terms of Service §9</a>.</p>
+      <p>The charting engine CoreX renders with is <b>TradingView Lightweight Charts™ v5.2.1</b>, Copyright (c) 2026 TradingView, Inc., published by TradingView, Inc. under the <a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener">Apache License 2.0</a> (<a href="https://github.com/tradingview/lightweight-charts" target="_blank" rel="noopener">github.com/tradingview/lightweight-charts</a>). CoreX ships a <b>modified version</b> of it — the upstream license header is kept intact in the shipped file, the modifications (theming, multi-pane layouts, the drawing toolkit and the terminal code that drives the library) are part of the same public source, and the formal notice lives in the <a href="/terms.html">Terms of Service, section 9</a>.</p>
       <p>That is the whole stack: one vendored open-source library, disclosed and auditable like everything else. It is served from the site itself and makes no third-party requests; TradingView does not sponsor or endorse CoreX; and everything layered on top of the engine — indicators, order flow, drawings, the trade panel, the server side — is written for CoreX and published unminified.</p>
     </div>
   </div>
@@ -252,7 +256,7 @@ body > section:last-of-type { margin-bottom: 34px; }
       </div>
       <div class="check">
         <svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg>
-        <div><div class="t">Third-party requests</div><div class="w">Zero by default. No analytics, no trackers, no ad networks, no CDN widgets — check every connection yourself. The single opt-in exception is Pip's Messages mode, which speaks only to your own OS account and only after you connect it (privacy policy §6).</div></div>
+        <div><div class="t">Third-party requests</div><div class="w">Zero by default. No analytics, no trackers, no ad networks, no CDN widgets — check every connection yourself. The single opt-in exception is Pip's Messages mode, which speaks only to your own OS account and only after you connect it (privacy policy, section 6).</div></div>
       </div>
       <div class="check">
         <svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg>
@@ -298,7 +302,7 @@ body > section:last-of-type { margin-bottom: 34px; }
     <div class="faq reveal">
       <details>
         <summary>Is all of CoreX open source now?</summary>
-        <div class="faq-a">Yes — the terminal you run and the server side that powers it are published for audit under the Aegis Ecosystem, with the official repositories on <a href="https://github.com/abdul-mateen-14" target="_blank" rel="noopener">github.com/abdul-mateen-14</a>. The code ships the same way the site does: plain, readable, unminified. What stays protected is the <b>brand</b>: the CoreX name, logo and the hosted corex.site.je deployments remain the author's.</div>
+        <div class="faq-a">Yes — the terminal you run and the server side that powers it are published for audit under the Aegis Ecosystem, with the official repositories on <a href="https://github.com/abdul-mateen-14" target="_blank" rel="noopener">github.com/abdul-mateen-14</a> — the terminal source itself is the public <a href="https://github.com/abdul-mateen-14/corex-community" target="_blank" rel="noopener">corex-community</a> repository, licensed AGPL-3.0. The code ships the same way the site does: plain, readable, unminified. What stays protected is the <b>brand</b>: the CoreX name, logo and the hosted corex.site.je deployments remain the author's.</div>
       </details>
       <details>
         <summary>Why did CoreX change from gated transparency to open source?</summary>
@@ -306,7 +310,7 @@ body > section:last-of-type { margin-bottom: 34px; }
       </details>
       <details>
         <summary>What is that os-cloudflare.pages.dev request I see in the log?</summary>
-        <div class="faq-a">That is <b>Pip's Messages mode</b> — the site's one opt-in door to the founder's separate end-to-end encrypted messenger, <b>OS</b>. It does not exist until you open Messages and paste your own OS API key; from then on, Pip talks <b>only</b> to os-cloudflare.pages.dev with your key: 1:1 messages are sealed in your browser (ECDH P-256 → AES-256-GCM) and the relay holds ciphertext it cannot read. Sign out inside the panel and the requests stop. The full wire format is public at <a href="https://os-cloudflare.pages.dev/docs/" rel="noopener">OS's developer docs</a>, and the data flows are itemised in <a href="/privacy.html">privacy policy §6</a>.</div>
+        <div class="faq-a">That is <b>Pip's Messages mode</b> — the site's one opt-in door to the founder's separate end-to-end encrypted messenger, <b>OS</b>. It does not exist until you open Messages and paste your own OS API key; from then on, Pip talks <b>only</b> to os-cloudflare.pages.dev with your key: 1:1 messages are sealed in your browser (ECDH P-256 → AES-256-GCM) and the relay holds ciphertext it cannot read. Sign out inside the panel and the requests stop. The full wire format is public at <a href="https://os-cloudflare.pages.dev/docs/" rel="noopener">OS's developer docs</a>, and the data flows are itemised in <a href="/privacy.html">privacy policy, section 6</a>.</div>
       </details>
       <details>
         <summary>Can I fork CoreX and run my own copy?</summary>
@@ -314,7 +318,7 @@ body > section:last-of-type { margin-bottom: 34px; }
       </details>
       <details>
         <summary>Is the chart engine CoreX's own code?</summary>
-        <div class="faq-a">The engine is TradingView's open-source <b>Lightweight Charts</b> library (Apache License 2.0) — CoreX ships a modified version of it and discloses that openly: the upstream license header is kept intact, the notice lives in the <a href="/terms.html">Terms of Service §9</a>, and the modifications are part of the same public source. Everything layered on top — indicators, order flow, drawings, the trade panel, the server side — is CoreX's own published code.</div>
+        <div class="faq-a">The engine is TradingView's open-source <b>Lightweight Charts</b> library (Apache License 2.0) — CoreX ships a modified version of it and discloses that openly: the upstream license header is kept intact, the notice lives in the <a href="/terms.html">Terms of Service, section 9</a>, and the modifications are part of the same public source. Everything layered on top — indicators, order flow, drawings, the trade panel, the server side — is CoreX's own published code.</div>
       </details>
       <details>
         <summary>How do I report a security finding?</summary>
@@ -357,6 +361,7 @@ body > section:last-of-type { margin-bottom: 34px; }
         <a href="/app">Android app</a>
         <a href="/index.html#features">Features</a>
         <a href="/index.html#why">Why CoreX</a>
+        <a href="/index.html#vision">Vision</a>
       </div>
       <div class="foot-col">
         <h5>Resources</h5>
@@ -384,8 +389,24 @@ body > section:last-of-type { margin-bottom: 34px; }
   </div>
 </footer>
 
-<script src="/assets/js/site.js?v=20261205a" defer></script>
-<script src="/assets/js/ai.js?v=20261109a" defer></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    { "@type": "Question", "name": "Is all of CoreX open source now?", "acceptedAnswer": { "@type": "Answer", "text": "Yes — the terminal you run and the server side that powers it are published for audit under the Aegis Ecosystem, with the official repositories on github.com/abdul-mateen-14 — the terminal source itself is the public corex-community repository, licensed AGPL-3.0. The code ships the same way the site does: plain, readable, unminified. What stays protected is the brand: the CoreX name, logo and the hosted corex.site.je deployments remain the author's." } },
+    { "@type": "Question", "name": "Why did CoreX change from gated transparency to open source?", "acceptedAnswer": { "@type": "Answer", "text": "The gated program (identity + MOU + $100 clean-review fee) existed for one reason: the server-side code was closed, so a reviewer needed privileged access. Open source removes that asymmetry — anyone can verify anything, any time, without asking permission. Trust me becomes check it yourself, which is what the whole page was always pointing at." } },
+    { "@type": "Question", "name": "What is that os-cloudflare.pages.dev request I see in the log?", "acceptedAnswer": { "@type": "Answer", "text": "That is Pip's Messages mode — the site's one opt-in door to the founder's separate end-to-end encrypted messenger, OS. It does not exist until you open Messages and paste your own OS API key; from then on, Pip talks only to os-cloudflare.pages.dev with your key: 1:1 messages are sealed in your browser (ECDH P-256 → AES-256-GCM) and the relay holds ciphertext it cannot read. Sign out inside the panel and the requests stop. The full wire format is public at OS's developer docs, and the data flows are itemised in privacy policy, section 6." } },
+    { "@type": "Question", "name": "Can I fork CoreX and run my own copy?", "acceptedAnswer": { "@type": "Answer", "text": "Yes — that is part of the deal. The stack is deliberately boring to host: plain HTML/CSS/JS with a handful of PHP endpoints, no build step. Keep the fork honest: it must be presented as a fork, not as corex.site.je or \"the\" CoreX, and it must not reuse the brand to impersonate the original. The official channels list is the identity check for anything claiming to be CoreX." } },
+    { "@type": "Question", "name": "Is the chart engine CoreX's own code?", "acceptedAnswer": { "@type": "Answer", "text": "The engine is TradingView's open-source Lightweight Charts library (Apache License 2.0) — CoreX ships a modified version of it and discloses that openly: the upstream license header is kept intact, the notice lives in the Terms of Service, section 9, and the modifications are part of the same public source. Everything layered on top — indicators, order flow, drawings, the trade panel, the server side — is CoreX's own published code." } },
+    { "@type": "Question", "name": "How do I report a security finding?", "acceptedAnswer": { "@type": "Answer", "text": "Message the founder on the official channels — X — @Abdul_MateenXAU or Binance Square — Abdul_Mateen — with the evidence. You are always free to publish first; disclosure through the official channel simply gets you a fast fix and public credit for the find." } },
+    { "@type": "Question", "name": "Where do I check if an account or site is really CoreX?", "acceptedAnswer": { "@type": "Answer", "text": "The Official channels section on the main page: the only official site is corex.site.je, announcements are verified only on Binance Square (Abdul_Mateen), X (@Abdul_MateenXAU) and Instagram (Abdul_Mateen.XAU), and the code lives only on github.com/abdul-mateen-14. Anything else, however similar it looks, is not CoreX." } }
+  ]
+}
+</script>
+
+<script src="/assets/js/site.js?v=20261226a" defer></script>
+<script src="/assets/js/ai.js?v=20261226a" defer></script>
 <script src="/assets/js/fork-banner.js" defer></script>
 </body>
 </html>

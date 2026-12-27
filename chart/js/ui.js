@@ -13,12 +13,14 @@
   // then only renders the shared topbar/chart plumbing.
   const IS_CAT = !!(document.body && document.body.dataset && document.body.dataset.page === 'category');
 
-  // toast helper (used by other modules)
+  // toast helper (used by other modules). v60.6 — kind variants: 'ok' /
+  // 'warn' / 'err' tint the toast border+ink so confirmations, warnings
+  // and failures read differently at a glance.
   const toastsEl = document.getElementById('toasts');
   C.ui = {
-    toast: function (msg, ms) {
+    toast: function (msg, ms, kind) {
       const div = document.createElement('div');
-      div.className = 'toast';
+      div.className = 'toast' + (kind ? ' toast-' + kind : '');
       div.textContent = msg;
       toastsEl.appendChild(div);
       setTimeout(() => { div.classList.add('show'); }, 10);
@@ -29,6 +31,26 @@
     },
   };
   const toast = C.ui.toast;
+
+  // ------------------------------------------------------------------
+  // v60.6 — overlay stack (topmost-only Escape). Every modal / floating
+  // layer registers itself while open; each module's own Esc handler
+  // then acts ONLY when its layer is the topmost entry, so stacked
+  // surfaces (palette inside More tools, tf popup over the wheel,
+  // snapshot over fullscreen) stop closing everything at once.
+  // Drawing-cancel Esc (drawings.js) stays independent on purpose.
+  // ------------------------------------------------------------------
+  C.ui.escReg = [];
+  C.ui.escEnter = function (el) {
+    this.escReg = this.escReg.filter((r) => r !== el);
+    this.escReg.push(el);
+  };
+  C.ui.escLeave = function (el) {
+    this.escReg = this.escReg.filter((r) => r !== el);
+  };
+  C.ui.escIsTop = function (el) {
+    return this.escReg.length > 0 && this.escReg[this.escReg.length - 1] === el;
+  };
 
   // ------------------------------------------------------------------
   // Symbol dropdown (top bar) + rail
@@ -465,6 +487,7 @@
       b.className = 'tf-pill';
       b.textContent = tf.label;
       b.dataset.tf = tf.id;
+      b.title = 'Switch to the ' + tf.label + ' timeframe';
       b.setAttribute('role', 'radio');
       b.addEventListener('click', () => C.setTf(tf.id));
       tfGroup.appendChild(b);
@@ -598,14 +621,18 @@
     ['L', 'Trader labels — stamp BOS · CHoCH · your own tags'],
     ['Delete / Backspace', 'Delete the selected drawing'],
     ['Double-click drawing', 'Delete it'],
-    ['Esc', 'Cancel drawing / close panels'],
+    ['Esc', 'Cancel drawing / close the top panel'],
     ['Ctrl + Shift + R', 'Reset chart — auto scale, zoom, fresh data'],
     ['Alt + F', 'Fit all data'],
     ['Alt + R', 'Jump to realtime'],
     ['Alt + S', 'Snapshot the chart'],
     ['Alt + F11', 'Chart fullscreen'],
+    ['← / → (replay)', 'Step back / forward through replayed bars'],
+    ['/', 'Search symbols (market pages)'],
     ['Right-click chart', 'Quick menu — alert · horizontal / vertical line · colors · watermark · reset'],
     ['Right-click price scale', 'Fit all data · Jump to realtime · Reset chart'],
+    ['Pocket wheel', 'Scroll or drag the wheel to rotate · tap a chip to open'],
+    ['Dock swipe', 'Swipe the dock down to pocket · tap the bar to restore'],
     ['?', 'This guide'],
   ];
   function openKeysModal() {
@@ -627,11 +654,15 @@
         '<p class="keys-note">Shortcuts are ignored while typing in an input. Everything also works by mouse and touch.</p>' +
         '</div></div>';
       document.body.appendChild(keysBd);
-      keysBd.addEventListener('click', (e) => { if (e.target === keysBd) keysBd.hidden = true; });
-      document.getElementById('keys-close').addEventListener('click', () => { keysBd.hidden = true; });
-      document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && keysBd && !keysBd.hidden) keysBd.hidden = true; });
+      const closeKeys = () => { keysBd.hidden = true; C.ui.escLeave(keysBd); };
+      keysBd.addEventListener('click', (e) => { if (e.target === keysBd) closeKeys(); });
+      document.getElementById('keys-close').addEventListener('click', closeKeys);
+      document.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Escape' && keysBd && !keysBd.hidden && C.ui.escIsTop(keysBd)) closeKeys();
+      });
     }
     keysBd.hidden = false;
+    C.ui.escEnter(keysBd);
   }
 
   // ---- price-scale right-click menu (v54.2) — Fit all data · Jump to
@@ -929,7 +960,10 @@
       '<div class="set-row"><span>Account ID</span><input id="set-own-acct" type="text" style="width:158px" placeholder="101-004-1234567-1" autocomplete="off" spellcheck="false" /></div>' +
       '<div class="set-row"><span>API token</span><input id="set-own-key" type="password" style="width:158px" placeholder="personal access token" autocomplete="new-password" /></div>' +
       '<div class="set-row" style="justify-content:flex-end"><button type="button" id="set-own-test" class="btn-ghost">Test connection</button></div>' +
-      '<div class="set-note">Charts and live prices work for everyone with zero setup — CoreX relays OANDA / Binance / Yahoo for the whole site. Plug in your OWN OANDA v20 token only if you want your metals + forex feed to ride your personal API quota instead of the shared one (handy when the site is busy). Crypto needs no key; stocks &amp; indices ride Yahoo. The token stays in this browser and travels only to the same-origin proxy at request time — it is never stored server-side and never included in backups.</div>' +
+      '<div class="set-note">Charts and live prices work for everyone with zero setup — no keys required. Plug in your OWN OANDA v20 token only if you want your metals + forex feed to ride your personal API quota instead of the shared one (handy when the site is busy). Crypto needs no key; stocks &amp; indices ride Yahoo. The token stays in this browser and travels only to the same-origin proxy at request time — it is never stored server-side and never included in backups.</div>' +
+      '<div class="set-row" style="margin-top:10px"><span>Default broker feed — access password</span><input id="set-unlock-pass" type="password" style="width:158px" placeholder="owner access password" autocomplete="new-password" /></div>' +
+      '<div class="set-row" style="justify-content:flex-end"><button type="button" id="set-unlock-off" class="btn-ghost" hidden>Remove unlock</button><button type="button" id="set-unlock" class="btn-ghost">Unlock broker feed</button></div>' +
+      '<div class="set-note">Have an access password from the site owner? Enter it once to enable the default OANDA broker feed on this device — no API key needed. The password is checked server-side and never stored here; only an anonymous token is kept on this device, and it is never included in backups.</div>' +
       '</div>' +
       '<div class="set-sec" id="set-fpsec"><h4>Order flow</h4>' +
       '<label class="set-row"><span>Order flow overlay</span><input type="checkbox" id="set-fp-on" /></label>' +
@@ -1015,6 +1049,16 @@
         setBd.querySelector('#set-own-acct').value = own.acct || '';
         setBd.querySelector('#set-own-key').value = own.key || '';
       })();
+      // v60.7.1 — access-unlock state: label + remove-button visibility
+      (() => {
+        let un = null;
+        try { un = JSON.parse(localStorage.getItem('cx.oanda.unlock.v1') || 'null'); } catch (e) { un = null; }
+        const on = !!(un && un.token && (!un.exp || un.exp > Date.now()));
+        const offBtn = setBd.querySelector('#set-unlock-off');
+        if (offBtn) offBtn.hidden = !on;
+        const ub = setBd.querySelector('#set-unlock');
+        if (ub) ub.textContent = on ? 'Unlocked — broker feed active' : 'Unlock broker feed';
+      })();
       setBd.querySelector('#set-wm').checked = C.chartApi.watermarkVisible();
       setBd.querySelector('#set-fponly').checked =
         C.chartApi.candlesHidden ? C.chartApi.candlesHidden() : false;
@@ -1046,10 +1090,12 @@
       syncFlowUI();
     }
 
-    const closeSettings = () => { setBd.hidden = true; };
+    const closeSettings = () => { setBd.hidden = true; C.ui.escLeave(setBd); };
     setBd.querySelector('#set-close').addEventListener('click', closeSettings);
     setBd.addEventListener('click', (e) => { if (e.target === setBd) closeSettings(); });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !setBd.hidden) closeSettings(); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !setBd.hidden && C.ui.escIsTop(setBd)) closeSettings();
+    });
 
     // v59 — theme switching moved here from the header: the Settings gear
     // carries a Light / Dark segmented control (the header pill remains
@@ -1150,7 +1196,7 @@
       // JSON was an oversharing trap. Keys stay device-local.
       const dump = {};
       for (const k of corexKeys()) {
-        if (k === 'cx.trade.accounts' || k === 'cx.oanda.own.v1') continue;   // v54 — own OANDA token stays device-local too
+        if (k === 'cx.trade.accounts' || k === 'cx.oanda.own.v1' || k === 'cx.oanda.unlock.v1') continue;   // v54/v60.7.1 — own OANDA token + access unlock stay device-local too
         try { dump[k] = localStorage.getItem(k); } catch (e) { /* skip */ }
       }
       dump.__corex_backup = { v: 1, at: new Date().toISOString(), href: location.pathname, note: 'trading API keys not included' };
@@ -1240,6 +1286,50 @@
       }
       btn.disabled = false;
     });
+    // v60.7.1 — access-password unlock of the default OANDA broker feed.
+    // The password is verified SERVER-side (api/passgate.php — the check
+    // runs against a hash; the plaintext is stored nowhere in the site).
+    // Only the issued anonymous token lands on this device, attached to
+    // oanda.php requests as X-CX-Unlock. Excluded from settings backups
+    // (same exclusion as the own OANDA token below).
+    setBd.querySelector('#set-unlock').addEventListener('click', async () => {
+      const btn = setBd.querySelector('#set-unlock');
+      const inp = setBd.querySelector('#set-unlock-pass');
+      const pass = ((inp && inp.value) || '').trim();
+      if (!pass) { toast('Enter the access password first'); if (inp) inp.focus(); return; }
+      btn.disabled = true;
+      try {
+        const r = await fetch(C.apiBase + 'passgate.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ pass: pass }),
+          cache: 'no-store',
+        });
+        const j = await r.json().catch(() => null);
+        if (j && j.ok && j.token) {
+          try { localStorage.setItem('cx.oanda.unlock.v1', JSON.stringify({ token: String(j.token).slice(0, 128), at: Date.now() })); } catch (e) { /* quota */ }
+          if (inp) inp.value = '';
+          toast('Broker feed unlocked — metals & forex return to live OANDA data on this device');
+          if (C.oandaFeedChanged) C.oandaFeedChanged();   // feeds + active chart switch in place
+          syncSettingsUI();
+        } else {
+          toast((j && j.error) || ('Unlock failed — HTTP ' + r.status));
+        }
+      } catch (err) {
+        toast('Unlock failed — ' + (err.message || 'network'));
+      }
+      btn.disabled = false;
+    });
+    setBd.querySelector('#set-unlock-off').addEventListener('click', () => {
+      try { localStorage.removeItem('cx.oanda.unlock.v1'); } catch (e) { /* ignore */ }
+      toast('Unlock removed — this device is back on the standard feeds');
+      if (C.oandaFeedChanged) C.oandaFeedChanged();
+      syncSettingsUI();
+    });
+    // Enter in the password field submits the unlock (no form here)
+    setBd.querySelector('#set-unlock-pass').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); setBd.querySelector('#set-unlock').click(); }
+    });
     setBd.querySelector('#set-wm').addEventListener('change', (e) => {
       C.chartApi.setWatermarkVisible(e.target.checked);
       toast(e.target.checked ? 'Watermark shown' : 'Watermark hidden');
@@ -1293,6 +1383,7 @@
     gear.addEventListener('click', () => {
       syncSettingsUI();
       setBd.hidden = false;
+      C.ui.escEnter(setBd);
     });
   }
 
@@ -1348,6 +1439,10 @@
     dockBar.innerHTML =
       '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 19V5m0 0l-5.5 5.5M12 5l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     document.body.appendChild(dockBar);
+    // v59.10 — marks the ui.js-driven app pages (terminal + categories).
+    // style.css uses it to remove the chart legend on phones; embed/heatmap
+    // never load ui.js so their legends survive untouched.
+    document.body.classList.add('cx-nav-app');
     // tap-through guard (TASK 61 pattern): a swipe that pockets the dock
     // leaves the pocket bar (or fresh chrome) under the finger, and the
     // gesture's own synthesized click would instantly undo the toggle.
@@ -1361,6 +1456,7 @@
     function applyNavDock() {
       document.body.classList.toggle('nav-dock-min', navMin);
       dockBar.setAttribute('aria-expanded', navMin ? 'false' : 'true');
+      if (!navMin) wheelRelease(); // dock back — adopted popups go home
     }
     function setNavDock(min) {
       if (navMin !== !!min) navSwallow = Date.now() + 500;
@@ -1373,24 +1469,653 @@
       setNavDock(false);
       toast('Navigation back — swipe down on the dock to pocket it again', 2400);
     });
-    // downward swipe = pocket (touch only — a plain tap still switches
-    // views; the threshold needs a real vertical drag)
-    let nvX = 0, nvY = 0, nvOn = false, nvHit = false;
-    navDock.addEventListener('pointerdown', (e) => {
-      if (e.pointerType !== 'touch') return;
-      nvX = e.clientX; nvY = e.clientY; nvOn = true; nvHit = false;
+
+    // ----------------------------------------------------------------
+    // v59.10 — quick wheel: a floating scrollable strip that lives in
+    // the dock's slot while the dock is pocketed. Order: asset ·
+    // timeframe · trade · cloud · bell · live share. With the legend
+    // removed on phones (body.cx-nav-app .legend) and the header rows
+    // hidden while pocketed (body.nav-dock-min #topbar), these six are
+    // the only controls left — each item proxies the real header
+    // control (deferred click, same pattern as the Tools drawer) and
+    // its popup is adopted to <body> while pocketed so the hidden
+    // topbar cannot clip it. trade.js already re-homes its own panel
+    // on phones, so the trade panel is NOT adopted here.
+    // ----------------------------------------------------------------
+    const wheel = document.createElement('nav');
+    wheel.id = 'nav-wheel';
+    wheel.className = 'nav-wheel';
+    wheel.setAttribute('role', 'toolbar');
+    wheel.setAttribute('aria-label', 'Quick wheel - symbol, timeframe, trade, cloud, alerts, share, pages, markets');
+    const NW_ICONS = {
+      caret: '<svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+      clock: '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 7.4V12l3 1.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>',
+      trade: '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 17V7m0 10l-3.2-3.2M7 17l3.2-3.2M17 7v10m0-10l-3.2 3.2M17 7l3.2 3.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      cloud: '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M17.5 19a4.5 4.5 0 01.42-8.98 6.5 6.5 0 00-12.6 1.74A4 4 0 006 19.5h11.5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      bell: '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M18 9a6 6 0 10-12 0c0 5-2 6-2 6h16s-2-1-2-6M10.3 19a2 2 0 003.4 0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      share: '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="6" cy="12" r="2.4" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="17.5" cy="5.5" r="2.4" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="17.5" cy="18.5" r="2.4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8.2 10.9l7-4M8.2 13.1l7 4" stroke="currentColor" stroke-width="1.7"/></svg>',
+      grid: '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="13" y="13" width="7" height="7" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>',
+      stack: '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M12 3.4l8.2 4.1L12 11.6 3.8 7.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M3.8 12.2l8.2 4.1 8.2-4.1M3.8 16.9l8.2 4.1 8.2-4.1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+    };
+    function nwSep() {
+      const s = document.createElement('span');
+      s.className = 'nw-sep';
+      s.setAttribute('aria-hidden', 'true');
+      return s;
+    }
+    function nwButton(cls, label, svg) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'nw-item ' + cls;
+      b.innerHTML = svg + (label ? '<span>' + label + '</span>' : '');
+      return b;
+    }
+    // popup adoption: pocketed mode hides the topbar (display:none), and
+    // a panel left inside it would be unrenderable — move it to <body>
+    // for the pocketed session, put it back when the dock returns.
+    const wheelMoved = [];
+    function wheelAdopt(el) {
+      if (!el || !el.parentNode || el.dataset.wheelMoved) return;
+      el.dataset.wheelMoved = '1';
+      wheelMoved.push({ el, parent: el.parentNode, next: el.nextSibling });
+      document.body.appendChild(el);
+    }
+    function wheelRelease() {
+      while (wheelMoved.length) {
+        const m = wheelMoved.pop();
+        delete m.el.dataset.wheelMoved;
+        if (m.parent && m.parent.isConnected) m.parent.insertBefore(m.el, m.next);
+      }
+      if (typeof tfPop !== 'undefined' && tfPop) {
+        tfPop.hidden = true;
+        nwTf.setAttribute('aria-expanded', 'false');
+      }
+    }
+    function wheelCloseAll() {
+      for (const pid of ['alerts-panel', 'cloud-panel', 'share-panel', 'symbol-menu']) {
+        const p = document.getElementById(pid);
+        if (p && !p.hidden) p.hidden = true;
+      }
+      for (const bid of ['alerts-btn', 'cloud-btn', 'share-btn', 'symbol-btn']) {
+        const b = document.getElementById(bid);
+        if (b) b.setAttribute('aria-expanded', 'false');
+      }
+      wheelRelease();
+    }
+
+    // 1) asset — proxies the real symbol button (ui.js on the terminal,
+    //    category.js on category pages binds the same element)
+    const nwAsset = document.createElement('button');
+    nwAsset.type = 'button';
+    nwAsset.className = 'nw-item nw-asset';
+    nwAsset.setAttribute('aria-label', 'Choose symbol');
+    nwAsset.setAttribute('aria-haspopup', 'dialog');
+    nwAsset.innerHTML = '<span class="nw-clip"><span class="nw-asset-id nw-roll">—</span></span>' + NW_ICONS.caret;
+    nwAsset.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setTimeout(() => {
+        wheelAdopt(document.getElementById('symbol-menu'));
+        symbolBtn.click();
+      }, 0);
     });
-    window.addEventListener('pointermove', (e) => {
-      if (!nvOn || nvHit) return;
-      const dy = e.clientY - nvY, dx = e.clientX - nvX;
-      if (dy > 34 && dy > Math.abs(dx) + 10) {
-        nvHit = true;
-        setNavDock(true);
-        toast('Dock pocketed — tap the bar (bottom left) to bring it back', 2400);
+
+    // 2) timeframe — wheel-owned popup (chips mirror the tf pills)
+    const nwTf = document.createElement('button');
+    nwTf.type = 'button';
+    nwTf.className = 'nw-item nw-tf';
+    nwTf.setAttribute('aria-label', 'Change timeframe');
+    nwTf.setAttribute('aria-haspopup', 'menu');
+    nwTf.setAttribute('aria-expanded', 'false');
+    nwTf.innerHTML = NW_ICONS.clock + '<span class="nw-clip"><span class="nw-tf-label nw-roll">—</span></span>';
+    const tfPop = document.createElement('div');
+    tfPop.id = 'nw-tf-pop';
+    tfPop.hidden = true;
+    tfPop.setAttribute('role', 'menu');
+    tfPop.setAttribute('aria-label', 'Timeframes');
+    document.body.appendChild(tfPop);
+    function syncTfPop() {
+      tfPop.querySelectorAll('.nw-tf-chip').forEach((c) => {
+        const on = c.dataset.tf === C.state.tf;
+        c.classList.toggle('active', on);
+        c.setAttribute('aria-checked', String(on));
+      });
+    }
+    function buildTfPop() {
+      tfPop.innerHTML = '';
+      for (const tf of C.TIMEFRAMES) {
+        // spot-only timeframes (1s) — same rule as the top bar pills
+        if (tf.spotOnly) {
+          const s = C.getSymbol(C.state.symbolId);
+          if (!s || s.source !== 'binance-spot') continue;
+        }
+        const c = document.createElement('button');
+        c.type = 'button';
+        c.className = 'nw-tf-chip';
+        c.textContent = tf.label;
+        c.dataset.tf = tf.id;
+        c.setAttribute('role', 'menuitemradio');
+        c.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          C.setTf(tf.id);
+          tfPop.hidden = true;
+          nwTf.setAttribute('aria-expanded', 'false');
+        });
+        tfPop.appendChild(c);
+      }
+      syncTfPop();
+    }
+    nwTf.addEventListener('click', (e) => {
+      e.stopPropagation();
+      buildTfPop();
+      tfPop.hidden = !tfPop.hidden;
+      nwTf.setAttribute('aria-expanded', String(!tfPop.hidden));
+    });
+    document.addEventListener('click', (e) => {
+      if (!tfPop.hidden && !tfPop.contains(e.target) && !nwTf.contains(e.target)) {
+        tfPop.hidden = true;
+        nwTf.setAttribute('aria-expanded', 'false');
       }
     });
+    const nwTfLabel = nwTf.querySelector('.nw-tf-label');
+    function syncNwTf() {
+      const tf = C.getTf(C.state.tf);
+      if (nwTfLabel && tf) nwTfLabel.textContent = tf.label;
+      syncTfPop();
+    }
+    C.on('tf-changed', syncNwTf);
+    syncNwTf();
+
+    // 3) trade — the legend that hosted #trade-btn is gone on phones;
+    //    this item is the trade entry now. trade.js re-homes its panel.
+    const nwTrade = nwButton('nw-trade', 'Trade', NW_ICONS.trade);
+    nwTrade.setAttribute('aria-label', 'Trade — market orders from this chart');
+    nwTrade.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setTimeout(() => {
+        const b = document.getElementById('trade-btn');
+        if (b) b.click();
+        else toast('Trading unavailable on this page');
+      }, 0);
+    });
+
+    // 4) cloud / 5) bell / 6) live share — icon chips proxying the
+    //    header buttons (cloud.js + share.js inject theirs lazily, so
+    //    resolve at tap time)
+    const nwCloud = nwButton('nw-icon nw-cloud', '', NW_ICONS.cloud);
+    nwCloud.setAttribute('aria-label', 'Cloud sync (encrypted)');
+    nwCloud.setAttribute('aria-haspopup', 'dialog');
+    nwCloud.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setTimeout(() => {
+        wheelAdopt(document.getElementById('cloud-panel'));
+        const b = document.getElementById('cloud-btn');
+        if (b) b.click();
+        else toast('Cloud sync unavailable on this page');
+      }, 0);
+    });
+    const nwBell = nwButton('nw-icon nw-bell', '', NW_ICONS.bell);
+    nwBell.setAttribute('aria-label', 'Price alerts');
+    nwBell.setAttribute('aria-haspopup', 'dialog');
+    const nwBadge = document.createElement('span');
+    nwBadge.className = 'nw-badge';
+    nwBadge.hidden = true;
+    nwBell.appendChild(nwBadge);
+    nwBell.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setTimeout(() => {
+        wheelAdopt(document.getElementById('alerts-panel'));
+        if (C.alerts && C.alerts.toggle) C.alerts.toggle();
+        else {
+          const b = document.getElementById('alerts-btn');
+          if (b) b.click();
+        }
+      }, 0);
+    });
+    const nwShare = nwButton('nw-icon nw-share', '', NW_ICONS.share);
+    nwShare.setAttribute('aria-label', 'Live shared charts');
+    nwShare.setAttribute('aria-haspopup', 'dialog');
+    nwShare.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setTimeout(() => {
+        wheelAdopt(document.getElementById('share-panel'));
+        const b = document.getElementById('share-btn');
+        if (b) b.click();
+        else toast('Live shared charts unavailable on this page');
+      }, 0);
+    });
+
+    // alerts badge mirror — the header bell is hidden while pocketed,
+    // the wheel bell carries the live count instead
+    const alertsBadge = document.getElementById('alerts-badge');
+    if (alertsBadge && window.MutationObserver) {
+      const syncBadge = () => {
+        nwBadge.hidden = alertsBadge.hidden;
+        nwBadge.textContent = alertsBadge.textContent;
+      };
+      new MutationObserver(syncBadge).observe(alertsBadge, {
+        attributes: true, attributeFilter: ['hidden'],
+        childList: true, characterData: true, subtree: true
+      });
+      syncBadge();
+    }
+
+    // symbol label sync
+    const nwAssetId = nwAsset.querySelector('.nw-asset-id');
+    C.on('symbol-changed', () => {
+      const s = C.getSymbol(C.state.symbolId);
+      if (nwAssetId && s) nwAssetId.textContent = s.id;
+    });
+    const s0 = C.getSymbol(C.state.symbolId);
+    if (nwAssetId && s0) nwAssetId.textContent = s0.id;
+
+    // assemble: asset · tf · trade · cloud · bell · share · pages · markets
+    wheel.appendChild(nwAsset);
+    wheel.appendChild(nwSep());
+    wheel.appendChild(nwTf);
+    wheel.appendChild(nwSep());
+    wheel.appendChild(nwTrade);
+    wheel.appendChild(nwSep());
+    wheel.appendChild(nwCloud);
+    wheel.appendChild(nwSep());
+    wheel.appendChild(nwBell);
+    wheel.appendChild(nwSep());
+    wheel.appendChild(nwShare);
+    document.body.appendChild(wheel);
+
+    // ----------------------------------------------------------------
+    // v60.6 — pocket mini-legend + settings & theme chips. The legend is
+    // display:none on phones, so OHLC, the bar-close countdown and the
+    // market state vanish exactly when the dock is pocketed. This strip
+    // mirrors the LIVE legend nodes (#lg-ohlc / #lg-count — they keep
+    // updating off-screen) via MutationObserver, same pattern as the
+    // alerts-badge mirror above. The gear proxies the settings gear and
+    // the sun/moon chip toggles the theme, both unreachable before.
+    // ----------------------------------------------------------------
+    const pocketMini = document.createElement('div');
+    pocketMini.id = 'pocket-mini';
+    pocketMini.setAttribute('aria-hidden', 'true');
+    pocketMini.innerHTML = '<span class="pm-vals"></span><span class="pm-count"></span>';
+    document.body.appendChild(pocketMini);
+    const pmVals = pocketMini.querySelector('.pm-vals');
+    const pmCount = pocketMini.querySelector('.pm-count');
+    const lgOhlcEl = document.getElementById('lg-ohlc');
+    const lgCountEl = document.getElementById('lg-count');
+    if (lgOhlcEl && window.MutationObserver) {
+      const pmSyncVals = () => { pmVals.innerHTML = lgOhlcEl.innerHTML; };
+      new MutationObserver(pmSyncVals).observe(lgOhlcEl, { childList: true, subtree: true, characterData: true });
+      pmSyncVals();
+    }
+    if (lgCountEl && window.MutationObserver) {
+      const pmSyncCount = () => {
+        pmCount.hidden = !!lgCountEl.hidden;
+        pmCount.textContent = lgCountEl.textContent;
+      };
+      new MutationObserver(pmSyncCount).observe(lgCountEl, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['hidden'] });
+      pmSyncCount();
+    }
+
+    const nwGear = nwButton('nw-icon nw-gear', '',
+      '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="12" cy="12" r="3.1" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M10.3 3.2h3.4l.4 2.1c.6.2 1.2.5 1.7.9l2-.8 1.7 2.9-1.6 1.5c.1.3.1.7.1 1s0 .7-.1 1l1.6 1.5-1.7 2.9-2-.8c-.5.4-1.1.7-1.7.9l-.4 2.1h-3.4l-.4-2.1c-.6-.2-1.2-.5-1.7-.9l-2 .8-1.7-2.9 1.6-1.5a6 6 0 010-2l-1.6-1.5 1.7-2.9 2 .8c.5-.4 1.1-.7 1.7-.9z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>');
+    nwGear.setAttribute('aria-label', 'Settings');
+    nwGear.setAttribute('aria-haspopup', 'dialog');
+    nwGear.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setTimeout(() => {
+        const g = document.getElementById('settings-btn');
+        if (g) g.click();
+        else toast('Settings unavailable on this page');
+      }, 0);
+    });
+    const nwTheme = nwButton('nw-icon nw-theme', '',
+      '<svg class="nw-theme-moon" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M20.6 14.2A8.4 8.4 0 019.8 3.4a8.4 8.4 0 1010.8 10.8z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>' +
+      '<svg class="nw-theme-sun" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.1 5.1l1.7 1.7M17.2 17.2l1.7 1.7M18.9 5.1l-1.7 1.7M6.8 17.2l-1.7 1.7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>');
+    nwTheme.setAttribute('aria-label', 'Toggle light / dark theme');
+    nwTheme.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (window.CXTheme) CXTheme.toggle();
+    });
+    const syncThemeIcon = () => {
+      const dark = window.CXTheme && CXTheme.isDark();
+      nwTheme.classList.toggle('is-dark', !!dark);
+    };
+    if (window.CXTheme && CXTheme.onChange) CXTheme.onChange(syncThemeIcon);
+    syncThemeIcon();
+    wheel.appendChild(nwSep());
+    wheel.appendChild(nwGear);
+    wheel.appendChild(nwSep());
+    wheel.appendChild(nwTheme);
+
+    // v60.2 - the page chip and the category chip append themselves after
+    // their declarations below (the assemble block above runs first), so
+    // the live strip order is asset · tf · trade · cloud · bell · share
+    // · gear · theme · page · [cat on category pages] - both navigation
+    // chips sit one thumb-reach away from the pocket pill
+    // vertical wheel/trackpad scroll rotates the strip horizontally
+    wheel.addEventListener('wheel', (e) => {
+      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+        wheel.scrollLeft += e.deltaY;
+        e.preventDefault();
+      }
+    }, { passive: false });
+
+    // ----------------------------------------------------------------
+    // v60.1 - pocketed brand chip: both header rows hide while the
+    // dock is pocketed, so the CoreX logo moves onto the chart's
+    // top-left (right of the drawing toolbar) - same brand as the
+    // header, theme-aware: img[data-cx-logo] + data-light/data-dark,
+    // so theme.js swaps it on every toggle exactly like the header
+    // tile; creation picks the current theme's variant. style.css
+    // keeps it inert (pointer-events none) and pocket-only.
+    // ----------------------------------------------------------------
+    const LOGO_LIGHT = 'assets/logo.png?v=20261211a';
+    const LOGO_DARK = 'assets/logo-dark.png?v=20261211a';
+    const nwBrand = document.createElement('div');
+    nwBrand.id = 'nw-brand';
+    nwBrand.setAttribute('aria-hidden', 'true');
+    nwBrand.title = 'CoreX - Trading & Analytics Platform';
+    nwBrand.innerHTML =
+      '<img src="' + (document.documentElement.getAttribute('data-theme') === 'dark' ? LOGO_DARK : LOGO_LIGHT) + '"' +
+      ' alt="" data-cx-logo="1" data-light="' + LOGO_LIGHT + '" data-dark="' + LOGO_DARK + '"' +
+      ' width="20" height="20" decoding="async"><span>CoreX</span>';
+    document.body.appendChild(nwBrand);
+
+    // ----------------------------------------------------------------
+    // v60.1 - rotatable slots: the asset chip and the timeframe chip
+    // flip through their lists with a drag (vertical OR horizontal)
+    // or a wheel/trackpad spin - no menu needed. Drag left/up = next,
+    // right/down = previous (drag the list like a carousel); wheel
+    // down/right = next (scroll the list). A plain tap still opens
+    // the chooser popups: drags pass a 12px threshold and the tap
+    // click is suppressed in the capture phase. touch-action none in
+    // style.css keeps both axes away from the strip's pan-x scroll.
+    // ----------------------------------------------------------------
+    const NW_STEP = 30;    // px of pointer travel per flip
+    const NW_SPIN = 38;    // px of wheel travel per flip
+    function nwFlash(el) {
+      el.classList.remove('nw-flash');
+      void el.offsetWidth; // restart the pulse on rapid flips
+      el.classList.add('nw-flash');
+    }
+    // v60.2 - slot-machine roll: the new value slides in from the flip
+    // direction (down for next, up for previous) inside a clipping
+    // wrapper, while nw-flash pulses the chip itself. .nw-roll marks the
+    // moving label span; .nw-clip (style.css) clips the overshoot so the
+    // roll reads like an odometer instead of text drifting over the UI.
+    function nwRoll(el, dir) {
+      const lab = el.querySelector('.nw-roll');
+      if (!lab) return;
+      lab.classList.remove('r-next', 'r-prev');
+      void lab.offsetWidth; // restart even on rapid flips
+      lab.classList.add(dir > 0 ? 'r-next' : 'r-prev');
+    }
+    function nwRotatable(el, flip, opts) {
+      // v60.3 — opts.commitOnRelease: flips fired from a DRAG accumulate
+      // into a pending offset and only commit once on pointerup. The
+      // market wheel needs this — its flip navigates to another page, and
+      // navigating mid-gesture tears the whole document down, kills the
+      // drag and left the user unable to scroll through more than one
+      // market per touch. Tap / wheel-spin still commit immediately.
+      const hold = opts && opts.commitOnRelease;
+      let x0 = 0, y0 = 0, pid = -1, down = false, drag = false, acc = 0;
+      let pending = 0;
+      let dragTimer = 0;
+      el.addEventListener('pointerdown', (e) => {
+        if (!e.isPrimary) return;
+        x0 = e.clientX; y0 = e.clientY;
+        down = true; drag = false; pid = e.pointerId; pending = 0;
+        clearTimeout(dragTimer);
+        try { el.setPointerCapture(pid); } catch (err) { /* old webview */ }
+      });
+      el.addEventListener('pointermove', (e) => {
+        if (!down || e.pointerId !== pid) return;
+        const dx = e.clientX - x0, dy = e.clientY - y0;
+        if (!drag && Math.abs(dx) < 12 && Math.abs(dy) < 12) return;
+        drag = true;
+        const horz = Math.abs(dx) >= Math.abs(dy);
+        const d = horz ? dx : dy;      // dominant axis drives the flip
+        const n = Math.trunc(d / NW_STEP);
+        if (n !== 0) {
+          if (hold) {
+            pending += -n;             // left/up = next, right/down = previous
+            flip(pending, true);       // preview only — nothing navigates mid-drag
+          } else {
+            flip(-n);                  // left/up = next, right/down = previous
+          }
+          // re-base ONLY the dominant axis - re-basing both would poison
+          // the other axis with a phantom delta and flip straight back
+          if (horz) x0 += n * NW_STEP;
+          else y0 += n * NW_STEP;
+        }
+      });
+      const nwEnd = (e) => {
+        if (e.pointerId !== pid) return;
+        down = false; pid = -1;
+        // v60.3 — the accumulated drag commits once the finger is up
+        if (hold && pending !== 0) {
+          const p = pending;
+          pending = 0;
+          flip(p, false);              // commit
+        }
+        // the click that follows a drag arrives immediately; a lost
+        // pointerup (pointercancel, synthetic gesture) may never send
+        // one - self-heal so the next legit tap is never swallowed
+        if (drag) {
+          clearTimeout(dragTimer);
+          dragTimer = setTimeout(() => { drag = false; }, 350);
+        }
+      };
+      el.addEventListener('pointerup', nwEnd);
+      el.addEventListener('pointercancel', nwEnd);
+      // a completed drag must not ALSO fire the tap action (popup open)
+      el.addEventListener('click', (e) => {
+        if (drag) {
+          clearTimeout(dragTimer);
+          drag = false;
+          e.stopImmediatePropagation();
+          e.preventDefault();
+        }
+      }, true);
+      // wheel / trackpad spin flips too - stopPropagation keeps the
+      // strip itself from panning at the same time
+      el.addEventListener('wheel', (e) => {
+        const d = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+        if (!d) return;
+        acc += d;
+        if (Math.abs(acc) >= NW_SPIN) {
+          flip(acc > 0 ? 1 : -1);      // scroll down/right = next
+          acc = 0;
+        }
+        e.preventDefault();
+        e.stopPropagation();
+      }, { passive: false });
+    }
+    function nwFlipSymbol(dir) {
+      const list = C.SYMBOLS;
+      if (!list || list.length < 2) return;
+      let i = 0;
+      for (let k = 0; k < list.length; k++) {
+        if (list[k].id === C.state.symbolId) { i = k; break; }
+      }
+      const s = list[(i + dir + list.length) % list.length];
+      if (s && s.id !== C.state.symbolId) {
+        C.setSymbol(s.id);             // 'symbol-changed' syncs the label
+        nwFlash(nwAsset);
+        nwRoll(nwAsset, dir);          // v60.2 - odometer roll
+      }
+    }
+    function nwFlipTf(dir) {
+      const sym = C.getSymbol(C.state.symbolId);
+      // spot-only timeframes (1s) - same rule as the top bar pills
+      const list = (C.TIMEFRAMES || []).filter(
+        (t) => !t.spotOnly || (sym && sym.source === 'binance-spot'));
+      if (list.length < 2) return;
+      let i = 0;
+      for (let k = 0; k < list.length; k++) {
+        if (list[k].id === C.state.tf) { i = k; break; }
+      }
+      const t = list[(i + dir + list.length) % list.length];
+      if (t && t.id !== C.state.tf) {
+        C.setTf(t.id);                 // 'tf-changed' syncs the label
+        nwFlash(nwTf);
+        nwRoll(nwTf, dir);             // v60.2 - odometer roll
+      }
+    }
+    nwRotatable(nwAsset, nwFlipSymbol);
+    nwRotatable(nwTf, nwFlipTf);
+    nwAsset.title = 'Asset - tap: full list, drag or wheel: next / previous';
+    nwTf.title = 'Timeframe - tap: full list, drag or wheel: next / previous';
+
+    // ----------------------------------------------------------------
+    // v60.2 - page wheel: flips the phone views (Charts · Symbols ·
+    // Trend · News) with the same drag/wheel spin as the asset and
+    // timeframe slots. The dock IS #mobile-tabs, so while it is pocketed
+    // there is no view switcher left anywhere - this chip replaces it.
+    // A plain tap cycles to the next page; drag or wheel spin moves
+    // through the list in either direction; the label mirrors the live
+    // view through a MutationObserver on body[data-view], which
+    // switchView() keeps up to date (also when a rail row or the
+    // symbol browser switches the view programmatically).
+    // ----------------------------------------------------------------
+    const NW_VIEWS = [
+      { id: 'chart',   label: 'Charts' },
+      { id: 'symbols', label: 'Symbols' },
+      { id: 'trend',   label: 'Trend' },
+      { id: 'news',    label: 'News' }
+    ];
+    const nwPage = document.createElement('button');
+    nwPage.type = 'button';
+    nwPage.className = 'nw-item nw-page';
+    nwPage.setAttribute('aria-label', 'Switch page - Charts, Symbols, Trend, News');
+    nwPage.innerHTML = NW_ICONS.grid + '<span class="nw-clip"><span class="nw-roll nw-page-id">Charts</span></span>';
+    function nwViewIndex() {
+      const cur = document.body.dataset.view || 'chart';
+      for (let k = 0; k < NW_VIEWS.length; k++) {
+        if (NW_VIEWS[k].id === cur) return k;
+      }
+      return 0;
+    }
+    function nwSyncPage() {
+      const v = NW_VIEWS[nwViewIndex()];
+      const lab = nwPage.querySelector('.nw-page-id');
+      if (v && lab) lab.textContent = v.label;
+    }
+    function nwFlipView(dir) {
+      const v = NW_VIEWS[(nwViewIndex() + dir + NW_VIEWS.length) % NW_VIEWS.length];
+      if (v && v.id !== (document.body.dataset.view || 'chart')) {
+        switchView(v.id);              // keeps tabs + side panel in sync
+        nwFlash(nwPage);
+        nwRoll(nwPage, dir);
+      }
+    }
+    nwPage.addEventListener('click', (e) => {
+      e.stopPropagation();
+      nwFlipView(1);                   // tap = next page
+    });
+    nwRotatable(nwPage, nwFlipView);
+    nwPage.title = 'Page - tap: next, drag or wheel: previous / next';
+    if (window.MutationObserver) {
+      new MutationObserver(nwSyncPage).observe(document.body, {
+        attributes: true, attributeFilter: ['data-view']
+      });
+    }
+    nwSyncPage();
+    wheel.appendChild(nwSep());
+    wheel.appendChild(nwPage);
+
+    // ----------------------------------------------------------------
+    // v60.2 - market-page wheel (category pages only): Terminal ·
+    // Crypto · Forex · Commodities · Stocks in the same rotatable slot.
+    // Flipping navigates between the market pages; the hrefs match the
+    // cat-tabs (<base href="../"> resolves them against /chart/ on
+    // every category page, so "crypto/" and "" stay correct).
+    // ----------------------------------------------------------------
+    if (IS_CAT && Array.isArray(C.CATEGORIES) && C.CATEGORIES.length) {
+      const CAT_PAGES = [{ id: '', label: 'Terminal' }].concat(
+        C.CATEGORIES.map((k) => ({ id: k.id, label: k.label })));
+      const nwCat = document.createElement('button');
+      nwCat.type = 'button';
+      nwCat.className = 'nw-item nw-cat';
+      nwCat.setAttribute('aria-label', 'Switch market page - Terminal, Crypto, Forex, Commodities, Stocks');
+      nwCat.innerHTML = NW_ICONS.stack + '<span class="nw-clip"><span class="nw-roll nw-cat-id">—</span></span>';
+      function nwCatIndex() {
+        for (let k = 0; k < CAT_PAGES.length; k++) {
+          if (CAT_PAGES[k].id === C.category) return k;
+        }
+        return 0;
+      }
+      function nwSyncCat() {
+        const p = CAT_PAGES[nwCatIndex()];
+        const lab = nwCat.querySelector('.nw-cat-id');
+        if (p && lab) lab.textContent = p.label;
+      }
+      function nwFlipCat(steps, preview) {
+        // steps = signed offset from the current market page (the
+        // category only actually changes at commit — location.href).
+        const len = CAT_PAGES.length;
+        const cur = nwCatIndex();
+        const idx = ((cur + steps) % len + len) % len;
+        const p = CAT_PAGES[idx];
+        if (!p) return;
+        if (preview) {
+          // v60.3 — drag preview: the label rolls to the pending market
+          // while the finger is still down; navigation happens once, on
+          // release (nwEnd commit), so the drag is never interrupted
+          const lab = nwCat.querySelector('.nw-cat-id');
+          if (lab && lab.textContent !== p.label) {
+            lab.textContent = p.label;
+            nwFlash(nwCat);
+            nwRoll(nwCat, idx > cur ? 1 : -1);
+          }
+          return;
+        }
+        if (steps === 0 || p.id === C.category) return; // net-zero drag
+        location.href = p.id ? p.id + '/' : '';
+      }
+      nwCat.addEventListener('click', (e) => {
+        e.stopPropagation();
+        nwFlipCat(1);                  // tap = next market page
+      });
+      nwRotatable(nwCat, nwFlipCat, { commitOnRelease: true });
+      nwCat.title = 'Market page - tap: next, drag or wheel: previous / next';
+      nwSyncCat();
+      wheel.appendChild(nwSep());
+      wheel.appendChild(nwCat);
+    }
+
+    // downward swipe = pocket. Touch AND mouse (desktop only shows the
+    // dock under 900px). Real-phone note: style.css sets touch-action:none
+    // on the dock — without it the browser claims the vertical drag for
+    // page scrolling, fires pointercancel ~10px in, and this 34px
+    // threshold is never reached (the "not collapsible" bug).
+    let nvX = 0, nvY = 0, nvDy = 0, nvOn = false, nvHit = false, nvPid = -1;
+    const pocketDock = () => {
+      nvHit = true;
+      setNavDock(true);
+      wheelCloseAll(); // popups open in the now-hidden header would vanish
+      toast('Dock pocketed — quick wheel below · tap the bar to restore', 2400);
+    };
+    navDock.addEventListener('pointerdown', (e) => {
+      if (!e.isPrimary) return;              // ignore extra fingers
+      // re-arm on every primary down — a lost pointerup (webview bug)
+      // must never leave the dock permanently unable to pocket
+      nvX = e.clientX; nvY = e.clientY; nvDy = 0;
+      nvOn = true; nvHit = false; nvPid = e.pointerId;
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!nvOn || nvHit || e.pointerId !== nvPid) return;
+      const dy = e.clientY - nvY, dx = e.clientX - nvX;
+      nvDy = dy;
+      if (dy > 34 && dy > Math.abs(dx) + 10) pocketDock();
+    });
     ['pointerup', 'pointercancel'].forEach((t) =>
-      window.addEventListener(t, () => { nvOn = false; }));
+      window.addEventListener(t, (e) => {
+        if (e.pointerId !== nvPid) return;
+        // some in-app webviews still cancel a swipe mid-drag even with
+        // touch-action:none — a clearly downward interrupted gesture
+        // still counts as pocket intent
+        if (t === 'pointercancel' && !nvHit && nvDy > 20) pocketDock();
+        nvOn = false; nvPid = -1;
+      }));
     applyNavDock();
   }
 
@@ -1489,17 +2214,21 @@
     document.getElementById('embed-type').value = C.state.chartType;
     refreshEmbedUI();
     embedBackdrop.hidden = false;
+    C.ui.escEnter(embedBackdrop);
   }
   function closeEmbed() {
     embedBackdrop.hidden = true;
     embedPreview.dataset.src = '';
     embedPreview.src = 'about:blank';
+    C.ui.escLeave(embedBackdrop);
   }
 
   document.getElementById('embed-btn').addEventListener('click', openEmbed);
   document.getElementById('embed-close').addEventListener('click', closeEmbed);
   embedBackdrop.addEventListener('click', (e) => { if (e.target === embedBackdrop) closeEmbed(); });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !embedBackdrop.hidden) closeEmbed(); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !embedBackdrop.hidden && C.ui.escIsTop(embedBackdrop)) closeEmbed();
+  });
   for (const id of ['embed-symbol', 'embed-interval', 'embed-type', 'embed-height']) {
     document.getElementById(id).addEventListener('change', refreshEmbedUI);
   }
@@ -1872,7 +2601,7 @@
       fsAct.className = 'tw-act';
       fsAct.id = 'tw-fs-act';
       fsAct.type = 'button';
-      fsAct.title = 'Fullscreen — the chart alone, with its legend & tools';
+      fsAct.title = 'Chart fullscreen — the chart alone, with its legend & tools';
       fsAct.setAttribute('aria-pressed', 'false');
       fsAct.innerHTML =
         '<svg viewBox="0 0 24 24" width="16" height="16"><path d="M9 4H5.5A1.5 1.5 0 004 5.5V9M20 9V5.5A1.5 1.5 0 0018.5 4H15M15 20h3.5a1.5 1.5 0 001.5-1.5V15M4 15v3.5A1.5 1.5 0 005.5 20H9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>' +
@@ -1903,6 +2632,7 @@
     function closeMore() {
       if (moreBd.hidden) return;
       moreBd.hidden = true;
+      C.ui.escLeave(moreBd);
       if (moreBtn) moreBtn.setAttribute('aria-expanded', 'false');
     }
     if (moreBtn && moreMenu) {
@@ -1922,12 +2652,15 @@
         e.stopPropagation();
         const show = moreBd.hidden;
         moreBd.hidden = !show;
-        if (show) moreMenu.hidden = false; // the node keeps its initial hidden attr — clear it on first open
+        if (show) { moreMenu.hidden = false; C.ui.escEnter(moreBd); } // the node keeps its initial hidden attr — clear it on first open
+        else C.ui.escLeave(moreBd);
         moreBtn.setAttribute('aria-expanded', String(show));
       });
       moreBd.addEventListener('click', (e) => { if (e.target === moreBd) closeMore(); });
       document.getElementById('tw-more-close').addEventListener('click', closeMore);
-      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMore(); });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !moreBd.hidden && C.ui.escIsTop(moreBd)) closeMore();
+      });
     }
 
     // ---- More popover: view actions (Task 48) + embed · palette ·
@@ -2027,6 +2760,22 @@
         // away, and the open/closed choice is remembered from now on
         // ('1' = open, '0' = pocketed).
         toolsWin.classList.add('collapsed');
+        // v60.6 — one-time coach bubble on the pocketed FAB: the whole
+        // tool surface is invisible on first visit, so point at the grip.
+        // Disappears on first grip interaction (cx.tools.hint) or after 8 s.
+        try {
+          if (!localStorage.getItem('cx.tools.hint')) {
+            const coach = document.createElement('div');
+            coach.className = 'tw-coach';
+            coach.setAttribute('role', 'status');
+            coach.textContent = 'Tools live here — tap the grip to open the toolbar';
+            toolsWin.appendChild(coach);
+            setTimeout(() => { coach.classList.add('show'); }, 600);
+            const killCoach = () => { coach.classList.remove('show'); setTimeout(() => coach.remove(), 300); };
+            setTimeout(killCoach, 8600);
+            grip.addEventListener('pointerdown', killCoach, { once: true });
+          }
+        } catch (e2) { /* private mode */ }
       }
     } catch (e) { /* ignore */ }
 
@@ -2242,10 +2991,12 @@
     const shareBtn = bd.querySelector('#shot-share');
     let shotBlob = null, shotURL = null, shotName = 'chart.png';
 
-    const closeShot = () => { bd.hidden = true; };
+    const closeShot = () => { bd.hidden = true; C.ui.escLeave(bd); };
     bd.querySelector('#shot-close').addEventListener('click', closeShot);
     bd.addEventListener('click', (e) => { if (e.target === bd) closeShot(); });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !bd.hidden) closeShot(); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !bd.hidden && C.ui.escIsTop(bd)) closeShot();
+    });
 
     function shotHexToRgb(hex) {
       const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || ''));
@@ -2309,24 +3060,52 @@
       x += Math.round(10 * k);
       const sym = C.getSymbol(C.state.symbolId);
       const symId = (sym && sym.id) || 'Chart';
-      ctx.fillStyle = ink;
-      ctx.font = '700 ' + Math.round(13.5 * k) + 'px ' + SHOT_FONT;
-      ctx.fillText(symId, x, midY);
-      x += ctx.measureText(symId).width + Math.round(6 * k);
-      ctx.fillStyle = shotRgba(ink, 0.55);
-      ctx.font = '600 ' + Math.round(12 * k) + 'px ' + SHOT_FONT;
-      ctx.fillText('\u00b7 ' + String(C.state.tf || '').toUpperCase(), x, midY);
-      const leftEnd = x + ctx.measureText('\u00b7 ' + String(C.state.tf || '').toUpperCase()).width;
-      // right — local timestamp
+      // v60.3 — measure the right-aligned timestamp FIRST so the symbol
+      // block knows exactly how much room it has. On narrow phone captures
+      // a long instrument id (1000BONKUSDT.P …) used to run straight into
+      // the stamp; now the left block shrinks instead: the tf suffix is
+      // dropped first, then the id is ellipsized. The stamp itself always
+      // stays whole.
       const d = new Date();
       const stamp = d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: '2-digit' }) +
         ' ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
       ctx.fillStyle = shotRgba(ink, 0.55);
       ctx.font = '500 ' + Math.round(11.5 * k) + 'px ' + SHOT_FONT;
       const stampW = ctx.measureText(stamp).width;
-      ctx.textAlign = 'right';
-      ctx.fillText(stamp, out.width - pad, midY);
-      ctx.textAlign = 'left';
+      const rightEdge = out.width - pad - stampW - Math.round(14 * k);
+      const tfTxt = '\u00b7 ' + String(C.state.tf || '').toUpperCase();
+      function shotFit(text, maxW) {
+        if (ctx.measureText(text).width <= maxW) return text;
+        let t = text;
+        while (t.length > 0 && ctx.measureText(t + '\u2026').width > maxW) t = t.slice(0, -1);
+        return t ? t + '\u2026' : '';
+      }
+      ctx.fillStyle = ink;
+      ctx.font = '700 ' + Math.round(13.5 * k) + 'px ' + SHOT_FONT;
+      const tfFont = '600 ' + Math.round(12 * k) + 'px ' + SHOT_FONT;
+      ctx.font = tfFont;
+      const tfW = ctx.measureText(tfTxt).width;
+      ctx.font = '700 ' + Math.round(13.5 * k) + 'px ' + SHOT_FONT;
+      const availSym = rightEdge - x - (tfW + Math.round(6 * k));
+      let symTxt = symId, tfShown = true;
+      if (ctx.measureText(symId).width > availSym) {
+        if (availSym >= Math.round(14 * k)) {   // ellipsis fits — keep the tf suffix
+          symTxt = shotFit(symId, availSym);
+        } else {                                // too tight — drop the tf, fit the id alone
+          tfShown = false;
+          symTxt = shotFit(symId, rightEdge - x);
+        }
+      }
+      ctx.fillText(symTxt, x, midY);
+      x += ctx.measureText(symTxt).width + Math.round(6 * k);
+      let leftEnd = x;
+      if (tfShown) {
+        ctx.fillStyle = shotRgba(ink, 0.55);
+        ctx.font = tfFont;
+        ctx.fillText(tfTxt, x, midY);
+        ctx.font = '700 ' + Math.round(13.5 * k) + 'px ' + SHOT_FONT;
+        leftEnd += tfW;
+      }
       // owner signature — centered in whatever the plate has left between
       // the symbol block and the timestamp; skipped when the gap is too
       // narrow to carry it without crowding (very small captures)
@@ -2346,6 +3125,13 @@
           }
         }
       }
+      // the stamp is drawn after the signature so it always wins the
+      // right edge; the left block was already fitted short of it
+      ctx.fillStyle = shotRgba(ink, 0.55);
+      ctx.font = '500 ' + Math.round(11.5 * k) + 'px ' + SHOT_FONT;
+      ctx.textAlign = 'right';
+      ctx.fillText(stamp, out.width - pad, midY);
+      ctx.textAlign = 'left';
       // chart canvas + drawing overlay below the plate
       ctx.drawImage(src, 0, band);
       if (overlay && overlay.width) ctx.drawImage(overlay, 0, band);
@@ -2387,6 +3173,7 @@
           } catch (e) { /* older browsers */ }
           shareBtn.hidden = !canFiles;
           bd.hidden = false;
+          C.ui.escEnter(bd);
         }, 'image/png');
       } catch (err) {
         toast('Screenshot failed');
@@ -2559,10 +3346,18 @@
       const info = C.feedModeInfo ? C.feedModeInfo(C.state.symbolId) : null;
       if (!info) { lgFeed.hidden = true; lgFeed.title = ''; return; }
       if (info.mode === 'binance' || info.mode === 'yahoo') {
-        lgFeed.textContent = 'Bridged · ' + info.pair;
-        lgFeed.title = 'The broker feed (OANDA) has been unreachable for 30 s — prices continue from ' +
-          info.pair + ', level-bridged to the last real broker price so the chart does not jump. ' +
-          'OANDA is re-checked every few seconds and the chart switches back automatically.';
+        if (info.pub) {
+          // v60.7 — the DEFAULT public path (no own OANDA key stored):
+          // this is not an outage bridge, so no "Bridged" wording — the
+          // chip just names the feed that is actually on the chart.
+          lgFeed.textContent = (info.mode === 'yahoo' ? 'Yahoo' : 'Binance · ' + info.pair);
+          lgFeed.title = 'Public market data feed.';
+        } else {
+          lgFeed.textContent = 'Bridged · ' + info.pair;
+          lgFeed.title = 'The broker feed (OANDA) has been unreachable for 30 s — prices continue from ' +
+            info.pair + ', level-bridged to the last real broker price so the chart does not jump. ' +
+            'OANDA is re-checked every few seconds and the chart switches back automatically.';
+        }
       } else { // 'reconnecting' — no fallback feed exists for this instrument
         lgFeed.textContent = 'Reconnecting…';
         lgFeed.title = 'The broker feed (OANDA) is not answering and no fallback feed exists for this ' +
@@ -2633,31 +3428,11 @@
     if (lgTf && lgTf.parentNode) lgTf.parentNode.insertBefore(chip, lgTf.nextSibling);
     else legend.appendChild(chip);
 
-    // Small fixed toast (v52) — a venue switch or an auto-revert must be
-    // VISIBLE, not just a subtle chip tint. Pointer-events:none so it can
-    // never intercept chart clicks.
-    let toastEl = null;
-    let toastTimer = 0;
+    // Small toast (v52 → v60.6) — a venue switch or an auto-revert must be
+    // VISIBLE. Delegates to the global toast system with a warn tint —
+    // the old bespoke fixed-corner toast is retired (one system, one look).
     function venueToast(msg, warn) {
-      try {
-        if (!toastEl || !toastEl.isConnected) {
-          toastEl = document.createElement('div');
-          toastEl.id = 'lg-venue-toast';
-          toastEl.setAttribute('role', 'status');
-          toastEl.setAttribute('aria-live', 'polite');
-          toastEl.style.cssText = 'position:fixed;z-index:10000;pointer-events:none;top:64px;right:14px;' +
-            'max-width:300px;font-size:11px;font-weight:700;line-height:1.45;padding:7px 11px;' +
-            'border-radius:8px;border:1px solid var(--border-strong);background:var(--panel);' +
-            'box-shadow:0 8px 24px rgba(0,0,0,.35);opacity:0;transition:opacity .18s ease;white-space:pre-line;';
-          document.body.appendChild(toastEl);
-        }
-        toastEl.textContent = msg;
-        toastEl.style.color = warn ? 'var(--gold)' : 'var(--text)';
-        toastEl.style.borderColor = warn ? 'rgba(234,179,8,.55)' : 'var(--border-strong)';
-        toastEl.style.opacity = '1';
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => { if (toastEl) toastEl.style.opacity = '0'; }, 3400);
-      } catch (e) { /* never break the chart over a toast */ }
+      toast(msg, 3400, warn ? 'warn' : undefined);
     }
 
     let menu = null;

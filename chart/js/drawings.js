@@ -720,6 +720,7 @@
           const anchor = anchorFromEvent(e);
           if (!anchor) return;      // pointer over a dead zone — never grab
           selectedId = hit.id;
+          posPanelDismissed = null;   // v60.6 — a fresh click re-opens the position editor
           syncToolbar();
           capturePointer(e);
           drag = {
@@ -1088,6 +1089,10 @@
     }
     if (e.key === 'Escape') {
       if (document.activeElement === dtInput) { dtInput.blur(); return; }
+      /* v60.6 — the position editor is the topmost drawings surface: Esc
+         closes it first (selection + tool untouched); a further Esc keeps
+         the existing draft-cancel / tool-drop behavior */
+      if (!posPanel.hidden) { closePosPanel(true); return; }
       draft = null;
       selectTool('cursor');
       markDirty();
@@ -1186,14 +1191,24 @@
     selectedId = d.id;
     syncToolbar();
     persist();
-    // TradingView mobile behavior: drop back to the cursor after a drawing
-    // is committed with a finger, so the chart can be panned again and the
-    // new drawing can be edited right away. Desktop keeps the tool armed.
-    if (COARSE || lastPointerType === 'touch') {
+    /* v60.6 — ONE draw and the tool drops, desktop included: "make it like
+       mobile — no need to press Esc". Every completed drawing returns the
+       chart to the cursor: selectTool re-syncs the .tool-btn[data-tool]
+       active states (side toolbar AND the draw-hub clones), resets the
+       crosshair and clears any draft; the new drawing stays selected so
+       its properties toolbar / position editor opens right away. Shape
+       by shape: two-click tools commit on the 2nd click or on press-drag
+       release, multi-click shapes (channel / pitchfork / triangle) only
+       reach here on their FINAL click — never mid-gesture; path drops
+       when dblclick / Enter / the Done chip finishes it; text / textbox
+       drop when the inline editor closes with text. Commits that did not
+       come from an armed drawing tool (cursor quick-add via addAt) and
+       cancels (Esc mid-draft — no commit at all) keep today's behavior,
+       and this stays SILENT on purpose: the toolbar button de-highlighting
+       is the cue. */
+    if (C.state.tool && C.state.tool !== 'cursor' && C.state.tool !== 'labels') {
       selectTool('cursor');
-      toast('Drawing added — drag to move, tap handles to reshape');
     }
-    // desktop: stay on the tool for repeat drawing; Esc or Cursor to stop
   }
 
   /* v54.3 — one click of an armed label drops a text drawing with the
@@ -1230,8 +1245,23 @@
 
   function clearAll() {
     if (!drawings.length) { toast('No drawings to delete'); return; }
-    pushUndo();
+    /* v60.6 — audit fix: "Delete all" wiped every drawing on the symbol
+       with a single click. Ask first — Ctrl+Z still covers it, but a
+       surprise 40-shape wipe deserves a confirmation. Zero drawings keeps
+       today's silent "No drawings to delete" toast. pushUndo moved AFTER
+       the dialog so cancelling never pollutes the undo stack. */
     const n = drawings.length;
+    if (!window.confirm('Delete all ' + n + ' drawings? This cannot be undone.')) return;
+    pushUndo();
+    /* v60.7 — tell cloud.js these ids were deleted ON PURPOSE: a whole-store
+       disappearance is exactly the pattern the sync's mass-loss rail refuses
+       to tombstone, but a confirmed "Delete all" must propagate everywhere.
+       Same prefix rule cloud.js uses (dark path kept for parity). */
+    try {
+      const DARKP = location.pathname.split('/').indexOf('dark') > -1;
+      localStorage.setItem((DARKP ? 'corexdark' : 'corex') + '_cloud_massdel_v1',
+        JSON.stringify({ at: Date.now(), ids: drawings.map((d) => d.id) }));
+    } catch (e) { /* private mode — the diff still handles small sets */ }
     drawings = [];
     selectedId = null;
     syncToolbar();
@@ -2075,7 +2105,13 @@
 
   function syncToolbar() {
     const d = curSel();
-    if (!d || C.state.tool !== 'cursor') { toolbar.hidden = true; return; }
+    if (!d || C.state.tool !== 'cursor') {
+      toolbar.hidden = true;
+      /* v60.6 — the position editor belongs to the selection: no position
+         drawing selected (or a drawing tool is armed) → it must not linger */
+      if (posPanelFor) closePosPanel(false);
+      return;
+    }
     toolbar.hidden = false;
     const labelable = d.type === 'trendline' || d.type === 'ray' || d.type === 'rect' || d.type === 'fib' ||
       d.type === 'channel' || d.type === 'triangle' || d.type === 'ellipse' || d.type === 'pitchfork' ||
@@ -2140,6 +2176,16 @@
     toolbar.querySelectorAll('.dt-swatch').forEach((b) => {
       b.classList.toggle('active', (b.dataset.color || '') === (d.color || ''));
     });
+    /* v60.6 — the position editor opens with a long / short selection and
+       follows it. × / Esc / an outside click dismiss it for THIS selection
+       (posPanelDismissed); moving the selection away — or clearing it —
+       closes it outright. */
+    if (d.type === 'long' || d.type === 'short') {
+      if (posPanelFor !== d.id && posPanelDismissed !== d.id) openPosPanel(d);
+    } else {
+      if (posPanelFor) closePosPanel(false);
+      posPanelDismissed = null;
+    }
   }
 
   /* v56 — label templates: built-in trader tags (BOS, CHoCH, FVG, OB, …)
@@ -2434,6 +2480,342 @@
   }
 
   // ------------------------------------------------------------------
+  // v60.6 — POSITION TOOL EDITOR: a floating panel that opens with the
+  // selection of a long / short drawing (until now the properties toolbar
+  // offered those tools nothing beyond the entry-line color). Two parts:
+  //   1. Zone colors — profit / risk zones were hard-wired to the theme's
+  //      POS_UP / POS_DOWN. Per-drawing `profColor` / `riskColor` pin a
+  //      custom color; '' / unset follows the theme (drawPosition resolves
+  //      the default every frame). persist() serializes the WHOLE drawing
+  //      object and the cloud sync carries the full JSON, so the fields
+  //      ride the existing save / load / sync round-trip untouched.
+  //   2. Position calculator — entry / stop / target read LIVE from the
+  //      drawing (refreshes while handles drag, gated by a change
+  //      signature — no render loop of its own), the R:R ratio and the %
+  //      distances to stop / target, plus three sizing modes (risk money
+  //      in the quote currency, lots with units-per-lot, base-asset
+  //      quantity). Only the last mode + units-per-lot persist
+  //      ('cx.poscalc'); the numeric inputs are per-open state.
+  // Visual language follows the drawings surfaces (floating, absolutely
+  // positioned next to the shape like positionToolbar). Closes on the ×
+  // button, Esc, an outside pointerdown, or when the selection moves off
+  // the position drawing.
+  // ------------------------------------------------------------------
+  const POSCALC_KEY = 'cx.poscalc';
+  const posPanel = document.createElement('div');
+  posPanel.id = 'pos-editor';
+  posPanel.hidden = true;
+  posPanel.setAttribute('role', 'dialog');
+  posPanel.setAttribute('aria-label', 'Position tool editor');
+  posPanel.innerHTML =
+    '<div class="pe-head">' +
+      '<span class="pe-title"></span>' +
+      '<button type="button" class="pe-x" title="Close" aria-label="Close the position editor">&times;</button>' +
+    '</div>' +
+    '<div class="pe-sub">Zone colors</div>' +
+    '<div class="pe-crow">' +
+      '<span class="pe-clab">Profit zone</span>' +
+      '<input type="color" class="pe-color" data-zone="prof" title="Profit zone color" />' +
+      '<button type="button" class="pe-reset" data-zone="prof" title="Follow the theme again">&circlearrowleft;</button>' +
+    '</div>' +
+    '<div class="pe-crow">' +
+      '<span class="pe-clab">Risk zone</span>' +
+      '<input type="color" class="pe-color" data-zone="risk" title="Risk zone color" />' +
+      '<button type="button" class="pe-reset" data-zone="risk" title="Follow the theme again">&circlearrowleft;</button>' +
+    '</div>' +
+    '<div class="pe-sub">Position calculator</div>' +
+    '<div class="pe-lvs">' +
+      '<div class="pe-lv"><span>Entry</span><b data-lv="entry">&mdash;</b></div>' +
+      '<div class="pe-lv"><span>Stop</span><b data-lv="stop">&mdash;</b></div>' +
+      '<div class="pe-lv"><span>Target</span><b data-lv="target">&mdash;</b></div>' +
+    '</div>' +
+    '<div class="pe-rr">' +
+      '<span class="pe-rr-big" data-rr>&mdash;</span>' +
+      '<span class="pe-rr-dist" data-dist></span>' +
+    '</div>' +
+    '<div class="pe-modes">' +
+      '<button type="button" class="pe-mode" data-mode="risk" title="Risk money in the quote currency (USD / USDT …)">Risk (quote)</button>' +
+      '<button type="button" class="pe-mode" data-mode="lots" title="Position size in lots &times; units per lot">Lots</button>' +
+      '<button type="button" class="pe-mode" data-mode="amount" title="Quantity in the base asset (BTC, EUR …)">Amount (base)</button>' +
+    '</div>' +
+    '<div class="pe-row" data-io="risk">' +
+      '<span class="pe-flab">Risk</span>' +
+      '<input type="number" class="pe-num" data-in="risk" min="0" step="any" placeholder="money to lose" />' +
+    '</div>' +
+    '<div class="pe-row" data-io="lots">' +
+      '<span class="pe-flab">Lots</span>' +
+      '<input type="number" class="pe-num" data-in="lots" min="0" step="any" placeholder="0.00" />' +
+      '<span class="pe-flab">Units / lot</span>' +
+      '<input type="number" class="pe-num" data-in="upl" min="1" step="any" title="Units per lot — FX pairs default to 100 000" />' +
+    '</div>' +
+    '<div class="pe-row" data-io="amount">' +
+      '<span class="pe-flab">Quantity</span>' +
+      '<input type="number" class="pe-num" data-in="qty" min="0" step="any" placeholder="base asset" />' +
+    '</div>' +
+    '<div class="pe-out">' +
+      '<div><span>Quantity</span><b data-out="qty">&mdash;</b></div>' +
+      '<div><span>Risk \u00b7 <span class="pe-ccy"></span></span><b data-out="risk">&mdash;</b></div>' +
+      '<div><span>Reward \u00b7 <span class="pe-ccy"></span></span><b data-out="reward">&mdash;</b></div>' +
+    '</div>';
+  area.appendChild(posPanel);
+
+  let posPanelFor = null;        // drawing id the editor is bound to
+  let posPanelDismissed = null;  // id the user closed via × / Esc — the
+                                 // editor stays closed for THIS selection
+                                 // until a fresh selection opens it again
+  let lastCalcSig = '';          // entry|stop|target gate for the calculator
+
+  /* persisted calculator prefs — mode + units-per-lot only (the numeric
+     inputs are deliberately per-open: no stale money amounts surviving
+     between sessions) */
+  const posCalc = { mode: 'risk', upl: null, uplFor: '' };
+  try {
+    const pc = JSON.parse(localStorage.getItem(POSCALC_KEY) || 'null');
+    if (pc && typeof pc === 'object') {
+      if (pc.mode === 'risk' || pc.mode === 'lots' || pc.mode === 'amount') posCalc.mode = pc.mode;
+      if (Number.isFinite(pc.upl) && pc.upl > 0) posCalc.upl = pc.upl;
+      if (typeof pc.uplFor === 'string') posCalc.uplFor = pc.uplFor;
+    }
+  } catch (e) { /* private mode / corrupt — defaults hold */ }
+  function savePosCalc() {
+    try { localStorage.setItem(POSCALC_KEY, JSON.stringify(posCalc)); } catch (e) { /* ignore */ }
+  }
+
+  /** classic FX / metals pairs (6 alphabetic chars: EURUSD, XAUUSD) quote
+   *  a 100 000-unit lot; everything else (crypto, indices, stocks) = 1 */
+  function guessUpl(sid) {
+    return /^[a-z]{6}$/i.test(String(sid || '').replace(/\.P$/i, '')) ? 100000 : 1;
+  }
+
+  /** the quote-currency tail of a symbol id (BTCUSDT → USDT, EURUSD →
+   *  USD); '' when the id does not end in a known ccy (indices, stocks) */
+  function quoteCcy(sid) {
+    const m = String(sid || '').replace(/\.P$/i, '').match(/(USDT|USDC|USD|EUR|GBP|JPY|AUD|CAD|CHF|NZD)$/);
+    return m ? m[1] : '';
+  }
+
+  /* smart quantity / money formatting — enough precision to read a
+     position size (2-4+ significant decimals by magnitude), trailing
+     zeros trimmed, never scientific notation */
+  function fmtNum(v) {
+    if (!Number.isFinite(v)) return '\u2014';
+    const a = Math.abs(v);
+    let s;
+    if (a !== 0 && a < 0.0001) s = v.toFixed(10);   // dust — let the trim decide
+    else if (a >= 1000) s = v.toFixed(2);
+    else if (a >= 1) s = v.toFixed(3);
+    else s = v.toFixed(4);
+    if (s.indexOf('.') > -1) s = s.replace(/0+$/, '').replace(/\.$/, '');
+    return s;
+  }
+
+  function openPosPanel(d) {
+    posPanelFor = d.id;
+    posPanelDismissed = null;
+    posPanel.hidden = false;
+    posPanel.querySelector('.pe-title').textContent =
+      d.type === 'long' ? 'Long position' : 'Short position';
+    // units-per-lot: the stored value travels with ITS symbol — on a
+    // different symbol re-guess (FX 6-char pair → 100000, else 1)
+    if (!Number.isFinite(posCalc.upl) || posCalc.uplFor !== C.state.symbolId) {
+      posCalc.upl = guessUpl(C.state.symbolId);
+      posCalc.uplFor = C.state.symbolId;
+      savePosCalc();
+    }
+    posPanel.querySelector('[data-in="upl"]').value = posCalc.upl || '';
+    // per-open state — the money / lots / quantity inputs start empty
+    posPanel.querySelector('[data-in="risk"]').value = '';
+    posPanel.querySelector('[data-in="lots"]').value = '';
+    posPanel.querySelector('[data-in="qty"]').value = '';
+    const qccy = quoteCcy(C.state.symbolId);
+    posPanel.querySelectorAll('.pe-ccy').forEach((s) => { s.textContent = qccy || 'quote'; });
+    syncPosModes();
+    syncPosPanel();
+    lastCalcSig = '';
+    posCalcRefresh(d, true);
+    positionPosPanel(d);
+  }
+
+  function closePosPanel(byUser) {
+    if (byUser && selectedId) posPanelDismissed = selectedId;
+    posPanelFor = null;
+    posPanel.hidden = true;
+  }
+
+  /** side placement next to the shape (the properties toolbar takes the
+   *  spot above / below it); clamped into the pane, hidden off-screen */
+  function positionPosPanel(d) {
+    const box = shapeBBox(d);
+    if (!box) { posPanel.style.visibility = 'hidden'; return; }
+    posPanel.style.visibility = 'visible';
+    const w = posPanel.offsetWidth || 244, h = posPanel.offsetHeight || 320;
+    const pw = C.chartApi.paneWidth ? C.chartApi.paneWidth() : area.clientWidth;
+    const ph = C.chartApi.paneHeight ? C.chartApi.paneHeight() : area.clientHeight;
+    const y = Math.min(Math.max(4, box.y0), Math.max(4, ph - h - 4));
+    let x = box.x1 + 10;                       // prefer the right of the shape
+    if (x + w > pw - 4) {
+      x = box.x0 - w - 10;                     // then the left
+      if (x < 4) x = Math.min(Math.max(4, box.x1 - w), Math.max(4, pw - w - 4));
+    }
+    posPanel.style.left = Math.max(4, x) + 'px';
+    posPanel.style.top = y + 'px';
+  }
+
+  /** chip values: a pinned color shows itself, theme-following shows the
+   *  RESOLVED theme color (so the chip always previews what renders) */
+  function syncPosPanel() {
+    if (posPanel.hidden) return;
+    const d = curSel();
+    if (!d || (d.type !== 'long' && d.type !== 'short')) return;
+    const profIn = posPanel.querySelector('[data-zone="prof"]');
+    const riskIn = posPanel.querySelector('[data-zone="risk"]');
+    profIn.value = d.profColor || POS_UP;
+    riskIn.value = d.riskColor || POS_DOWN;
+    profIn.title = d.profColor ? 'Custom color — \u21ba returns to the theme' : 'Following the theme';
+    riskIn.title = d.riskColor ? 'Custom color — \u21ba returns to the theme' : 'Following the theme';
+  }
+
+  function syncPosModes() {
+    posPanel.querySelectorAll('.pe-mode').forEach((b) => {
+      b.classList.toggle('on', b.dataset.mode === posCalc.mode);
+      b.setAttribute('aria-pressed', b.dataset.mode === posCalc.mode ? 'true' : 'false');
+    });
+    posPanel.querySelectorAll('.pe-row').forEach((r) => { r.hidden = r.dataset.io !== posCalc.mode; });
+  }
+
+  /** levels, R:R and the mode outputs, straight off the drawing's LIVE
+   *  prices — called on open, on any input change and from the render
+   *  loop (gated by a signature, so dragging a handle only rewrites the
+   *  DOM when a level actually moved). */
+  function posCalcRefresh(d, force) {
+    if (!d || posPanel.hidden || d.points.length < 2) return;
+    const e = d.points[0].price, s = d.points[1].price;
+    const t = d.target == null ? e + (e - s) : d.target;
+    const sig = e + '|' + s + '|' + t + '|' + C.state.symbolId;
+    if (!force && sig === lastCalcSig) return;
+    lastCalcSig = sig;
+    const prec = C.pricePrecision(C.getSymbol(C.state.symbolId));
+    posPanel.querySelector('[data-lv="entry"]').textContent = C.fmtPrice(e, prec);
+    posPanel.querySelector('[data-lv="stop"]').textContent = C.fmtPrice(s, prec);
+    posPanel.querySelector('[data-lv="target"]').textContent = C.fmtPrice(t, prec);
+    const riskD = Math.abs(e - s);
+    const rr = riskD > 1e-12 ? Math.abs(t - e) / riskD : 0;
+    posPanel.querySelector('[data-rr]').textContent =
+      riskD > 1e-12 ? 'R:R  1 : ' + fmtNum(rr) : 'R:R  \u2014';
+    posPanel.querySelector('[data-dist]').textContent = e
+      ? 'stop ' + (riskD / e * 100).toFixed(2) + '% \u00b7 target ' + (Math.abs(t - e) / e * 100).toFixed(2) + '%'
+      : '';
+    // sizing outputs — Quantity / Risk / Reward for the active mode
+    let q = null, riskM = null, reward = null;
+    if (posCalc.mode === 'risk') {
+      const r = parseFloat(posPanel.querySelector('[data-in="risk"]').value);
+      if (r > 0 && riskD > 1e-12) {
+        q = r / riskD;            // quote money → base quantity
+        riskM = r;
+        reward = r * rr;          // == q * |T - E|, algebraically identical
+      }
+    } else if (posCalc.mode === 'lots') {
+      const lots = parseFloat(posPanel.querySelector('[data-in="lots"]').value);
+      const upl = parseFloat(posPanel.querySelector('[data-in="upl"]').value);
+      if (lots > 0 && upl > 0) {
+        q = lots * upl;
+        riskM = q * riskD;
+        reward = q * Math.abs(t - e);
+      }
+    } else {
+      const q0 = parseFloat(posPanel.querySelector('[data-in="qty"]').value);
+      if (q0 > 0) {
+        q = q0;
+        riskM = q0 * riskD;
+        reward = q0 * Math.abs(t - e);
+      }
+    }
+    posPanel.querySelector('[data-out="qty"]').textContent = q != null ? fmtNum(q) : '\u2014';
+    posPanel.querySelector('[data-out="risk"]').textContent = riskM != null ? fmtNum(riskM) : '\u2014';
+    posPanel.querySelector('[data-out="reward"]').textContent = reward != null ? fmtNum(reward) : '\u2014';
+  }
+
+  // zone color pins — `input` gives the live canvas preview (one undo
+  // step per picker session), `change` (picker closed) persists
+  const posUndoArmed = { prof: false, risk: false };
+  posPanel.addEventListener('input', (e) => {
+    const t = e.target;
+    const zone = t.dataset ? t.dataset.zone : null;
+    if (zone === 'prof' || zone === 'risk') {
+      const d = curSel();
+      if (!d) return;
+      if (!posUndoArmed[zone]) { pushUndo(); posUndoArmed[zone] = true; }
+      if (zone === 'prof') d.profColor = t.value;
+      else d.riskColor = t.value;
+      markDirty();                       // preview now; persisted on change
+      return;
+    }
+    // calculator inputs
+    if (t.dataset && t.dataset.in === 'upl') {
+      const v = parseFloat(t.value);
+      posCalc.upl = Number.isFinite(v) && v > 0 ? v : null;
+      posCalc.uplFor = C.state.symbolId;
+      savePosCalc();
+    }
+    posCalcRefresh(curSel(), true);
+  });
+  posPanel.addEventListener('change', (e) => {
+    const zone = e.target.dataset ? e.target.dataset.zone : null;
+    if (zone === 'prof' || zone === 'risk') {
+      posUndoArmed[zone] = false;
+      const d = curSel();
+      if (!d) return;
+      persist();                         // final value → store + cloud sync
+      syncPosPanel();
+    }
+  });
+
+  posPanel.addEventListener('click', (e) => {
+    const modeBtn = e.target.closest('.pe-mode');
+    if (modeBtn) {
+      posCalc.mode = modeBtn.dataset.mode;
+      savePosCalc();
+      syncPosModes();
+      posCalcRefresh(curSel(), true);
+      return;
+    }
+    const resetBtn = e.target.closest('.pe-reset');
+    if (resetBtn) {
+      const d = curSel();
+      if (!d) return;
+      pushUndo();
+      if (resetBtn.dataset.zone === 'prof') delete d.profColor;
+      else delete d.riskColor;
+      persist();
+      markDirty();
+      syncPosPanel();
+      return;
+    }
+    if (e.target.closest('.pe-x')) closePosPanel(true);
+  });
+
+  // keys typed here never leak into the chart's shortcuts (the chart-level
+  // Esc / Delete handlers are document listeners); Esc closes the editor
+  posPanel.addEventListener('keydown', (e) => {
+    e.stopPropagation();
+    if (e.key === 'Escape') { e.preventDefault(); closePosPanel(true); }
+    else if (e.key === 'Enter' && e.target.classList && e.target.classList.contains('pe-num')) {
+      e.preventDefault();                // no accidental submits — numbers only
+    }
+  });
+  // keep chart gestures / the outside-closer away from panel interactions
+  posPanel.addEventListener('pointerdown', (e) => e.stopPropagation());
+
+  // outside pointerdown closes the editor (the panel, the properties
+  // toolbar and the drawing being selected stay exempt — clicking the
+  // same position drawing again re-opens it instead of killing it)
+  document.addEventListener('pointerdown', (e) => {
+    if (posPanel.hidden) return;
+    if (posPanel.contains(e.target) || toolbar.contains(e.target)) return;
+    closePosPanel(false);
+  }, true);
+
+  // ------------------------------------------------------------------
   // Rendering
   // ------------------------------------------------------------------
   const textBoxes = new Map(); // id -> {x,y,w,h} for hit testing
@@ -2619,6 +3001,13 @@
       sel && sel.label ? sel.label.text : '', labelsVer].join('|');
     if (tbSig !== lastTbSig) { lastTbSig = tbSig; syncToolbar(); }
     if (sel) positionToolbar(sel);
+    /* v60.6 — the position editor rides its shape and refreshes the
+       calculator while handles drag (persist() alone never re-syncs; the
+       signature gate keeps this to a few text writes per real change) */
+    if (sel && posPanelFor === sel.id && !posPanel.hidden) {
+      positionPosPanel(sel);
+      posCalcRefresh(sel, false);
+    }
 
     requestAnimationFrame(render);
   }
@@ -3057,13 +3446,19 @@
   }
 
   /** TradingView-style position tool: entry line, profit & risk zones,
-   *  RR ratio chip and draggable entry / stop / target handles */
+   *  RR ratio chip and draggable entry / stop / target handles.
+   *  v60.6 — the two zones are customizable per drawing: `profColor` /
+   *  `riskColor` pin a chosen color; '' / unset follows the theme — the
+   *  POS_UP / POS_DOWN defaults re-resolve on EVERY frame, so a theme
+   *  switch recolors unpinned zones live with no extra plumbing. */
   function drawPosition(d, pts) {
     const isLong = d.type === 'long';
     const entry = d.points[0].price;
     const stop = d.points[1].price;
     const target = d.target == null ? entry + (entry - stop) : d.target;
     const col = d.color || (isLong ? POS_UP : POS_DOWN);
+    const profC = d.profColor || POS_UP;
+    const riskC = d.riskColor || POS_DOWN;
     const yE = C.chartApi.priceToY(entry);
     const yS = C.chartApi.priceToY(stop);
     const yT = C.chartApi.priceToY(target);
@@ -3072,14 +3467,14 @@
     const prec = C.pricePrecision(C.getSymbol(C.state.symbolId));
     const pTop = Math.min(yE, yT), pBot = Math.max(yE, yT);   // profit zone
     const rTop = Math.min(yE, yS), rBot = Math.max(yE, yS);   // risk zone
-    ctx.fillStyle = hexToRgba(POS_UP, 0.14);
+    ctx.fillStyle = hexToRgba(profC, 0.14);
     ctx.fillRect(x0, pTop, x1 - x0, pBot - pTop);
-    ctx.strokeStyle = hexToRgba(POS_UP, 0.8);
+    ctx.strokeStyle = hexToRgba(profC, 0.8);
     ctx.lineWidth = 1;
     ctx.strokeRect(x0, pTop, x1 - x0, pBot - pTop);
-    ctx.fillStyle = hexToRgba(POS_DOWN, 0.13);
+    ctx.fillStyle = hexToRgba(riskC, 0.13);
     ctx.fillRect(x0, rTop, x1 - x0, rBot - rTop);
-    ctx.strokeStyle = hexToRgba(POS_DOWN, 0.8);
+    ctx.strokeStyle = hexToRgba(riskC, 0.8);
     ctx.strokeRect(x0, rTop, x1 - x0, rBot - rTop);
     // entry line
     ctx.strokeStyle = col;
@@ -3092,9 +3487,9 @@
     const rr = risk > 1e-12 ? Math.abs(target - entry) / risk : 0;
     drawChip((isLong ? 'Long position' : 'Short position') + ' \u00b7 RR 1:' + rr.toFixed(1),
       (x0 + x1) / 2, Math.min(pTop, rTop) - 10, col);
-    drawChip(C.fmtPrice(target, prec), x1 - 4, yT, POS_UP, { align: 'r' });
+    drawChip(C.fmtPrice(target, prec), x1 - 4, yT, profC, { align: 'r' });
     drawChip(C.fmtPrice(entry, prec), x1 - 4, yE, col, { align: 'r' });
-    drawChip(C.fmtPrice(stop, prec), x1 - 4, yS, POS_DOWN, { align: 'r' });
+    drawChip(C.fmtPrice(stop, prec), x1 - 4, yS, riskC, { align: 'r' });
   }
 
   function drawText(d, p) {
@@ -3173,11 +3568,24 @@
     const toDark = t === 'dark';
     applyThemeInk();
     adaptStoredColors(toDark);
-    for (const d of drawings) if (d.color) d.color = CXTheme.adaptColor(d.color, toDark);
-    for (const d of sharedList) if (d.color) d.color = CXTheme.adaptColor(d.color, toDark);
+    for (const d of drawings) {
+      if (d.color) d.color = CXTheme.adaptColor(d.color, toDark);
+      /* v60.6 — pinned zone colors flip across the ink extreme like every
+         other stored color (adaptStoredColors already handles the persisted
+         copy via adaptJson); unpinned zones ('') keep following POS_UP /
+         POS_DOWN on their own — they were re-resolved by applyThemeInk. */
+      if (d.profColor) d.profColor = CXTheme.adaptColor(d.profColor, toDark);
+      if (d.riskColor) d.riskColor = CXTheme.adaptColor(d.riskColor, toDark);
+    }
+    for (const d of sharedList) {
+      if (d.color) d.color = CXTheme.adaptColor(d.color, toDark);
+      if (d.profColor) d.profColor = CXTheme.adaptColor(d.profColor, toDark);
+      if (d.riskColor) d.riskColor = CXTheme.adaptColor(d.riskColor, toDark);
+    }
     rebuildSwatches();
     resetPersistCache();
     syncToolbar();
+    syncPosPanel();   // v60.6 — theme-following chips re-preview the new theme color
     const pickEl = document.getElementById('labels-pick');
     if (pickEl && !pickEl.hidden && typeof renderLabelsPick === 'function') renderLabelsPick();
     markDirty();

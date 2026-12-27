@@ -8,6 +8,11 @@
  * Auto-starts once per device (localStorage 'cx-tour-done'), guarded per
  * browser session (sessionStorage) so page hops never nag. Replayable from
  * Tools → "…" → Welcome tour, and via window.CoreXTour.start().
+ * v60.7 — long/short position tool + calculator step, cloud sync step,
+ * keyboard-hint close, and the one-time public-data notice that surfaces
+ * only when the guide is completed or skipped (cx-data-note-v1).
+ * v60.7.1 — the notice carries the ACCESS-PASSWORD unlock (server-checked
+ * by chart/api/passgate.php) so broker data can be re-enabled inline.
  * v20261109a */
 (function () {
   'use strict';
@@ -22,17 +27,19 @@
     { el: '#symbol-btn', t: 'Pick your instrument', b: 'Every market lives here: 1,300+ crypto pairs, all OANDA forex, commodities, stocks and indices. Search by name or ticker and jump straight to its chart.', place: 'bottom' },
     { el: '#tf-group', t: 'One tap = new timeframe', b: 'From 1 second to 1 week on every chart. On a keyboard you can simply type "4h" or "1d" — TradingView-style shortcuts are built in.', place: 'bottom' },
     { el: '#tools-window', t: 'The Tools window', b: 'Drawings, chart types (candles, hollow, line, bars, area, Heikin Ashi), studies and actions in one floating panel. Drag the grip to move it; the chevron collapses it to a pill.', place: 'left' },
+    { el: '#tools-window', t: 'Long & short position boxes', b: 'Draw a long or short zone straight from the drawings panel: recolor each zone separately, drag the handles, and open the built-in calculator — enter lots, a USD/USDT size or a coin amount and it computes your risk and reward from entry, stop and target. One draw and the tool drops — no Esc needed.', place: 'left' },
     { el: '#ind-btn', t: 'Add studies', b: 'EMA, Bollinger, RSI, MACD, VWAP and more — stack as many as you like. Your layout is remembered, and the optional Cloud sync carries it across devices.', place: 'bottom' },
     { el: '#paper-btn', t: 'Practice without risk', b: 'Paper trades on live prices — balance, margin, leverage, SL/TP, liquidation. All simulated in your browser, nothing to sign up for.', place: 'left' },
     { el: '#replay-btn', t: 'Bar replay', b: 'Rewind to any point in history and step or auto-play forward bar by bar — rehearse entries exactly as they happened. Paper orders fill along the replay, so it doubles as a backtester.', place: 'left' },
     { el: '#tw-more', t: 'The "…" menu', b: 'Embed the chart on any website, repaint the chart colors, fit all data, jump to realtime, fullscreen, clear studies, delete drawings, reset — plus "Welcome tour" to see this again.', place: 'left' },
-    { el: '#settings-btn', t: 'Chart settings', b: 'The gear opens the full settings panel: scale mode, grid, magnet crosshair, watermark, order-flow tuning, deep-flow modules, the Pip assistant (turn it off here if you don\'t use it) and settings backup/restore.', place: 'left' },
+    { el: '#settings-btn', t: 'Chart settings', b: 'The gear opens the full settings panel: scale mode, grid, magnet crosshair, watermark, order-flow tuning, deep-flow modules, the Pip assistant (turn it off here if you don\'t use it), data sources and settings backup/restore.', place: 'left' },
+    { el: '#cloud-btn', t: 'Cloud sync', b: 'Optional end-to-end encrypted sync: drawings, alerts and indicator layouts follow you to every device. Deleted drawings stay deleted — everything else is kept for good.', place: 'bottom' },
     { el: '#alerts-btn', t: 'Alerts that reach you', b: 'Price crosses, 24h % moves and perp funding — beep + popup, optional lock-screen push per device, and a watchlist that follows you across market pages.', place: 'bottom' },
     { el: '#trade-btn', t: 'Trade from the chart', b: 'Binance, Bybit, OKX, Bitget, MEXC and MT5 — keys are signed in your browser and never leave your device. Demo accounts and testnet-first by default.', place: 'bottom' },
     { el: '#side', t: 'Trend Finder & News', b: 'Every asset rated Strong Sell → Strong Buy across six timeframes (EMA20/50, RSI, MACD), plus the ForexFactory calendar filtered to your instrument. On mobile these live in the bottom tabs.', place: 'right' },
     { el: '#rail', t: 'Markets & instruments', b: 'Dedicated pages for crypto, forex, commodities and stocks, plus the instrument list for this terminal. The edge arrows collapse the panels when you want the chart full-width.', place: 'right' },
     { el: '.cx-pip-launcher', t: 'Pip — your on-page buddy', b: 'Ask about this page, get honest trend reads and calendar digests — plus OS Messages: end-to-end encrypted chat without leaving CoreX. Don\'t use it? Chart settings → Assistant → turn Pip off.', place: 'left', optional: true },
-    { el: null, t: 'You\'re set', b: 'That\'s the whole terminal — free, no account, and open source under the Aegis Ecosystem. Start with any symbol; this tour stays available in Tools → "…" → Welcome tour.' }
+    { el: null, t: 'You\'re set', b: 'That\'s the whole terminal — free, no account, and open source under the Aegis Ecosystem. Press ? anytime for the full keyboard shortcuts. Start with any symbol; this tour stays available in Tools → "…" → Welcome tour.' }
   ];
 
   /* ---------- state ---------- */
@@ -225,6 +232,137 @@
     document.removeEventListener('keydown', onKey, true);
     if (done) lsOK(DONE_KEY, '1');
     try { if (lastFocus && lastFocus.focus) lastFocus.focus(); } catch (e) {}
+    /* v60.7 — the tour close (skip OR finish) is the one moment the
+       data-source notice may surface. Shown once per device. */
+    setTimeout(showDataNote, 400);
+  }
+
+  /* ---------- v60.7 — one-time data-source notice ----------
+   * Surfaced ONLY here, right after the first-visit guide is completed or
+   * skipped — never in docs, changelog or marketing copy. Skipped for
+   * users who already store their own OANDA API key (they opted into the
+   * broker feed and nothing changed for them).
+   * v60.7.1 — the notice doubles as the ACCESS-PASSWORD unlock: devices
+   * holding the owner's password can enable the default OANDA broker feed
+   * right here (verified server-side by chart/api/passgate.php; only the
+   * issued token is stored, never the password). */
+  var NOTE_KEY = 'cx-data-note-v1';
+  var UNLOCK_KEY = 'cx.oanda.unlock.v1';
+  function ownKeyOn() {
+    try {
+      var o = JSON.parse(localStorage.getItem('cx.oanda.own.v1') || 'null');
+      return !!(o && o.on && o.key);
+    } catch (e) { return false; }
+  }
+  function unlockOn() {
+    try {
+      var o = JSON.parse(localStorage.getItem(UNLOCK_KEY) || 'null');
+      return !!(o && o.token && (!o.exp || o.exp > Date.now()));
+    } catch (e) { return false; }
+  }
+  function showDataNote() {
+    if (lsOK(NOTE_KEY) === '1' || ownKeyOn()) return;
+    lsOK(NOTE_KEY, '1');
+    var wrap = document.createElement('div');
+    wrap.style.cssText = 'position:fixed;inset:0;z-index:' + (Z + 3) + ';background:rgba(8,10,14,.62);display:flex;align-items:center;justify-content:center;padding:18px;';
+    wrap.setAttribute('role', 'alertdialog');
+    wrap.setAttribute('aria-label', 'Data source update');
+    var box = document.createElement('div');
+    box.style.cssText = 'width:min(440px,100%);background:var(--panel-2,var(--panel,rgba(18,21,27,.97)));border:1px solid var(--border,rgba(255,255,255,.12));border-radius:16px;padding:22px;color:var(--text,#e8ebf0);box-shadow:0 24px 64px -18px rgba(0,0,0,.6);font-family:inherit;';
+    var h = document.createElement('h3');
+    h.textContent = 'New — public data by default';
+    h.style.cssText = 'margin:0 0 10px;font-size:16px;letter-spacing:-.01em;color:var(--text,#f4f6f7);';
+    var p = document.createElement('p');
+    p.style.cssText = 'margin:0;font-size:13px;line-height:1.65;color:var(--text-2,var(--muted,#9aa3b2));';
+    p.textContent = 'Forex, metals and CFD charts now load from public feeds by default — a mapped Binance pair first (PAXG for gold, EURUSDT for EUR/USD), Yahoo elsewhere. Crypto charts are unchanged. To use live broker data instead, add your own OANDA API key in Chart settings → Data source, or enter your access password below.';
+    /* v60.7.1 — access-password unlock row (skipped when the device is
+       already unlocked — re-entry lives in Chart settings → Data source). */
+    var prow = null;
+    if (!unlockOn()) {
+      prow = document.createElement('div');
+      prow.style.cssText = 'display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;';
+      var pin = document.createElement('input');
+      pin.type = 'password';
+      pin.placeholder = 'Access password (optional)';
+      pin.setAttribute('aria-label', 'Broker feed access password');
+      pin.style.cssText = 'flex:1;min-width:150px;background:var(--field,var(--panel));border:1px solid var(--border,rgba(255,255,255,.12));border-radius:8px;padding:8px 10px;color:var(--text,#e8ebf0);font-size:13px;font-family:inherit;outline:none;';
+      pin.addEventListener('focus', function () { pin.style.borderColor = 'var(--gold,#f0b90b)'; });
+      pin.addEventListener('blur', function () { pin.style.borderColor = 'var(--border,rgba(255,255,255,.12))'; });
+      var pbtn = document.createElement('button');
+      pbtn.type = 'button';
+      pbtn.textContent = 'Unlock broker feed';
+      pbtn.style.cssText = btnStyle(false) + 'white-space:nowrap;';
+      var pmsg = document.createElement('div');
+      pmsg.style.cssText = 'flex-basis:100%;font-size:12px;line-height:1.5;color:var(--text-2,var(--muted,#9aa3b2));margin-top:2px;min-height:0;';
+      pbtn.addEventListener('click', function () {
+        var pass = (pin.value || '').trim();
+        if (!pass) { pmsg.textContent = 'Enter the access password first.'; pmsg.style.color = 'var(--down,#e5484d)'; pin.focus(); return; }
+        pbtn.disabled = true;
+        pmsg.textContent = 'Checking…';
+        pmsg.style.color = 'var(--text-2,var(--muted,#9aa3b2))';
+        fetch('/chart/api/passgate.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ pass: pass }),
+          cache: 'no-store',
+        }).then(function (r) { return r.json(); }).then(function (j) {
+          if (j && j.ok && j.token) {
+            try { localStorage.setItem(UNLOCK_KEY, JSON.stringify({ token: String(j.token).slice(0, 128), at: Date.now() })); } catch (e) {}
+            pmsg.textContent = 'Unlocked — live broker data (OANDA) is back on this device.';
+            pmsg.style.color = 'var(--up,#2fbf71)';
+            try { if (window.COREX && COREX.oandaFeedChanged) COREX.oandaFeedChanged(); } catch (e) {}
+            setTimeout(kill, 1400);
+          } else {
+            pmsg.textContent = (j && j.error) || 'Unlock failed — try again.';
+            pmsg.style.color = 'var(--down,#e5484d)';
+            pbtn.disabled = false;
+          }
+        }).catch(function () {
+          pmsg.textContent = 'Unlock failed — network error.';
+          pmsg.style.color = 'var(--down,#e5484d)';
+          pbtn.disabled = false;
+        });
+      });
+      prow.appendChild(pin); prow.appendChild(pbtn); prow.appendChild(pmsg);
+    }
+    var row = document.createElement('div');
+    row.style.cssText = 'display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap;';
+    var st = document.getElementById('settings-btn');
+    if (st) {
+      var b2 = document.createElement('button');
+      b2.type = 'button';
+      b2.textContent = 'Chart settings';
+      b2.style.cssText = btnStyle(false);
+      b2.addEventListener('click', function () { kill(); try { st.click(); } catch (e) {} });
+      row.appendChild(b2);
+    }
+    var b1 = document.createElement('button');
+    b1.type = 'button';
+    b1.textContent = 'Got it';
+    b1.style.cssText = btnStyle(true);
+    b1.addEventListener('click', kill);
+    row.appendChild(b1);
+    function kill() {
+      try { document.removeEventListener('keydown', onNoteKey, true); } catch (e) {}
+      try { wrap.parentNode.removeChild(wrap); } catch (e) {}
+    }
+    /* v60.7.1 — Enter inside the password field submits the unlock; the
+       global Esc/Enter close only fires OUTSIDE the field (typing must
+       never dismiss the dialog). */
+    function onNoteKey(e) {
+      if (typeof pin !== 'undefined' && e.target === pin) {
+        if (e.key === 'Enter') { e.stopPropagation(); pbtn.click(); }
+        return;
+      }
+      if (e.key === 'Escape' || e.key === 'Enter') { e.stopPropagation(); kill(); }
+    }
+    box.appendChild(h); box.appendChild(p);
+    if (prow) box.appendChild(prow);
+    box.appendChild(row);
+    wrap.appendChild(box);
+    document.body.appendChild(wrap);
+    document.addEventListener('keydown', onNoteKey, true);
+    try { b1.focus(); } catch (e) {}
   }
 
   function onKey(e) {

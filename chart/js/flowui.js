@@ -84,10 +84,21 @@
 
   // ------------------------------------------------------------------
   // Theme + colors
+  // v60.6 — the old check read body.dark / state.edition, neither of
+  // which exists in the unified single-terminal build, so the whole
+  // Deep-flow suite rendered its LIGHT palette on the dark theme. The
+  // source of truth is CXTheme (html[data-theme]); re-render on change.
   // ------------------------------------------------------------------
   function dark() {
-    try { return document.body.classList.contains('dark') || C.state.edition === 'dark'; } catch (e) { return false; }
+    try {
+      if (window.CXTheme && CXTheme.isDark) return CXTheme.isDark();
+      return document.documentElement.getAttribute('data-theme') === 'dark';
+    } catch (e) { return false; }
   }
+  if (window.CXTheme && CXTheme.onChange) {
+    try { CXTheme.onChange(() => { requestUpdate(); rethemeDom(); }); } catch (e) { /* optional */ }
+  }
+  function rethemeDom() { try { if (typeof rebuildDomChrome === 'function') rebuildDomChrome(); } catch (e) { /* optional */ } }
   const EV_COLORS = {
     big: '#8a939e', iceberg: '#8b5cf6', stoprun: '#f59e0b',
     absorption: '#089981', reload: '#eab308',

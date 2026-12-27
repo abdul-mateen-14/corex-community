@@ -20,6 +20,18 @@
  *   the tombstone to alive:false — newest op timestamp wins.
  *   Push is monotonic (version+1, 409 → merge → retry once). Lost password
  *   = lost cloud copy (local data unaffected).
+ * RETENTION (v60.7): the relay keeps the encrypted blob until the user
+ *   deletes it — there is NO age-based pruning of drawings anywhere in the
+ *   chain, so non-deleted drawings are retained indefinitely (a month is
+ *   the floor, not the limit). The client never turns a local DATA LOSS
+ *   into a cloud deletion: detectTombstones() only records deletions it
+ *   can vouch for — single/small diffs, or an explicit bulk-delete marker
+ *   written by drawings.js clearAll(). A vanished store (quota eviction,
+ *   partial wipe, an emptied-store read after pagehide) is treated as a
+ *   loss: no tombstones, baseline kept, the next pull refills from the
+ *   cloud union. Tombstone ops themselves still age out after 90 days,
+ *   which is safe because push() purges deleted items from the uploaded
+ *   union itself.
  * ========================================================================= */
 (function () {
   'use strict';
@@ -80,9 +92,14 @@
   // silently lost its tombstone: on the next boot the baseline was rebuilt
   // from the already-deleted state, the deletion was never recorded, and
   // the cloud union merged the drawing back in — the classic "I deleted it
-  // on my phone but it is still here" report. A persisted baseline (14-day
-  // freshness) records the pre-deletion id set, so the deletion becomes a
-  // tombstone on the next successful sync no matter when it happened.
+  // on my phone but it is still here" report. A persisted baseline records
+  // the pre-deletion id set, so the deletion becomes a tombstone on the
+  // next successful sync no matter when it happened.
+  // v60.7 — freshness window 14 → 35 days (owner request: retention at
+  // least one month). A device that sleeps longer than the window simply
+  // rebuilds its baseline — that can only MISS an old deletion (drawings
+  // come back), never invent one, so the wider window is strictly safer
+  // for user data.
 
   /* ------------------------------ helpers ----------------------------- */
 
@@ -263,7 +280,7 @@
 
   // v54 — persisted baseline (see the TBC note above)
   const BASE_KEY = P + '_cloud_baseline_v1';
-  const BASE_MAX_AGE = 14 * 86400000;
+  const BASE_MAX_AGE = 35 * 86400000;
   function saveBaseline() {
     if (!lastIds) return;
     try {
@@ -307,6 +324,9 @@
    *     fires mid-reload (no pull → wipe → pull loop).
    * ------------------------------------------------------------------ */
   const WIPE_KEY = P + '_cloud_ephemeral_v1';
+  // v60.7 — explicit bulk-deletion marker (drawings.js clearAll): the only
+  // mass disappearance the tombstone diff may trust.
+  const MASSDEL_KEY = P + '_cloud_massdel_v1';
   const WIPE_KEYS = [
     TBC.key,                        // deletion ops also live in the cloud blob
     P + '_drawings_v1',             // the drawings map (drawings.js STORE_KEY)
@@ -341,11 +361,50 @@
 
   function detectTombstones() {
     if (!session()) { lastIds = null; return; }
+    if (wipedNow || suppressWipe) return;   // v60.7 — never diff against a wiped/transitioning store
     const cur = collectIds();
     if (!lastIds) { lastIds = cur; saveBaseline(); return; }
     const tb = tbPrune(Object.assign({}, tbMap()));
     const now = Date.now();
-    let changed = false;
+    /* v60.7 — EXPLICIT bulk deletion: drawings.js clearAll() records the
+       deleted ids in a marker before persisting, so a real "Delete all"
+       still propagates to every device even though the diff below would
+       classify it as a mass loss. One-shot: consumed here. */
+    let bulk = null;
+    try {
+      bulk = JSON.parse(localStorage.getItem(MASSDEL_KEY) || 'null');
+      if (bulk) localStorage.removeItem(MASSDEL_KEY);
+    } catch (e) { bulk = null; }
+    if (bulk && Array.isArray(bulk.ids) && bulk.ids.length) {
+      for (const pid of bulk.ids) {
+        if (typeof pid !== 'string' && typeof pid !== 'number') continue;
+        tb['d:' + pid] = { at: now, alive: true };
+      }
+      writeCollection(TBC, tb);
+    }
+    /* v60.7 — MASS-LOSS RAIL (the "drawings delete themselves from cloud
+       sync" bug). A tombstone is a deletion OPINION that syncs everywhere
+       and push() purges the cloud union by it — so it must only be issued
+       when the local disappearance is credible. A store that loses MOST
+       of its ids in one diff is not a deletion, it is a local loss:
+       quota eviction, a corrupted/partial save, a pagehide wipe read by
+       another tab or a stale timer. Recording those as deletions wiped
+       non-deleted drawings from the cloud far too early. Rail: when the
+       drawing set loses >= 3 ids AND >= 60% of the baseline in one diff
+       (same for alerts), record NOTHING — keep the old baseline so the
+       lost ids stay "known", and let the pull that follows in doSync
+       refill the store from the cloud union. Small, human-scale diffs
+       (deleting one or two drawings) still tombstone normally. */
+    let lostD = 0, lostA = 0;
+    for (const pid of lastIds.d) if (!cur.d.has(pid)) lostD++;
+    for (const pid of lastIds.a) if (!cur.a.has(pid)) lostA++;
+    const massLoss = (lastIds.d.size > 0 && lostD >= Math.max(3, Math.ceil(lastIds.d.size * 0.6))) ||
+                     (lastIds.a.size > 0 && lostA >= Math.max(3, Math.ceil(lastIds.a.size * 0.6)));
+    if (massLoss) {
+      saveBaseline();          // keep the pre-loss baseline intact (no tombstones, no drift)
+      return;
+    }
+    let changed = bulk && Array.isArray(bulk.ids) && bulk.ids.length > 0;
     for (const pid of lastIds.d) if (!cur.d.has(pid)) { tb[pid] = { at: now, alive: true }; changed = true; }
     for (const pid of lastIds.a) if (!cur.a.has(pid)) { tb[pid] = { at: now, alive: true }; changed = true; }
     for (const pid of cur.d) if (!lastIds.d.has(pid) && tbAlive(tb, pid)) { tb[pid] = { at: now, alive: false }; changed = true; }
@@ -653,6 +712,7 @@
 
   function queuePush() {
     if (!session()) return;
+    if (wipedNow || suppressWipe) return;   // v60.7 — a wiped store must never re-enter the diff/push path
     detectTombstones();              // deleted/undone ids → tombstone ops, then let the diff see them
     const now = snapshot();
     if (now === lastSnap) return;
@@ -1112,6 +1172,13 @@
        the tab goes away. pagehide fires on close, navigation AND reload;
        suppressWipe guards the sync's own reloads. */
     window.addEventListener('pagehide', wipeEphemeralDrawings);
+    /* v60.7 — bfcache restores must re-run boot(): the JS state behind a
+       restored page may have wipedNow = true (its stores were cleared at
+       pagehide), which silently disables sync for that page instance and
+       leaves it staring at an emptied drawing layer. A hard reload heals
+       both (boot consumes the wipe marker, drops race tombstones, resets
+       the baseline, and pulls the cloud union back in). */
+    window.addEventListener('pageshow', (e) => { if (e && e.persisted) location.reload(); });
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'hidden' && session() && autoEnabled()) {
         const now = snapshot();

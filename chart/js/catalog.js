@@ -61,13 +61,20 @@
   };
   const fxYahoo = (id) => id.replace('_', '') + '=X';
 
-  // Binance middle-fallback pairs: REMOVED for forex + metals (owner
-  // request) — tokenized proxy feeds (XAUTUSDT gold, EURUSDT fx, …) no
-  // longer take over the chart when OANDA is down. Forex degrades to
-  // its Yahoo pair where mapped; gold holds its last real bars and
-  // keeps probing the broker. Kept as an empty map so a future
-  // per-symbol mapping stays a one-line change.
-  const BINANCE_FALLBACK = {};
+  // Binance proxy pairs (v60.7 — owner request): OANDA-backed markets now
+  // load from PUBLIC feeds by default — the mapped Binance pair first, then
+  // Yahoo — and the OANDA broker feed itself only runs for users who store
+  // their own OANDA API key (chart settings → Data source, X-CX-Own-Key).
+  // These are the real Binance spot proxies: PAX Gold tracks spot gold,
+  // EURUSDT/GBPUSDT/AUDUSDT track their fiat against the USD-pegged USDT.
+  // Symbols without a mapping (JPY/CHF/CAD crosses, exotics, ags) default
+  // to their Yahoo pair; the outage-fallback chain reuses the same map.
+  const BINANCE_FALLBACK = {
+    XAU_USD: 'PAXGUSDT',
+    EUR_USD: 'EURUSDT',
+    GBP_USD: 'GBPUSDT',
+    AUD_USD: 'AUDUSDT',
+  };
 
   // Yahoo last-resort fallbacks for CFD-style instruments (keys follow
   // OANDA's v20 instrument names: WTICO_USD, NATGAS_USD, SOYBN_USD)

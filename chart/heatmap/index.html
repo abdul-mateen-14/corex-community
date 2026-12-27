@@ -26,18 +26,20 @@
   <meta property="og:title" content="CoreX — Market Heatmap" />
   <meta property="og:description" content="Live 24h market heatmap: crypto, forex, commodities and stocks at a glance." />
   <meta property="og:type" content="website" />
-  <link rel="icon" type="image/x-icon" href="assets/favicon.ico?v=20261211a" data-cx-fav="ico" data-light="assets/favicon.ico?v=20261211a" data-dark="assets/favicon-dark.ico?v=20261211a" />
+  <link rel="canonical" href="https://corex.site.je/chart/heatmap/">
+<link rel="icon" type="image/x-icon" href="assets/favicon.ico?v=20261211a" data-cx-fav="ico" data-light="assets/favicon.ico?v=20261211a" data-dark="assets/favicon-dark.ico?v=20261211a" />
   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=20261211a" data-cx-fav="32" data-light="assets/favicon-32.png?v=20261211a" data-dark="assets/favicon-32-dark.png?v=20261211a" />
   <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png?v=20261211a" data-cx-fav="16" data-light="assets/favicon-16.png?v=20261211a" data-dark="assets/favicon-16-dark.png?v=20261211a" />
-  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=20261211a" data-cx-fav="touch" data-light="assets/apple-touch-icon.png?v=20261211a" data-dark="assets/apple-touch-icon-dark.png?v=20261211a" />
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=20261216a" data-cx-fav="touch" data-light="assets/apple-touch-icon.png?v=20261216a" data-dark="assets/apple-touch-icon-dark.png?v=20261211a" />
   <meta property="og:image" content="https://corex.site.je/assets/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:site_name" content="CoreX">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://corex.site.je/assets/img/og.jpg">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=20261211a" />
   <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png?v=20261211a" />
-  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=20261211a" data-cx-fav="touch" data-light="assets/apple-touch-icon.png?v=20261211a" data-dark="assets/apple-touch-icon-dark.png?v=20261211a" />
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=20261216a" data-cx-fav="touch" data-light="assets/apple-touch-icon.png?v=20261216a" data-dark="assets/apple-touch-icon-dark.png?v=20261211a" />
   <meta name="theme-color" content="#ffffff" />
   <!-- v58 parse-time favicon pick - swaps to the dark set before first paint;
        js/theme.js keeps the hrefs in sync on every later theme change. -->
@@ -53,7 +55,7 @@
     } catch (e) { /* keep light default */ }
   })();
   </script>
-  <link rel="stylesheet" href="css/style.css?v=20261215a" />
+  <link rel="stylesheet" href="css/style.css?v=20261226a" />
 
   <!-- Heatmap page styles — everything is edition-agnostic: colors come
        from the shared CSS variables so the same file serves Light+Dark. -->
@@ -139,11 +141,13 @@
        the heatmap itself. No chart library, no data.js — the heatmap
        pulls its own quotes so the terminal page stays untouched. -->
   <script src="js/theme.js?v=20261213a" defer></script>
-  <script src="js/app.js?v=20261207a" defer></script>
-  <script src="js/catalog.js?v=20261108c" defer></script>
+  <script src="js/app.js?v=20261221a" defer></script>
+  <script src="js/catalog.js?v=20261227a" defer></script>
   <script src="js/heatmap.js?v=20261016h" defer></script>
 </head>
 <body data-page="heatmap">
+
+<noscript><div class="nojs-bar" role="alert">JavaScript is disabled — CoreX needs JavaScript for live charts, streaming prices and cloud sync. Please enable JavaScript in your browser settings.</div></noscript>
   <!-- ============================ TOP BAR ============================ -->
   <header id="topbar">
     <a class="brand" href="" title="Back to the trading terminal">

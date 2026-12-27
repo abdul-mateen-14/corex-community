@@ -7,6 +7,13 @@
  * table, chips, mobile cards — using the site's CSS variables.
  * ========================================================================= */
 
+/* ---------------- sticky offsets track the real nav height -------------
+ * v60.6 — the floating capsule is ~64px tall on desktop (56px bar +
+ * padding) and 74px at ≤860px (10px padding + 54px bar). One shared token
+ * so the controls and the thead never float under or lag behind the nav. */
+:root { --cx-nav-h: 64px; }
+@media (max-width: 860px) { :root { --cx-nav-h: 74px; } }
+
 /* ---------------- page hero ---------------- */
 
 .scr-hero { position: relative; padding: 46px 0 22px; overflow: hidden; }
@@ -81,7 +88,7 @@
 /* ---------------- controls bar (sticky under the site nav) -------------- */
 
 .scr-controls {
-  position: sticky; top: 64px; z-index: 40;
+  position: sticky; top: var(--cx-nav-h); z-index: 40;
   background: var(--nav-bg);
   -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--border);
@@ -133,7 +140,7 @@
 }
 
 .scr-table thead th {
-  position: sticky; top: 120px; z-index: 30;   /* 64 nav + 56 controls */
+  position: sticky; top: calc(var(--cx-nav-h) + 56px); z-index: 30;   /* nav height + 56px controls */
   background: var(--panel);
   color: var(--muted);
   font-size: 11px; font-weight: 700;
