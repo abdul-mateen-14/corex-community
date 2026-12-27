@@ -131,7 +131,12 @@ Markets terminal** (liquidation heatmap, funding, open interest, long/short and
 liquidation feeds) kept separate from the rest of this repository. Deploy it by
 uploading the folder contents to any PHP host and opening the installer:
 
+- **Live deployment: [https://corex.freedev.app](https://corex.freedev.app)** — the
+  author's self-hosted Corex Markets install (deployed at the domain root; in this repo
+  the same code lives under `corex-markets/`).
 - Full deployment guide: [`corex-markets/README-DEPLOY.md`](corex-markets/README-DEPLOY.md)
 - The GitHub Actions workflow `.github/workflows/collector.yml` collects Binance
   liquidations for it on a free schedule — set the `INGEST_URL` and
-  `INGEST_TOKEN` repo secrets (from the installer) to activate it.
+  `INGEST_TOKEN` repo secrets (from the installer) to activate it. The workflow uses
+  `collector-browser.js`, whose headless browser solves the host's JavaScript
+  browser-check, so ingestion works on InfinityFree-class hosting too.
