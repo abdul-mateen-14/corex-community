@@ -123,3 +123,15 @@ share instruments can move sharply against a position; leverage can multiply
 losses beyond your deposit. Nothing in this repository is financial, investment,
 legal or tax advice. You alone decide what to trade, and you alone bear the
 outcomes. See the Terms of Service on corex.site.je for the full text.
+
+## corex-markets/ — the liquidation heatmap terminal
+
+The `corex-markets/` folder is a **complete, self-contained copy of the Corex
+Markets terminal** (liquidation heatmap, funding, open interest, long/short and
+liquidation feeds) kept separate from the rest of this repository. Deploy it by
+uploading the folder contents to any PHP host and opening the installer:
+
+- Full deployment guide: [`corex-markets/README-DEPLOY.md`](corex-markets/README-DEPLOY.md)
+- The GitHub Actions workflow `.github/workflows/collector.yml` collects Binance
+  liquidations for it on a free schedule — set the `INGEST_URL` and
+  `INGEST_TOKEN` repo secrets (from the installer) to activate it.

@@ -1,0 +1,46 @@
+# Corex Markets — liquidation collector on GitHub Actions.
+# FREE for public repos. Runs a 4-minute Binance websocket collection every
+# 5 minutes (~80% coverage of the all-market force-order stream) and POSTs the
+# batches to a Corex Markets ingest API.
+#
+# Setup (5 minutes):
+#   1. Repo → Settings → Secrets and variables → Actions → add:
+#        INGEST_URL   = https://your-site/api/ingest.php   (Corex Markets API)
+#        INGEST_TOKEN = the token shown by the Corex Markets installer
+#   2. Run it once manually ("Run workflow") to verify, then it fires on schedule.
+#
+# Until the secrets are set, every run exits gracefully with a notice (no errors,
+# no data collected). Scheduled workflows pause after 60 days of repo inactivity.
+name: corex-markets-liquidation-collector
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+concurrency:
+  group: corex-markets-collector
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Collect liquidations (4-minute window)
+        env:
+          INGEST_URL: ${{ secrets.INGEST_URL }}
+          INGEST_TOKEN: ${{ secrets.INGEST_TOKEN }}
+        run: |
+          if [ -z "$INGEST_URL" ] || [ -z "$INGEST_TOKEN" ]; then
+            echo "INGEST_URL / INGEST_TOKEN secrets not set yet."
+            echo "Add them under Settings → Secrets and variables → Actions:"
+            echo "  INGEST_URL   = https://your-site/api/ingest.php"
+            echo "  INGEST_TOKEN = token from the Corex Markets installer"
+            exit 0
+          fi
+          timeout 240 node corex-markets/collector/collector.js \
+            --url "$INGEST_URL" --token "$INGEST_TOKEN" || true

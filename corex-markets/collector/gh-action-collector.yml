@@ -1,0 +1,38 @@
+# Corex Markets — liquidation collector on GitHub Actions.
+# FREE for public repos (private repos burn minutes). Runs a 4-minute Binance
+# websocket collection every 5 minutes (~80% coverage of the force-order stream).
+#
+# Setup (5 minutes):
+#   1. Create a PUBLIC GitHub repo and add collector/collector.js from this package.
+#   2. Copy this file to .github/workflows/collector.yml in that repo.
+#   3. Repo → Settings → Secrets and variables → Actions → add:
+#        INGEST_URL   = https://your-site/api/ingest.php
+#        INGEST_TOKEN = the token shown by the Corex installer
+#   4. Run it once manually ("Run workflow") to verify, then it fires on schedule.
+#
+# Note: scheduled workflows in an inactive repo are paused after 60 days of
+# no repo activity — keep the repo alive or re-enable the workflow.
+name: corex-liquidation-collector
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+concurrency:
+  group: collector
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Collect liquidations (4-minute window)
+        run: |
+          timeout 240 node collector/collector.js \
+            --url "$INGEST_URL" --token "$INGEST_TOKEN" || true
+        env:
+          INGEST_URL: ${{ secrets.INGEST_URL }}
+          INGEST_TOKEN: ${{ secrets.INGEST_TOKEN }}
