@@ -1,0 +1,33 @@
+# One-shot diagnostic: can GitHub-hosted runners reach Binance's liquidation
+# stream? Checks runner region + REST ping + WS upgrade status for each
+# Binance futures stream host. Safe to delete after use.
+name: binance-reachability-diag
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Network probes
+        run: |
+          echo "== runner IP / region:"
+          curl -s --max-time 10 https://ipinfo.io/json | head -c 300; echo
+          echo "== REST api.binance.com ping:"
+          curl -s -o /dev/null -w "HTTP %{http_code}\n" --max-time 10 https://api.binance.com/api/v3/ping
+          echo "== REST fapi.binance.com ping:"
+          curl -s -o /dev/null -w "HTTP %{http_code}\n" --max-time 10 https://fapi.binance.com/fapi/v1/ping
+          echo "== WS upgrade fstream.binance.com:"
+          curl -s -o /dev/null -w "HTTP %{http_code}\n" --max-time 10 \
+            -H "Connection: Upgrade" -H "Upgrade: websocket" \
+            -H "Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==" -H "Sec-WebSocket-Version: 13" \
+            "https://fstream.binance.com/stream?streams=!forceOrder@arr" || echo "curl exit $?"
+          echo "== WS upgrade dstream.binance.com:"
+          curl -s -o /dev/null -w "HTTP %{http_code}\n" --max-time 10 \
+            -H "Connection: Upgrade" -H "Upgrade: websocket" \
+            -H "Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==" -H "Sec-WebSocket-Version: 13" \
+            "https://dstream.binance.com/stream?streams=!forceOrder@arr" || echo "curl exit $?"
+          echo "== REST data-api.binance.vision ping (public data mirror):"
+          curl -s -o /dev/null -w "HTTP %{http_code}\n" --max-time 10 https://data-api.binance.vision/api/v3/ping
