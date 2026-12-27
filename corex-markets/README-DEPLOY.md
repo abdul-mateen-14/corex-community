@@ -91,20 +91,31 @@ activity is visible in the DB panel's "collector seen" hint (browsers report too
 Ready-made configs ship in `collector/`:
 
 - **`gh-action-collector.yml`** — GitHub Actions (best free option). Copy it to
-  `.github/workflows/collector.yml` of a **public** repo that contains
-  `collector/collector.js`, add `INGEST_URL` + `INGEST_TOKEN` repo secrets. A 4-minute
-  Binance websocket session runs every 5 minutes (~80% coverage), free, no card. Keep the
-  repo alive — GitHub pauses schedules after 60 days of inactivity.
+  `.github/workflows/collector.yml` of a **public** repo that contains the `collector/`
+  folder, add `INGEST_URL` + `INGEST_TOKEN` repo secrets. A ~4-minute **headless-browser**
+  session (`collector-browser.js`, Playwright) runs every 5 minutes (~80% coverage), free,
+  no card. The browser matters: InfinityFree and similar free hosts inject a JavaScript
+  "browser check" that bounces every plain server-to-server request — a real browser
+  session solves it automatically, so ingestion works on InfinityFree too. Keep the repo
+  alive — GitHub pauses schedules after 60 days of inactivity. If the logs ever show
+  HTTP 451 from `fstream.binance.com`, that runner region is geo-blocked by Binance —
+  switch to the Oracle VPS option.
+- **`collector-browser.js`** — the browser-based collector used above. Run it anywhere
+  Playwright runs: `npm i playwright && npx playwright install chromium`, then
+  `node collector-browser.js --url https://site/api/ingest.php --token TOKEN`.
+  Use this variant whenever the ingest host has a JS challenge; use plain `collector.js`
+  only on challenge-free hosts.
 - **`cf-worker.js`** — Cloudflare Worker with a 45-second websocket window per cron minute
   (~60-75% coverage). Deploy with wrangler, set `INGEST_URL`/`INGEST_TOKEN` secrets, add
   `[triggers] crons = ["* * * * *"]`. The free plan's 10 ms CPU cap can truncate busy
-  minutes; the $5 plan removes that. Note: liquidations are websocket-only — the REST
-  `forceOrders` endpoint is account-scoped and cannot be polled for the whole market.
+  minutes; the $5 plan removes that. Only works against challenge-free ingest hosts.
+  Note: liquidations are websocket-only — the REST `forceOrders` endpoint is account-scoped
+  and cannot be polled for the whole market.
 - **Val Town** — easiest paste: a scheduled val running the same collect-and-POST logic
-  every minute (~50% coverage on the free tier).
+  every minute (~50% coverage on the free tier). Challenge-free hosts only.
 - **Oracle Cloud "Always Free" VPS** (or Google Cloud `e2-micro`) — a real always-on VM:
   run `collector.js` under systemd/pm2 for true 24/7, 100% coverage. Signup needs a card
-  for verification but charges nothing on the free tier.
+  for verification but charges nothing on the free tier. Challenge-free hosts only.
 
 Not free anymore / not suitable: Render's free web services sleep when idle, Glitch ended
 project hosting in 2025, Railway and Fly.io retired their free tiers — they will silently

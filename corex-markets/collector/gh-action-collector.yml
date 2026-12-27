@@ -1,17 +1,23 @@
-# Corex Markets — liquidation collector on GitHub Actions.
-# FREE for public repos (private repos burn minutes). Runs a 4-minute Binance
-# websocket collection every 5 minutes (~80% coverage of the force-order stream).
+# Corex Markets — liquidation collector on GitHub Actions (browser-based).
+# FREE for public repos (private repos burn minutes). Runs a ~4-minute
+# headless-browser collection session every 5 minutes (~80% coverage).
+#
+# The headless browser (Playwright) matters: hosts like InfinityFree inject a
+# JavaScript "browser check" that bounces plain server-to-server requests —
+# a real browser session solves it automatically.
 #
 # Setup (5 minutes):
-#   1. Create a PUBLIC GitHub repo and add collector/collector.js from this package.
+#   1. Create a PUBLIC GitHub repo and add the collector/ folder from this
+#      package (collector-browser.js at collector/collector-browser.js).
 #   2. Copy this file to .github/workflows/collector.yml in that repo.
 #   3. Repo → Settings → Secrets and variables → Actions → add:
 #        INGEST_URL   = https://your-site/api/ingest.php
-#        INGEST_TOKEN = the token shown by the Corex installer
+#        INGEST_TOKEN = the 'token' line in your-site/api/config.php
 #   4. Run it once manually ("Run workflow") to verify, then it fires on schedule.
 #
-# Note: scheduled workflows in an inactive repo are paused after 60 days of
-# no repo activity — keep the repo alive or re-enable the workflow.
+# Notes: scheduled workflows pause after 60 days of repo inactivity. If logs
+# show HTTP 451 from fstream.binance.com, the runner region is geo-blocked —
+# use the Oracle VPS / Val Town options in README-DEPLOY.md instead.
 name: corex-liquidation-collector
 on:
   schedule:
@@ -20,19 +26,32 @@ on:
 concurrency:
   group: collector
   cancel-in-progress: false
+permissions:
+  contents: read
 jobs:
   collect:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
-      - name: Collect liquidations (4-minute window)
+      - name: Install Playwright + Chromium
         run: |
-          timeout 240 node collector/collector.js \
-            --url "$INGEST_URL" --token "$INGEST_TOKEN" || true
+          mkdir -p /tmp/pw && cd /tmp/pw
+          npm init -y > /dev/null
+          npm i playwright --no-fund --no-audit
+          npx playwright install chromium
+      - name: Collect liquidations (4-minute browser session)
         env:
           INGEST_URL: ${{ secrets.INGEST_URL }}
           INGEST_TOKEN: ${{ secrets.INGEST_TOKEN }}
+        run: |
+          if [ -z "$INGEST_URL" ] || [ -z "$INGEST_TOKEN" ]; then
+            echo "INGEST_URL / INGEST_TOKEN secrets not set yet."
+            exit 0
+          fi
+          NODE_PATH=/tmp/pw/node_modules timeout 270 \
+            node collector/collector-browser.js \
+            --url "$INGEST_URL" --token "$INGEST_TOKEN" || true

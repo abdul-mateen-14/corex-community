@@ -51,7 +51,9 @@ async function collectWindow(env) {
     try {
       const d = JSON.parse(typeof ev.data === "string" ? ev.data : "");
       const arr = d && d.data ? (Array.isArray(d.data) ? d.data : [d.data]) : [];
-      for (const o of arr) {
+      for (const fr of arr) {
+        /* Binance nests the order under .o: {e:"forceOrder", o:{s, S, ap, z, T}} */
+        const o = fr && fr.o ? fr.o : fr;
         if (!o || !o.s) continue;
         const px = parseFloat(o.ap || o.p) || 0;
         const qty = parseFloat(o.z || o.q) || 0;
